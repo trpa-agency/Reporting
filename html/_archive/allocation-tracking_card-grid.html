@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Allocation Tracking (archived layout) - TRPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  /* TRPA brand palette (PMS 285C primary) */
+  --trpa-blue:    #0072CE;
+  --trpa-navy:    #003B71;
+  --trpa-earth:   #B47E00;
+  --trpa-forest:  #4A6118;
+  --trpa-brick:   #9C3E27;
+  --trpa-olive:   #B5A64C;
+  --trpa-orange:  #E87722;
+  --trpa-purple:  #7B6A8A;
+  --trpa-ice:     #B4CBE8;
+
+  /* Functional neutrals */
+  --bg:          #f5f7fa;
+  --surface:     #ffffff;
+  --border:      #e1e7ee;
+  --text-dark:   #003B71;
+  --text-mid:    #5d6c7e;
+  --text-light:  #8a9bb2;
+  --shadow:      0 2px 16px rgba(0, 59, 113, 0.08);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header (matches index.html style: navy band, color TRPA logo on
+   left, title block on right, no accent gradient, all-white title) ── */
+header { background: var(--trpa-navy); color: #fff; display: flex; align-items: stretch; }
+.header-content {
+  padding: 16px 32px 18px; flex: 1;
+  max-width: 1280px; margin: 0 auto; width: 100%;
+  display: flex; align-items: center; gap: 22px;
+}
+.header-logo { flex-shrink: 0; display: inline-block; text-decoration: none; }
+.header-logo img { height: 58px; width: auto; display: block; }
+.header-text { flex: 1; min-width: 0; }
+.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 4px; }
+header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+.header-sub { font-size: 0.86rem; color: var(--trpa-ice); margin-top: 4px; opacity: 0.95; max-width: 760px; }
+.header-meta { flex-shrink: 0; font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
+.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+@media (max-width: 600px) {
+  .header-content { padding-left: 18px; padding-right: 18px; gap: 14px; }
+  .header-logo img { height: 46px; }
+  header h1 { font-size: 1.25rem; }
+}
+
+/* ── Commodity rows (Overview tab) ── */
+.comm-row { margin-bottom: 22px; }
+.comm-row:last-child { margin-bottom: 0; }
+.comm-row-label {
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-dark);
+  margin-bottom: 9px; padding-left: 2px;
+}
+/* auto-fit so 4 cards (TAU) and 5 cards (residential / CFA) lay out cleanly */
+.comm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.comm-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 18px 20px 16px; position: relative; box-shadow: var(--shadow);
+}
+.kpi-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 8px 8px 0 0; }
+.kpi-label {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-light); margin-bottom: 7px;
+}
+.kpi-value {
+  font-size: 1.85rem; font-weight: 700; color: var(--text-dark);
+  letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.kpi-sub { font-size: 0.71rem; color: var(--text-mid); margin-top: 7px; line-height: 1.4; }
+
+/* ── Sections / Cards ── */
+.section { padding: 24px 40px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; box-shadow: var(--shadow); }
+.card h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+.card p  { font-size: 0.73rem; color: var(--text-light); margin-bottom: 14px; }
+
+/* ── Grid ── */
+.dl-btn {
+  padding: 5px 14px; border: 1.5px solid var(--border); border-radius: 4px;
+  background: #fff; font-family: inherit; font-size: 0.78rem;
+  cursor: pointer; color: var(--text-mid);
+}
+.dl-btn:hover { border-color: var(--trpa-blue); color: var(--trpa-blue); }
+
+/* ── Footnote ── */
+.footnote {
+  padding: 18px 40px 26px; font-size: 0.74rem; color: var(--text-light);
+  line-height: 1.6; background: var(--surface); border-top: 1px solid var(--border);
+}
+.footnote a { color: var(--trpa-blue); text-decoration: none; }
+.footnote a:hover { text-decoration: underline; }
+.footnote strong { color: var(--text-mid); font-weight: 600; }
+/* "Related views" cross-link strip; sits between main content + footnote */
+.related-dashboards {
+  padding: 14px 40px; background: var(--bg); border-top: 1px solid var(--border);
+  font-size: 0.82rem; color: var(--text-mid);
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+}
+.related-dashboards strong { color: var(--text-dark); font-weight: 700; }
+.related-dashboards a { color: var(--trpa-blue); text-decoration: none; font-weight: 600; }
+.related-dashboards a:hover { text-decoration: underline; }
+
+/* ── Loading ── */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
+@media (max-width: 900px) {
+  .comm-cards { grid-template-columns: 1fr 1fr; }
+  header .header-content, .section { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading allocation data&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-content">
+    <a class="header-logo" href="https://www.trpa.gov/" aria-label="Tahoe Regional Planning Agency">
+      <img src="../assets/trpa-logo-color.png" alt="TRPA" />
+    </a>
+    <div class="header-text">
+      <div class="header-eyebrow">Tahoe Regional Planning Agency &middot; <em style="font-style:italic;font-weight:600;">archived layout</em> &middot; <a href="../allocation-tracking.html" style="color:var(--trpa-ice);text-decoration:underline;">go to the current Allocation Tracking</a></div>
+      <h1>Allocation Tracking</h1>
+      <div class="header-sub" id="header-sub">Residential, commercial, and tourist allocations: authorized, allocated, and pool balances by jurisdiction.</div>
+    </div>
+    <div class="header-meta">
+      <div class="live-badge">Live Data</div>
+    </div>
+  </div>
+</header>
+
+<!-- Overview: layer 10 Grand Total snapshot. Static "since 1987" totals;
+     no filter chrome. (The "Deep Dive" tab - Sankey + per-jurisdiction
+     stacked bar + per-pool summary table - was removed 2026-05-18 because
+     its row-level sums weren't reconciling to 2,600; the underlying data
+     issue needs to land before that tab can come back. Git history has the
+     prior implementation.) -->
+<div class="section">
+  <div id="commodity-rows"></div>
+</div>
+
+<!-- Related views: cross-link strip -->
+<div class="related-dashboards">
+  <strong>Related views:</strong>
+  <a href="../tahoe-development-tracker.html">&larr; Tahoe Development Tracker (executive overview)</a>
+  <a href="../pool-balance-cards.html">&rarr; Pool Balance Cards (per-pool drilldown)</a>
+  <a href="../index.html">All dashboards</a>
+</div>
+
+<!-- Footnote -->
+<div class="footnote">
+  <strong>Overview cards:</strong> <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10">layer 10</a> (Development Right Allocation Balances) filtered to <code>Source='Grand Total'</code>; analyst snapshot as of <span id="balances-as-of">&hellip;</span>. Banked development is tracked separately; see the <a href="../tahoe-development-tracker.html">Tahoe Development Tracker</a>.
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// TRPA brand color tokens (mirror CSS vars)
+// ─────────────────────────────────────────
+const TRPA = {
+  blue:   '#0072CE',
+  navy:   '#003B71',
+  earth:  '#B47E00',
+  forest: '#4A6118',
+  brick:  '#9C3E27',
+  olive:  '#B5A64C',
+  orange: '#E87722',
+  purple: '#7B6A8A',
+  ice:    '#B4CBE8',
+  border: '#e1e7ee',
+  textDark: '#003B71',
+  textMid:  '#5d6c7e',
+  textLight:'#8a9bb2',
+};
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+// Deep Dive globals (currentType, resData, cfaTauAllData, rawData,
+// activePills, sliderYear) were removed 2026-05-18 along with the
+// Sankey + per-jurisdiction bar + drawdown table. Only the Overview
+// state remains: layer 10 Grand Total snapshot.
+let balancesData  = {};   // CommodityCode -> Layer 10 Grand Total row (drives Overview cards)
+let balancesAsOf  = '';   // analyst's as-of date for the Overview snapshot
+
+// ─────────────────────────────────────────
+// CONSTANTS - Regional Plan caps per the analyst's 2026 PPTX slide 8
+// ─────────────────────────────────────────
+// Sub-text under the Total card per commodity. Verbose per Ken's 2026-05 ask:
+// state both Regional Plan eras explicitly with the total, so the snapshot
+// reads cleanly without prior context.
+const TYPE_DESC = {
+  residential: '1987 Regional Plan provided 6,087 residential allocations; 2012 Regional Plan added 2,600 residential allocations for a total of 8,687',
+  commercial:  '1987 Regional Plan provided 800,000 square feet of Commercial Floor Area; 2012 Regional Plan added 200,000 square feet for a total of 1,000,000',
+  tourist:     '1987 Regional Plan provided 400 Tourist Accommodation Bonus Units; no additional units added in the 2012 Regional Plan',
+  rbu:         '1987 Regional Plan provided 1,400 Residential Bonus Units; 2012 Regional Plan added 600 for a total of 2,000',
+};
+
+// Type-aware accent color for KPI #2 (Available in Pools)
+// Locked commodity colors (used across all dashboards): Residential = TRPA
+// brand green (forest), Commercial = TRPA earth, Tourist = TRPA purple.
+const TYPE_ACCENT = {
+  residential: TRPA.forest,
+  commercial:  TRPA.earth,
+  tourist:     TRPA.purple,
+  rbu:         TRPA.olive,
+};
+
+// Overview cards: live from Cumulative_Accounting layer 10 (Development Right
+// Allocation Balances) filtered to Source='Grand Total' so the 4 commodity
+// rows reflect the since-1987 totals as published by the analyst's snapshot.
+// Layer 10 is the analyst's xlsx normalized into 12 rows (Grand Total +
+// 1987 RP + 2012 RP, each x 4 commodities).
+const BALANCES_URL = 'https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10/query'
+  + '?where=' + encodeURIComponent("Source='Grand Total'")
+  + '&outFields=*&returnGeometry=false&f=json';
+
+// ─────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────
+function fmtValFor(n, commodity) {
+  return n.toLocaleString() + (commodity === 'commercial' ? ' sq ft' : '');
+}
+
+// ─────────────────────────────────────────
+// FETCHERS + PARSERS
+// ─────────────────────────────────────────
+// (Layer 4 + Layer 12 fetchers, jurisdiction-pill toggles, year-slider
+// init, and all Deep Dive render functions removed 2026-05-18 when the
+// Deep Dive tab was retired. Only the Overview snapshot fetch remains
+// below. Git history has the prior implementation.)
+
+// ─────────────────────────────────────────
+// OVERVIEW - layer 10 snapshot rendering
+// ─────────────────────────────────────────
+const COMMODITIES = [
+  { key: 'residential', label: 'Residential allocations' },
+  { key: 'rbu',         label: 'Residential bonus units' },
+  { key: 'commercial',  label: 'Commercial floor area' },
+  { key: 'tourist',     label: 'Tourist accommodation' },
+];
+
+// Fetch the 4 Grand Total rows from layer 10. Each row carries the snapshot
+// totals (since-1987 cumulative): TotalAuthorized / AllocatedToPrivate /
+// JurisdictionPool / TRPAPool / Unreleased. The Overview cards render
+// directly from these; no client-side aggregation.
+async function fetchBalances() {
+  const r  = await fetch(BALANCES_URL, { cache: 'no-cache' });
+  if (!r.ok) throw new Error('Balances layer 10: HTTP ' + r.status);
+  const js = await r.json();
+  balancesData = {};
+  for (const f of (js.features || [])) {
+    const a = f.attributes || {};
+    if (a.CommodityCode) balancesData[a.CommodityCode] = a;
+    if (a.AsOfDate)      balancesAsOf = a.AsOfDate;
+  }
+}
+
+// 4 rows of summary cards, one per commodity, sourced from layer 10
+// Grand Total (since-1987 cumulative). No filters; the snapshot is static.
+function renderCommodityRows() {
+  document.querySelector('#commodity-rows').innerHTML = COMMODITIES.map(c => {
+    // Map commodity key -> layer 10 CommodityCode
+    const code = c.key === 'residential' ? 'RES'
+               : c.key === 'commercial'  ? 'CFA'
+               : c.key === 'tourist'     ? 'TAU'
+               : c.key === 'rbu'         ? 'RBU' : null;
+    const row = balancesData[code] || {};
+    const showUnreleased = (row.Unreleased || 0) > 0;
+
+    // TRPA pool sub-label is the same across all commodities. The
+    // previous "static; not metered annually" italic disclaimer was
+    // removed at Ken's 2026-05-16 ask - the underlying data will be
+    // restructured to expose the year-assigned breakdown instead of
+    // surfacing the disclaimer.
+    const cards = [
+      { label: 'Total Authorized',                 value: row.TotalAuthorized    || 0, accent: TRPA.navy,          sub: TYPE_DESC[c.key] },
+      { label: 'Allocated to private development', value: row.AllocatedToPrivate || 0, accent: TRPA.forest,        sub: 'allocated to a parcel' },
+      { label: 'Jurisdiction pool',                value: row.JurisdictionPool   || 0, accent: TYPE_ACCENT[c.key], sub: 'available in jurisdiction pools' },
+      { label: 'TRPA pool',                        value: row.TRPAPool           || 0, accent: TRPA.ice,           sub: 'held in TRPA pool' },
+    ];
+    if (showUnreleased) {
+      cards.push({ label: 'Unreleased', value: row.Unreleased, accent: TRPA.purple, sub: 'reserved for future release' });
+    }
+
+    return '<div class="comm-row">' +
+      '<div class="comm-row-label">' + c.label + '</div>' +
+      '<div class="comm-cards">' +
+      cards.map(k =>
+        '<div class="comm-card">' +
+          '<div class="kpi-accent" style="background:' + k.accent + '"></div>' +
+          '<div class="kpi-label">' + k.label + '</div>' +
+          '<div class="kpi-value">' + fmtValFor(k.value, c.key) + '</div>' +
+          '<div class="kpi-sub">' + k.sub + '</div>' +
+        '</div>'
+      ).join('') +
+      '</div></div>';
+  }).join('');
+}
+
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  const bar = document.querySelector('#loading-bar');
+  try {
+    if (bar) bar.style.width = '30%';
+    await fetchBalances();    // live: layer 10 Grand Total snapshot (drives the Overview cards)
+    if (bar) bar.style.width = '100%';
+  } catch (e) {
+    document.querySelector('#loading-overlay').innerHTML =
+      '<div style="background:#fff;border-radius:10px;padding:32px 48px;text-align:center;font-family:\'Open Sans\',sans-serif;">' +
+      '<strong style="color:' + TRPA.orange + ';font-size:1rem;">Error loading data</strong><br>' +
+      '<small style="color:' + TRPA.textMid + ';">' + e.message + '</small></div>';
+    return;
+  }
+  document.querySelector('#loading-overlay').style.display = 'none';
+  renderCommodityRows();
+  const asOfEl = document.querySelector('#balances-as-of');
+  if (asOfEl && balancesAsOf) asOfEl.textContent = balancesAsOf;
+});
+</script>
+</body>
+</html>

@@ -33,61 +33,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Header matches the public index.html style: single navy band, no accent
+   stripe, color TRPA logo on the left, title block on the right, plain
+   all-white title (no orange highlight). */
 header { background: var(--trpa-navy); color: #fff; display: flex; align-items: stretch; }
-.header-accent { width: 8px; flex-shrink: 0; background: linear-gradient(180deg, var(--trpa-forest) 0%, var(--trpa-blue) 50%, var(--trpa-orange) 100%); }
-.header-content { padding: 26px 40px 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex: 1; }
-.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 7px; }
-header h1 { font-weight: 700; font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; }
-header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against navy = ~4.6:1 contrast (trpa-blue on navy was ~2.5:1, failed WCAG AA) */
-.header-sub { font-size: 0.82rem; color: var(--trpa-ice); margin-top: 6px; opacity: 0.9; max-width: 760px; }
-.header-meta { font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
-.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-bottom: 6px; }
+.header-content {
+  padding: 16px 32px 18px; flex: 1;
+  max-width: 1280px; margin: 0 auto; width: 100%;
+  display: flex; align-items: center; gap: 22px;
+}
+.header-logo { flex-shrink: 0; display: inline-block; text-decoration: none; }
+.header-logo img { height: 58px; width: auto; display: block; }
+.header-text { flex: 1; min-width: 0; }
+.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 4px; }
+.header-eyebrow a { color: var(--trpa-ice); }
+header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+.header-sub { font-size: 0.86rem; color: var(--trpa-ice); margin-top: 4px; opacity: 0.95; max-width: 760px; }
+.header-meta { flex-shrink: 0; font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
+.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+.asof-badge { display: inline-block; background: var(--trpa-ice); color: var(--trpa-navy); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-top: 4px; }
+@media (max-width: 600px) {
+  .header-content { padding-left: 18px; padding-right: 18px; gap: 14px; }
+  .header-logo img { height: 46px; }
+  header h1 { font-size: 1.25rem; }
+}
 
 /* Section + cards */
 .section { padding: 24px 40px; }
 .section-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); margin-bottom: 14px; }
 .section-title strong { color: var(--text-dark); }
-
-/* Executive hero strip (added 2026-05): a single-row summary above the four
-   §16.8.2 accounting sections. Gives a board member their 5-second read
-   ("here's basin-wide today") before they encounter the per-category
-   breakdown. Color: navy-to-blue gradient with white text so it visually
-   anchors the page as the Layer-1 hero. The 4 sections below remain the
-   detail layer for analysts. */
-.hero-strip {
-  margin: 16px 40px 0;
-  background: linear-gradient(135deg, var(--trpa-navy) 0%, var(--trpa-blue) 100%);
-  color: #fff; border-radius: 10px; padding: 22px 28px;
-  box-shadow: var(--shadow);
-}
-.hero-strip-label {
-  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em;
-  text-transform: uppercase; opacity: 0.85; margin-bottom: 12px;
-}
-.hero-strip-row {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
-}
-.hero-stat {
-  display: flex; flex-direction: column; gap: 4px;
-}
-.hero-stat-label {
-  font-size: 0.7rem; font-weight: 600; opacity: 0.85;
-  text-transform: uppercase; letter-spacing: 0.08em;
-}
-.hero-stat-value {
-  font-size: 2.5rem; font-weight: 700; line-height: 1;
-  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
-}
-.hero-stat-unit {
-  font-size: 0.78rem; opacity: 0.85; margin-top: 2px;
-}
-.hero-strip-sub {
-  margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 0.82rem; opacity: 0.9;
-}
-@media (max-width: 800px) {
-  .hero-strip-row { grid-template-columns: 1fr; gap: 18px; }
-}
 
 /* Existing inventory: baseline cards above the Regional Plan caps. Visually
    distinct (ice background, no dial) so a viewer reads it as "the floor,"
@@ -98,7 +72,13 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
   padding: 18px 22px 16px; position: relative; box-shadow: var(--shadow);
   border-left: 4px solid var(--trpa-ice);
 }
-.existing-card.live { border-left-color: var(--trpa-forest); }
+/* Locked commodity colors (used across all dashboards): Residential =
+   TRPA brand green (forest), Commercial = TRPA earth, Tourist = TRPA
+   purple. Adding a commodity class to any .existing-card applies the
+   matching left-edge stripe. */
+.existing-card.res { border-left-color: var(--trpa-forest); }
+.existing-card.cfa { border-left-color: var(--trpa-earth); }
+.existing-card.tau { border-left-color: var(--trpa-purple); }
 .existing-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
 .existing-value {
   font-size: 2.05rem; font-weight: 700; color: var(--text-dark);
@@ -106,11 +86,6 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 }
 .existing-unit { font-size: 0.78rem; font-weight: 600; color: var(--text-mid); margin-top: 6px; letter-spacing: 0.04em; }
 @media (max-width: 900px) { .existing-grid { grid-template-columns: 1fr; } }
-
-/* Section-level "For more information" link */
-.section-link { margin-top: 14px; font-size: 0.82rem; color: var(--text-mid); }
-.section-link a { color: var(--trpa-blue); text-decoration: none; }
-.section-link a:hover { text-decoration: underline; }
 
 /* Conversion note: callout below all four sections */
 .conversion-note {
@@ -187,48 +162,23 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </div>
 
 <header>
-  <div class="header-accent"></div>
   <div class="header-content">
-    <div>
-      <div class="header-eyebrow">Tahoe Regional Planning Agency &middot; <a href="tahoe-development-tracker_option2.html" style="color:var(--trpa-ice);text-decoration:underline;">switch to Option C layout</a></div>
-      <h1>Tahoe <span>Development Tracker</span></h1>
+    <a class="header-logo" href="https://www.trpa.gov/" aria-label="Tahoe Regional Planning Agency">
+      <img src="assets/trpa-logo-color.png" alt="TRPA" />
+    </a>
+    <div class="header-text">
+      <div class="header-eyebrow">Tahoe Regional Planning Agency</div>
+      <h1>Tahoe Development Tracker</h1>
       <div class="header-sub">
         Residential, bonus, tourist, and commercial development assigned to projects across the Tahoe Region.
       </div>
     </div>
     <div class="header-meta">
       <div class="live-badge">Live Data</div>
+      <div class="asof-badge">As of 2025</div>
     </div>
   </div>
 </header>
-
-<!-- Executive hero strip: single-row basin-wide summary that gives a board
-     member their 5-second read before they hit the four §16.8.2 sections.
-     Same numbers as section i below (existing on the ground); promoted up
-     here at hero size so the eye lands on them first. -->
-<div class="hero-strip" aria-label="Basin-wide totals at a glance">
-  <div class="hero-strip-label">Tahoe Region &middot; on the ground today (as of 2025)</div>
-  <div class="hero-strip-row">
-    <div class="hero-stat">
-      <div class="hero-stat-label">Residential</div>
-      <div class="hero-stat-value" id="hero-res">&hellip;</div>
-      <div class="hero-stat-unit">units</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-label">Commercial floor area</div>
-      <div class="hero-stat-value" id="hero-cfa">&hellip;</div>
-      <div class="hero-stat-unit">sq ft</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-label">Tourist accommodation</div>
-      <div class="hero-stat-value" id="hero-tau">&hellip;</div>
-      <div class="hero-stat-unit">units</div>
-    </div>
-  </div>
-  <div class="hero-strip-sub">
-    Detail by accounting category below: <strong>i.</strong> existing on the ground &middot; <strong>ii.</strong> banked development rights &middot; <strong>iii.</strong> reserved but not yet constructed &middot; <strong>iv.</strong> not reserved and not released (still in pools).
-  </div>
-</div>
 
 <!-- Four basin-wide totals sections (Ken's 2026-05-15 restructure):
        i.   Existing development on the ground  (live from PDH layer 0)
@@ -242,30 +192,29 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
      reserved) per commodity - once the field-mapping confirmation lands,
      renderRemaining() flips to live. -->
 <div class="section">
-  <div class="section-title">i. Existing development <strong>on the ground</strong> (basin-wide, as of <span id="exist-year">&hellip;</span>)</div>
+  <div class="section-title">i. Existing development <strong>on the ground</strong></div>
   <div class="existing-grid">
-    <div class="existing-card live">
+    <div class="existing-card res">
       <div class="existing-label">Residential</div>
       <div class="existing-value" id="exist-res">&hellip;</div>
       <div class="existing-unit">units</div>
     </div>
-    <div class="existing-card live">
+    <div class="existing-card cfa">
       <div class="existing-label">Commercial floor area</div>
       <div class="existing-value" id="exist-cfa">&hellip;</div>
       <div class="existing-unit">sq ft</div>
     </div>
-    <div class="existing-card live">
+    <div class="existing-card tau">
       <div class="existing-label">Tourist accommodation</div>
       <div class="existing-value" id="exist-tau">&hellip;</div>
       <div class="existing-unit">units</div>
     </div>
   </div>
-  <div class="section-link">For per-commodity year-over-year change, see the <a href="development_history.html">Development History dashboard</a>.</div>
 </div>
 
 <!-- Banked Development Rights - flat totals, summed from layer 9 by renderBanked() -->
 <div class="section">
-  <div class="section-title">ii. Banked development <strong>(basin-wide, as of 2025)</strong></div>
+  <div class="section-title">ii. <strong>Banked</strong> development</div>
   <div class="existing-grid" id="banked-totals">
     <!-- 3 commodity totals populated by renderBanked() -->
   </div>
@@ -277,25 +226,24 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
      equivalent that doesn't yet expose construction status. Updates roll in
      when those land. -->
 <div class="section">
-  <div class="section-title">iii. Remaining Regional Plan allocations - <strong>Reserved, not constructed</strong> (basin-wide, as of <span id="rnc-as-of">&hellip;</span>)</div>
+  <div class="section-title">iii. Remaining Regional Plan allocations - <strong>Reserved, not constructed</strong></div>
   <div class="existing-grid">
-    <div class="existing-card live" style="border-left-color:var(--trpa-orange)">
+    <div class="existing-card res">
       <div class="existing-label">Residential</div>
       <div class="existing-value" id="rnc-res">&hellip;</div>
       <div class="existing-unit">units</div>
     </div>
-    <div class="existing-card live" style="border-left-color:var(--trpa-orange)">
+    <div class="existing-card cfa">
       <div class="existing-label">Commercial floor area</div>
       <div class="existing-value" id="rnc-cfa">&hellip;</div>
       <div class="existing-unit">sq ft</div>
     </div>
-    <div class="existing-card live" style="border-left-color:var(--trpa-orange)">
+    <div class="existing-card tau">
       <div class="existing-label">Tourist accommodation</div>
       <div class="existing-value" id="rnc-tau">&hellip;</div>
       <div class="existing-unit">units</div>
     </div>
   </div>
-  <div class="section-link">For more information, please visit the <a href="allocation-tracking.html">Allocation Tracking dashboard</a>.</div>
 </div>
 
 <!-- Not reserved + not released: still available in pools, plus the unreleased
@@ -303,19 +251,19 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
      rows). Residential = RES.TotalBalanceRemaining + RBU.TotalBalanceRemaining
      (Ken's residential framing folds in bonus units). -->
 <div class="section">
-  <div class="section-title">iv. Remaining Regional Plan allocations - <strong>Not reserved and not released</strong> (basin-wide, as of <span id="rem-as-of">&hellip;</span>)</div>
+  <div class="section-title">iv. Remaining Regional Plan allocations - <strong>Not reserved and not released</strong></div>
   <div class="existing-grid">
-    <div class="existing-card live" style="border-left-color:var(--trpa-blue)">
+    <div class="existing-card res">
       <div class="existing-label">Residential</div>
       <div class="existing-value" id="rem-iv-res">&hellip;</div>
       <div class="existing-unit">units</div>
     </div>
-    <div class="existing-card live" style="border-left-color:var(--trpa-blue)">
+    <div class="existing-card cfa">
       <div class="existing-label">Commercial floor area</div>
       <div class="existing-value" id="rem-iv-cfa">&hellip;</div>
       <div class="existing-unit">sq ft</div>
     </div>
-    <div class="existing-card live" style="border-left-color:var(--trpa-blue)">
+    <div class="existing-card tau">
       <div class="existing-label">Tourist accommodation</div>
       <div class="existing-value" id="rem-iv-tau">&hellip;</div>
       <div class="existing-unit">units</div>
@@ -421,23 +369,19 @@ async function renderExisting() {
     const resStr = (Number(a.res) || 0).toLocaleString();
     const cfaStr = Math.round(Number(a.cfa) || 0).toLocaleString();
     const tauStr = (Number(a.tau) || 0).toLocaleString();
-    document.getElementById('exist-year').textContent = maxYear;
     document.getElementById('exist-res').textContent  = resStr;
     document.getElementById('exist-cfa').textContent  = cfaStr;
     document.getElementById('exist-tau').textContent  = tauStr;
-    // Hero strip mirrors the same values at the top of the page
-    document.getElementById('hero-res').textContent = resStr;
-    document.getElementById('hero-cfa').textContent = cfaStr;
-    document.getElementById('hero-tau').textContent = tauStr;
+    // #exist-year was removed from section i's title (the As-of badge in the
+    // header carries the snapshot date now); guard the assignment so the
+    // missing element doesn't throw.
+    const yrEl = document.getElementById('exist-year');
+    if (yrEl) yrEl.textContent = maxYear;
   } catch (e) {
     console.warn('PDH totals fetch failed:', e.message);
-    document.getElementById('exist-year').textContent = '2025';
     document.getElementById('exist-res').textContent  = '49,018';
     document.getElementById('exist-cfa').textContent  = '6,583,769';
     document.getElementById('exist-tau').textContent  = '10,761';
-    document.getElementById('hero-res').textContent   = '49,018';
-    document.getElementById('hero-cfa').textContent   = '6,583,769';
-    document.getElementById('hero-tau').textContent   = '10,761';
   }
 }
 
@@ -472,11 +416,11 @@ async function renderBanked() {
   const residentialBanked = totals.MFRUU + totals.SFRUU;
 
   document.getElementById('banked-totals').innerHTML = [
-    { lbl: 'Residential',          val: residentialBanked, unit: 'units' },
-    { lbl: 'Commercial floor area', val: totals.CFA,       unit: 'sq ft' },
-    { lbl: 'Tourist accommodation', val: totals.TAU,       unit: 'units' },
+    { lbl: 'Residential',          val: residentialBanked, unit: 'units', cls: 'res' },
+    { lbl: 'Commercial floor area', val: totals.CFA,        unit: 'sq ft', cls: 'cfa' },
+    { lbl: 'Tourist accommodation', val: totals.TAU,        unit: 'units', cls: 'tau' },
   ].map(c => `
-    <div class="existing-card live" style="border-left-color:var(--trpa-olive)">
+    <div class="existing-card ${c.cls}">
       <div class="existing-label">${c.lbl}</div>
       <div class="existing-value">${fmt(c.val)}</div>
       <div class="existing-unit">${c.unit}</div>
@@ -511,19 +455,13 @@ async function renderRemaining() {
     document.getElementById('rem-iv-res').textContent = fmt(resBal);
     document.getElementById('rem-iv-cfa').textContent = fmt(cfaBal);
     document.getElementById('rem-iv-tau').textContent = fmt(tauBal);
-    // Date framing unified across all 4 sections: show the REPORTING year
-    // ("as of 2025"), not the snapshot date (which the REST returns as
-    // e.g. "2026-05-15" - that's when the snapshot was pulled, not what
-    // year is being reported on). Sections i + ii also use "2025".
-    const asOfEl = document.getElementById('rem-as-of');
-    if (asOfEl) asOfEl.textContent = '2025';
+    // (Snapshot year now lives in the header's As-of badge, not in each
+    // section title - the per-section spans were removed 2026-05-18.)
   } catch (e) {
     console.warn('Section iv (layer 10) fetch failed; keeping placeholders:', e.message);
     document.getElementById('rem-iv-res').textContent = '2,519';
     document.getElementById('rem-iv-cfa').textContent = '488,894';
     document.getElementById('rem-iv-tau').textContent = '204';
-    const asOfEl = document.getElementById('rem-as-of');
-    if (asOfEl) asOfEl.textContent = '2025';
   }
 }
 
@@ -542,17 +480,12 @@ async function renderReservedNotConstructed() {
     document.getElementById('rnc-res').textContent = fmt(byCode.RES?.Units || 0);
     document.getElementById('rnc-cfa').textContent = fmt(byCode.CFA?.Units || 0);
     document.getElementById('rnc-tau').textContent = fmt(byCode.TAU?.Units || 0);
-    // Reporting year ("2025"), not snapshot pull date - unified across all 4
-    // sections so the page reads as one snapshot in time, not four.
-    const asOfEl = document.getElementById('rnc-as-of');
-    if (asOfEl) asOfEl.textContent = '2025';
+    // (Snapshot year now lives in the header's As-of badge.)
   } catch (e) {
     console.warn('Section iii (layer 14) fetch failed; keeping placeholders:', e.message);
     document.getElementById('rnc-res').textContent = '698';
     document.getElementById('rnc-cfa').textContent = '46,962';
     document.getElementById('rnc-tau').textContent = '138';
-    const asOfEl = document.getElementById('rnc-as-of');
-    if (asOfEl) asOfEl.textContent = '2025';
   }
 }
 

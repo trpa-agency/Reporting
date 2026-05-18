@@ -128,10 +128,11 @@ header h1 span {
   align-items: center;
 }
 .hero-intro {
-  font-size: 1rem;
+  font-size: 1.25rem;
   color: var(--text-dark);
-  line-height: 1.65;
-  font-weight: 500;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 .hero-intro strong { color: var(--text-dark); font-weight: 700; }
 .hero-image {
@@ -165,10 +166,9 @@ header h1 span {
    surface internal variant complexity. Each card links directly to the
    canonical Option A.
 
-   Grid sizing is explicit (not auto-fit) so the four cards always sit on
-   one row at desktop, collapse to a 2x2 grid at tablet width, and stack
-   to a single column on phones. Predictable behavior for an embed where
-   we can't always control the iframe width. */
+   Grid sizing is explicit (not auto-fit) for predictable behavior in an
+   embed where we can't control the iframe width. 4 dashboards = 4 columns
+   at desktop, 2x2 at tablet, single column on phones. */
 .qcards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -178,7 +178,7 @@ header h1 span {
 @media (max-width: 1100px) {
   .qcards { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 620px) {
+@media (max-width: 600px) {
   .qcards { grid-template-columns: 1fr; }
 }
 .qcard {
@@ -210,7 +210,7 @@ header h1 span {
 }
 /* Visual variety across cards without internal audience semantics. */
 .qcard:nth-child(1) { --accent: var(--trpa-navy);   }
-.qcard:nth-child(2) { --accent: var(--trpa-blue);   }
+.qcard:nth-child(2) { --accent: var(--trpa-earth);  }
 .qcard:nth-child(3) { --accent: var(--trpa-forest); }
 .qcard:nth-child(4) { --accent: var(--trpa-orange); }
 
@@ -324,8 +324,7 @@ footer a:hover { text-decoration: underline; }
       <p class="hero-intro">
         Explore the dashboards below to see <strong>how much has been built</strong>,
         <strong>what's left to build</strong>, and <strong>how Tahoe Basin
-        development has changed over time</strong>. All numbers update automatically
-        from the agency's live development right records.
+        development has changed over time</strong>. 
       </p>
     </div>
     <div class="hero-image">
@@ -348,20 +347,19 @@ footer a:hover { text-decoration: underline; }
       <div class="qcard-cta">Open dashboard</div>
     </a>
 
-    <a class="qcard" href="pool-balance-cards.html">
-      <div class="qcard-title">Pool Balances by Jurisdiction</div>
-      <div class="qcard-question">What's left in each town and county?</div>
+    <a class="qcard" href="development_history.html">
+      <div class="qcard-title">Development Since the 2012 Regional Plan</div>
+      <div class="qcard-question">How has development changed over time?</div>
       <div class="qcard-desc">
-        Per-jurisdiction balance of residential allocations, residential bonus
-        units, commercial floor area, and tourist units. Switch between
-        commodities and pick a jurisdiction to see the metering detail.
+        Year-over-year change in residential, commercial, and tourist development
+        across the Tahoe Region. Scope the basin or filter to a single county or city.
       </div>
       <div class="qcard-cta">Open dashboard</div>
     </a>
 
     <a class="qcard" href="residential-additions-by-source.html">
       <div class="qcard-title">Residential Additions by Source</div>
-      <div class="qcard-question">Where do new residential units come from each year?</div>
+      <div class="qcard-question">Where do residential units come from each year?</div>
       <div class="qcard-desc">
         Annual completed residential units broken down by the type of development
         right used: allocations, bonus units, transfers, conversions, or
@@ -370,12 +368,13 @@ footer a:hover { text-decoration: underline; }
       <div class="qcard-cta">Open dashboard</div>
     </a>
 
-    <a class="qcard" href="development_history.html">
-      <div class="qcard-title">Development History</div>
-      <div class="qcard-question">How has development changed over time?</div>
+    <a class="qcard" href="allocation-tracking.html">
+      <div class="qcard-title">Allocation Tracking &amp; Pool Balances</div>
+      <div class="qcard-question">Has growth stayed within the Regional Plan limits, and what's left in each pool?</div>
       <div class="qcard-desc">
-        Year-over-year change in residential, commercial, and tourist development
-        across the Tahoe Region. Scope the basin or filter to a single county or city.
+        Two views: <strong>basin overview by commodity</strong> (total authorized vs allocated /
+        jurisdiction pool / TRPA pool / unreleased) and <strong>pool balances by jurisdiction</strong>
+        (per-pool used vs available, with year-by-year metering on residential).
       </div>
       <div class="qcard-cta">Open dashboard</div>
     </a>
@@ -388,10 +387,8 @@ footer a:hover { text-decoration: underline; }
   <div class="about-strip">
     <h3>About this data</h3>
     <p>
-      The Tahoe Regional Plan caps the cumulative total of new development that
-      can occur in the basin. Allocations and bonus units are released over time
-      to local jurisdictions and can be transferred, banked, or converted between
-      uses. These dashboards show the live tally maintained by the
+      The Tahoe Regional Plan caps the cumulative total of development that
+      can occur in the basin. These dashboards show the live tally maintained by the
       <strong>Tahoe Regional Planning Agency</strong>.
     </p>
     <p style="margin-top: 8px;">

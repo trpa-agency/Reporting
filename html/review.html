@@ -380,37 +380,14 @@ footer {
       <div class="qcard-title">Tahoe Development Tracker</div>
       <div class="qcard-question">How much has been built? How much more can be built?</div>
       <div class="qcard-desc">Total built + banked + remaining allocations for each commodity. See whether Tahoe is approaching the Regional Plan caps.</div>
-      <div class="qcard-layouts">
-        <span class="qcard-layouts-label">Layouts</span>
-        <a href="tahoe-development-tracker.html"><span class="opt-name">Option A</span><span class="opt-sep">&middot;</span><span class="opt-desc">four sections of cards</span></a>
-        <a href="tahoe-development-tracker_option2.html"><span class="opt-name">Option C</span><span class="opt-sep">&middot;</span><span class="opt-desc">three tiles + banked section</span></a>
-      </div>
     </div>
 
     <div class="qcard ops">
-      <a class="qcard-link" href="allocation-tracking.html" aria-label="Allocation Tracking"></a>
+      <a class="qcard-link" href="allocation-tracking.html" aria-label="Allocation Tracking and Pool Balances"></a>
       <div class="qcard-audience">Operations</div>
-      <div class="qcard-title">Allocation Tracking</div>
-      <div class="qcard-question">Has growth stayed within the limits of the Regional Plan? What's the balance of each rights pool?</div>
-      <div class="qcard-desc">Per-commodity accounting against the Regional Plan caps: total authorized, allocated, jurisdiction pool, TRPA pool, unreleased.</div>
-      <div class="qcard-layouts">
-        <span class="qcard-layouts-label">Layouts</span>
-        <a href="allocation-tracking.html"><span class="opt-name">Option A</span><span class="opt-sep">&middot;</span><span class="opt-desc">card grid by commodity</span></a>
-        <a href="allocation-tracking_option1.html"><span class="opt-name">Option B</span><span class="opt-sep">&middot;</span><span class="opt-desc">donut-chart overview per commodity</span></a>
-      </div>
-    </div>
-
-    <div class="qcard ops">
-      <a class="qcard-link" href="pool-balance-cards.html" aria-label="Pool Balance Cards"></a>
-      <div class="qcard-audience">Operations</div>
-      <div class="qcard-title">Pool Balance Cards</div>
-      <div class="qcard-question">How is each rights pool tracking against its cap, by jurisdiction?</div>
-      <div class="qcard-desc">One card per pool, by jurisdiction. Max, assigned, and what's still available. Residential pools open a per-year metering chart.</div>
-      <div class="qcard-layouts">
-        <span class="qcard-layouts-label">Layouts</span>
-        <a href="pool-balance-cards.html"><span class="opt-name">Option A</span><span class="opt-sep">&middot;</span><span class="opt-desc">always-visible commodity explainer panel</span></a>
-        <a href="pool-balance-cards_option1.html"><span class="opt-name">Option B</span><span class="opt-sep">&middot;</span><span class="opt-desc">compact KPI hero + commodity explainer on toggle hover</span></a>
-      </div>
+      <div class="qcard-title">Allocation Tracking &amp; Pool Balances</div>
+      <div class="qcard-question">Has growth stayed within the Regional Plan limits, and what's left in each pool?</div>
+      <div class="qcard-desc">Two tabs in one dashboard: <strong>basin overview by commodity</strong> (total authorized vs allocated / jurisdiction / TRPA / unreleased) and <strong>pool balances by jurisdiction</strong> (per-pool used vs available, with year-by-year residential metering on click). The standalone Pool Balance Cards was folded in here 2026-05-18.</div>
     </div>
 
     <div class="qcard trend">
@@ -419,11 +396,6 @@ footer {
       <div class="qcard-title">Residential Additions by Source</div>
       <div class="qcard-question">Where did the rights come from for every residential unit built in a year?</div>
       <div class="qcard-desc">5-source breakdown (Allocations / Bonus Units / Transfers / Conversions / From Banked) plus a removed-units chart for the full ledger.</div>
-      <div class="qcard-layouts">
-        <span class="qcard-layouts-label">Layouts</span>
-        <a href="residential-additions-by-source.html"><span class="opt-name">Option A</span><span class="opt-sep">&middot;</span><span class="opt-desc">facet + combined toggle + source legend chips</span></a>
-        <a href="residential-additions-by-source_option1.html"><span class="opt-name">Option B</span><span class="opt-sep">&middot;</span><span class="opt-desc">facet only, From-Bank / From-Conversion grouped at bottom row + inline source strip</span></a>
-      </div>
     </div>
 
     <div class="qcard trend">
@@ -431,12 +403,7 @@ footer {
       <div class="qcard-audience">Trends</div>
       <div class="qcard-title">Development History</div>
       <div class="qcard-question">How much was added or removed each year?</div>
-      <div class="qcard-desc">Year-over-year net change per commodity + the cumulative trajectory. Year slider and jurisdiction pills scope the basin or one county.</div>
-      <div class="qcard-layouts">
-        <span class="qcard-layouts-label">Layouts</span>
-        <a href="development_history.html"><span class="opt-name">Option A</span><span class="opt-sep">&middot;</span><span class="opt-desc">year-over-year change bars per commodity</span></a>
-        <a href="development_history_option1.html"><span class="opt-name">Option B</span><span class="opt-sep">&middot;</span><span class="opt-desc">adds cumulative trajectory chart with year-over-year percent in hover</span></a>
-      </div>
+      <div class="qcard-desc">Cumulative trajectory + year-over-year net change per commodity. Jurisdiction pills scope the basin or one county.</div>
     </div>
 
     <div class="qcard audit">
@@ -499,6 +466,24 @@ footer {
         <div class="archive-card-meta">Tracker &middot; rejected Option B</div>
         <div class="archive-card-name">Tahoe Development Tracker (Option B)</div>
         <div class="archive-card-desc">Three-tile commodity-first layout with stacked-bar pipelines + ice accent. Rejected in favor of Option C (which adds an explicit Banked Development Rights section).</div>
+      </a>
+
+      <a class="archive-card" href="_archive/development_history.html">
+        <div class="archive-card-meta">History &middot; rejected Option A</div>
+        <div class="archive-card-name">Development History (Option A)</div>
+        <div class="archive-card-desc">Year slider + 3 KPI cards + per-commodity bar facets above a dampened-axis cumulative line chart. Rejected in favor of the former Option B (now canonical), which removes the slider + KPIs, leads with the cumulative chart, and uses a full-range y-axis.</div>
+      </a>
+
+      <a class="archive-card" href="_archive/allocation-tracking_card-grid.html">
+        <div class="archive-card-meta">Allocation &middot; rejected Option A</div>
+        <div class="archive-card-name">Allocation Tracking (Option A)</div>
+        <div class="archive-card-desc">Original card-grid: 4 commodity rows × 5 separate cards each. Rejected (2026-05-18) in favor of the former Option B (stacked-bar tile per commodity), which reads more like a single coherent answer per commodity.</div>
+      </a>
+
+      <a class="archive-card" href="_archive/pool-balance-cards.html">
+        <div class="archive-card-meta">Pool Balances &middot; folded in</div>
+        <div class="archive-card-name">Pool Balance Cards (standalone)</div>
+        <div class="archive-card-desc">The per-jurisdiction pool balance dashboard. Folded into Allocation Tracking as the second tab ("Pool balances by jurisdiction") on 2026-05-18 so the two views live in one dashboard with tab nav.</div>
       </a>
 
     </div>

@@ -34,40 +34,105 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Header */
+/* Header (matches index.html style) */
 header { background: var(--trpa-navy); color: #fff; display: flex; align-items: stretch; }
-.header-accent { width: 8px; flex-shrink: 0; background: linear-gradient(180deg, var(--trpa-forest) 0%, var(--trpa-blue) 50%, var(--trpa-orange) 100%); }
-.header-content { padding: 26px 40px 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex: 1; }
-.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 7px; }
-header h1 { font-weight: 700; font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; }
-header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against navy = ~4.6:1 contrast (trpa-blue on navy was ~2.5:1, failed WCAG AA) */
-.header-sub { font-size: 0.82rem; color: var(--trpa-ice); margin-top: 6px; opacity: 0.9; max-width: 760px; }
-.header-meta { font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
-.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+.header-content {
+  padding: 16px 32px 18px; flex: 1;
+  max-width: 1280px; margin: 0 auto; width: 100%;
+  display: flex; align-items: center; gap: 22px;
+}
+.header-logo { flex-shrink: 0; display: inline-block; text-decoration: none; }
+.header-logo img { height: 58px; width: auto; display: block; }
+.header-text { flex: 1; min-width: 0; }
+.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 4px; }
+header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+@media (max-width: 600px) {
+  .header-content { padding-left: 18px; padding-right: 18px; gap: 14px; }
+  .header-logo img { height: 46px; }
+  header h1 { font-size: 1.25rem; }
+}
 
-/* Shared filter bar (year slider + jurisdiction pills) */
+/* "What does this dashboard show?" hover popover on the page title. */
+.title-info { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: 12px; }
+.title-info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--trpa-ice); color: var(--trpa-navy);
+  font-size: 0.85rem; font-weight: 700;
+  cursor: help; transition: background 0.12s, color 0.12s;
+}
+.title-info-icon:hover { background: #fff; color: var(--trpa-navy); }
+.title-info-popover {
+  position: absolute; top: calc(100% + 10px); left: -4px;
+  width: 440px; max-width: calc(100vw - 80px);
+  background: #fff; border: 1px solid var(--trpa-ice); border-radius: 6px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-size: 0.86rem; line-height: 1.55; color: var(--text-mid);
+  letter-spacing: 0; text-transform: none; font-weight: 400;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 100;
+}
+.title-info-popover strong { color: var(--text-dark); font-weight: 600; }
+.title-info-popover p { margin-bottom: 8px; }
+.title-info-popover p:last-child { margin-bottom: 0; }
+.title-info:hover .title-info-popover { opacity: 1; pointer-events: auto; transform: translateY(-2px); }
+.title-info::after {
+  content: ''; position: absolute;
+  top: calc(100% + 4px); left: 4px;
+  border: 6px solid transparent; border-bottom-color: var(--trpa-ice);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  z-index: 101;
+}
+.title-info:hover::after { opacity: 1; }
+
+/* Inline "?" affordance for ctrl-bar labels (e.g., Jurisdictions ?  for the
+   Carson County context). 14px ice circle on a light background. */
+.ctrl-info { position: relative; display: inline-flex; align-items: center; margin-left: 5px; vertical-align: middle; }
+.ctrl-info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--trpa-ice); color: var(--trpa-navy);
+  font-size: 0.6rem; font-weight: 700;
+  cursor: help; transition: background 0.12s, color 0.12s;
+  letter-spacing: 0; text-transform: none;
+}
+.ctrl-info-icon:hover { background: var(--trpa-blue); color: #fff; }
+.ctrl-info-popover {
+  position: absolute; top: calc(100% + 10px); left: -8px;
+  width: 340px; max-width: calc(100vw - 80px);
+  background: #fff; border: 1px solid var(--trpa-ice); border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 20px rgba(0, 59, 113, 0.15);
+  font-size: 0.8rem; line-height: 1.5; color: var(--text-mid);
+  letter-spacing: 0; text-transform: none; font-weight: 400;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 100;
+}
+.ctrl-info-popover strong { color: var(--text-dark); font-weight: 600; }
+.ctrl-info:hover .ctrl-info-popover { opacity: 1; pointer-events: auto; transform: translateY(-2px); }
+.ctrl-info::after {
+  content: ''; position: absolute;
+  top: calc(100% + 4px); left: 0;
+  border: 6px solid transparent; border-bottom-color: var(--trpa-ice);
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  z-index: 101;
+}
+.ctrl-info:hover::after { opacity: 1; }
+
+.header-sub { font-size: 0.86rem; color: var(--trpa-ice); margin-top: 4px; opacity: 0.95; max-width: 760px; }
+.header-meta { flex-shrink: 0; font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
+.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+.asof-badge { display: inline-block; background: var(--trpa-ice); color: var(--trpa-navy); font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-top: 4px; }
+
+/* Filter bar (jurisdiction pills only; year slider was removed) */
 .ctrl-bar {
   background: var(--surface); border-bottom: 1px solid var(--border);
   padding: 14px 40px; display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
 }
 .ctrl-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); }
-.ctrl-divider { width: 1px; height: 20px; background: var(--border); }
-.slider-wrap { display: flex; align-items: center; gap: 12px; }
-#year-slider {
-  width: 240px; height: 4px; background: var(--border); appearance: none;
-  border-radius: 2px; outline: none;
-}
-#year-slider::-webkit-slider-thumb {
-  appearance: none; width: 18px; height: 18px; background: var(--trpa-blue);
-  border: 3px solid #fff; border-radius: 50%; cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0,59,113,0.25);
-}
-#year-slider::-moz-range-thumb {
-  width: 18px; height: 18px; background: var(--trpa-blue);
-  border: 3px solid #fff; border-radius: 50%; cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0,59,113,0.25);
-}
-.slider-val { font-size: 1rem; font-weight: 700; color: var(--trpa-navy); font-variant-numeric: tabular-nums; min-width: 50px; }
 
 .juris-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .juris-pill {
@@ -77,23 +142,6 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 }
 .juris-pill:hover { border-color: var(--trpa-blue); color: var(--trpa-blue); }
 .juris-pill.active { background: var(--trpa-navy); border-color: var(--trpa-navy); color: #fff; }
-
-/* KPI row */
-.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px 40px 0; }
-.kpi-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 18px 22px 16px; position: relative; box-shadow: var(--shadow);
-  border-left: 4px solid var(--trpa-ice);
-}
-.kpi-card.res { border-left-color: var(--trpa-blue); }
-.kpi-card.cfa { border-left-color: var(--trpa-earth); }
-.kpi-card.tau { border-left-color: var(--trpa-purple); }
-.kpi-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); margin-bottom: 6px; }
-.kpi-value {
-  font-size: 2.05rem; font-weight: 700; color: var(--text-dark);
-  letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums;
-}
-.kpi-unit { font-size: 0.78rem; font-weight: 600; color: var(--text-mid); margin-top: 6px; letter-spacing: 0.04em; }
 
 /* Sections + cards */
 .section { padding: 24px 40px; }
@@ -120,7 +168,6 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 .related-dashboards a:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
-  .kpi-row { grid-template-columns: 1fr; }
   header .header-content, .ctrl-bar, .section, .footnote { padding-left: 18px; padding-right: 18px; }
 }
 
@@ -142,65 +189,63 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </div>
 
 <header>
-  <div class="header-accent"></div>
   <div class="header-content">
-    <div>
-      <div class="header-eyebrow">Tahoe Regional Planning Agency &middot; <a href="development_history_option1.html" style="color:var(--trpa-ice);text-decoration:underline;">switch to Option B layout</a></div>
-      <h1>Development <span>History</span></h1>
+    <a class="header-logo" href="https://www.trpa.gov/" aria-label="Tahoe Regional Planning Agency">
+      <img src="assets/trpa-logo-color.png" alt="TRPA" />
+    </a>
+    <div class="header-text">
+      <div class="header-eyebrow">Tahoe Regional Planning Agency</div>
+      <h1>Development History<span class="title-info" aria-label="What does this dashboard show?">
+        <span class="title-info-icon">?</span>
+        <div class="title-info-popover">
+          <strong>Year-over-year and cumulative trends in basin development.</strong>
+          <p>The <strong>top chart</strong> is the cumulative trajectory over time - the running on-the-ground total for residential, commercial, and tourist development.</p>
+          <p>The <strong>bottom chart</strong> is year-over-year change - how much was added (or removed) each year, per commodity. Negative bars (in brick) are net removals.</p>
+          <p>Use the jurisdiction pills below to scope the basin to a single county or city.</p>
+        </div>
+      </span></h1>
       <div class="header-sub">
         Year-over-year change in residential, commercial, and tourist development across the Tahoe Region. Live from the Parcel Development History layer.
       </div>
     </div>
     <div class="header-meta">
       <div class="live-badge">Live Data</div>
+      <div class="asof-badge">As of 2025</div>
     </div>
   </div>
 </header>
 
-<!-- Shared filter bar (same pattern as allocation-tracking) -->
+<!-- Filter bar: jurisdiction pills only. The year slider was removed since
+     its only role was to set the "as of" year for the KPI cards (which are
+     also removed); both charts always show the full 2012-2025 trajectory
+     regardless. -->
 <div class="ctrl-bar" id="shared-filter-bar">
-  <span class="ctrl-label">Through year</span>
-  <div class="slider-wrap">
-    <input type="range" id="year-slider" min="2012" max="2025" step="1" value="2025" oninput="setSliderYear(this.value)">
-    <span class="slider-val" id="slider-val">2025</span>
-  </div>
-  <div class="ctrl-divider"></div>
-  <span class="ctrl-label">Jurisdictions</span>
+  <span class="ctrl-label">Jurisdictions<span class="ctrl-info" aria-label="Why isn't Carson City a pill?">
+    <span class="ctrl-info-icon">?</span>
+    <div class="ctrl-info-popover">
+      <strong>Carson City is included in the "All" total but doesn't have its own pill.</strong>
+      Carson does not receive Tahoe Regional Plan allocations and shows constant 4 residential units / 0 CFA / 0 TAU throughout the period - it would be a flatline pill. Including it in "All" keeps the basin total aligned with the Tahoe Development Tracker headline.
+    </div>
+  </span></span>
   <div class="juris-pills" id="juris-pills"></div>
 </div>
 
-<!-- KPI row: 3 cards, one per commodity. Total as of the slider year. -->
-<div class="kpi-row" id="kpi-row">
-  <div class="kpi-card res">
-    <div class="kpi-label">Residential</div>
-    <div class="kpi-value" id="kpi-res">&hellip;</div>
-    <div class="kpi-unit">units</div>
-  </div>
-  <div class="kpi-card cfa">
-    <div class="kpi-label">Commercial floor area</div>
-    <div class="kpi-value" id="kpi-cfa">&hellip;</div>
-    <div class="kpi-unit">sq ft</div>
-  </div>
-  <div class="kpi-card tau">
-    <div class="kpi-label">Tourist accommodation</div>
-    <div class="kpi-value" id="kpi-tau">&hellip;</div>
-    <div class="kpi-unit">units</div>
-  </div>
-</div>
-
+<!-- Cumulative chart sits ABOVE year-over-year per Mason's 2026-05-18 ask:
+     the trajectory is the easier read; the per-year deltas drill into it
+     below. -->
 <div class="section">
   <div class="card">
-    <h3>Year-over-year change, per commodity</h3>
-    <p>Net change added each year (current YEAR sum minus prior YEAR sum). One facet per commodity; each panel auto-scales to its own data so the small-magnitude tourist series stays legible next to residential and commercial.</p>
-    <div id="delta-chart" style="height:340px;"></div>
+    <h3>Cumulative total over time</h3>
+    <p>On-the-ground totals through each Year.</p>
+    <div id="total-chart" style="height:340px;"></div>
   </div>
 </div>
 
 <div class="section" style="padding-top:0;">
   <div class="card">
-    <h3>Cumulative total over time</h3>
-    <p>On-the-ground totals through each YEAR. Y-axis is zoomed into the data range so the year-over-year trajectory reads clearly; absolute totals are in the KPI cards above. The slider value indicates "as of" the chosen year; the chart shows the full trajectory regardless of slider position.</p>
-    <div id="total-chart" style="height:340px;"></div>
+    <h3>Year-over-year change, per commodity</h3>
+    <p>Net change each year.</p>
+    <div id="delta-chart" style="height:340px;"></div>
   </div>
 </div>
 
@@ -212,8 +257,8 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </div>
 
 <div class="footnote">
-  <strong>Data:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/0">Cumulative_Accounting layer 0 (Parcel Development History)</a>. The page sums <code>Residential_Units</code>, <code>CommercialFloorArea_SqFt</code>, and <code>TouristAccommodation_Units</code> across all parcels, grouped by <code>YEAR</code> and <code>JURISDICTION</code>. The jurisdiction filter scopes the totals; the year slider pins to the "as of" year for the KPIs (the charts always show the full 2012-2025 trajectory).
-  <br>Carson County values are excluded from the jurisdiction pills (Carson does not receive Tahoe Regional Plan allocations and shows constant 4 residential units / 0 CFA / 0 TAU). Year-over-year change can be negative when banked or converted units exceed new construction in a given jurisdiction.
+  <strong>Data:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/0">Parcel Development History</a>, summed per commodity x year x jurisdiction. The jurisdiction filter scopes both charts to a single county or city; the full 2012-2025 trajectory always renders.
+  <br>Year-over-year change can be negative when banked or converted units exceed new construction in a given jurisdiction. Carson City context: hover the "?" next to the Jurisdictions label above.
 </div>
 
 <script>
@@ -267,7 +312,6 @@ const JURIS_SHORT = {
 // pill to toggle to).
 let rawFeatures = [];   // [{YEAR, JURISDICTION, res, cfa, tau}, ...]
 let activePills = new Set(JURIS_BASIN);
-let sliderYear  = 2025;
 const YEARS = [2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
 
 // ─────────────────────────────────────────
@@ -319,6 +363,9 @@ const fmt = (n) => {
   const a = Math.round(n);
   return a.toLocaleString();
 };
+// fmtCompact removed 2026-05-18 - it was only used by the KPI cards above
+// the charts (also removed). Both charts use comma-formatted full numbers
+// in their hover templates.
 const fmtSigned = (n) => {
   const a = Math.round(n);
   if (a > 0)  return '+' + a.toLocaleString();
@@ -366,25 +413,12 @@ function togglePill(btn) {
 }
 
 // ─────────────────────────────────────────
-// YEAR SLIDER
-// ─────────────────────────────────────────
-function setSliderYear(val) {
-  sliderYear = parseInt(val);
-  document.querySelector('#slider-val').textContent = sliderYear;
-  renderKPIs();
-}
-
-// ─────────────────────────────────────────
 // RENDER
 // ─────────────────────────────────────────
-function renderKPIs() {
-  const tot = totalsByYear();
-  const v   = tot[sliderYear] || { res: 0, cfa: 0, tau: 0 };
-
-  document.getElementById('kpi-res').textContent = fmt(v.res);
-  document.getElementById('kpi-cfa').textContent = fmt(v.cfa);
-  document.getElementById('kpi-tau').textContent = fmt(v.tau);
-}
+// (setSliderYear + renderKPIs removed 2026-05-18 along with the year
+// slider and the 3 KPI cards above the charts. Both charts always show
+// the full 2012-2025 trajectory; the jurisdiction pills are the only
+// filter left.)
 
 // Facet chart: 3 panels, one per commodity, year-over-year delta as bars.
 // Independent y-axes so the small TAU series stays legible.
@@ -392,7 +426,7 @@ function renderDeltaChart() {
   const tot = totalsByYear();
   const del = deltasByYear(tot);
   const panels = [
-    { key: 'res', label: 'Residential', unit: 'units', color: TRPA.blue   },
+    { key: 'res', label: 'Residential', unit: 'units', color: TRPA.forest },
     { key: 'cfa', label: 'Commercial',  unit: 'sq ft', color: TRPA.earth  },
     { key: 'tau', label: 'Tourist',     unit: 'units', color: TRPA.purple },
   ];
@@ -469,7 +503,7 @@ function renderDeltaChart() {
 function renderTotalChart() {
   const tot = totalsByYear();
   const panels = [
-    { key: 'res', label: 'Residential', unit: 'units', color: TRPA.blue   },
+    { key: 'res', label: 'Residential', unit: 'units', color: TRPA.forest },
     { key: 'cfa', label: 'Commercial',  unit: 'sq ft', color: TRPA.earth  },
     { key: 'tau', label: 'Tourist',     unit: 'units', color: TRPA.purple },
   ];
@@ -483,51 +517,76 @@ function renderTotalChart() {
     const xref = i === 0 ? 'x' : 'x' + (i + 1);
     const yref = i === 0 ? 'y' : 'y' + (i + 1);
     const yData = YEARS.map(y => tot[y][p.key]);
-    const finalVal = yData[yData.length - 1];
 
-    // Line + markers only (no area fill). Y-axis zooms into the data range
-    // so the year-over-year trajectory is visible; an area fill from y=0
-    // would render as a solid block across the entire visible plot since
-    // zero is far below the zoomed window.
+    // Pre-compute year-over-year % change strings per data point. Plotly's
+    // hovertemplate has no built-in "prior point" reference, so we pack the
+    // formatted YoY string into customdata and pull it into the hover via
+    // %{customdata}. First year has no prior, so "baseline year" instead.
+    const yoyText = YEARS.map((y, idx) => {
+      if (idx === 0) return 'baseline year';
+      const prev = yData[idx - 1];
+      const cur  = yData[idx];
+      if (!prev) return '';
+      const pct  = ((cur - prev) / prev) * 100;
+      const sign = pct > 0 ? '+' : '';
+      return sign + pct.toFixed(2) + '% from ' + YEARS[idx - 1];
+    });
+
+    // Filled area chart. Fill to y=0 - because the y-axis range is well
+    // above zero (we zoom into the data window), the visual effect is that
+    // the fill covers the entire panel below the line, making the trajectory
+    // pop. Hover shows absolute value + YoY change.
     traces.push({
-      name: p.label, type: 'scatter', mode: 'lines+markers',
+      name: p.label, type: 'scatter', mode: 'lines',
       x: YEARS, y: yData,
       xaxis: xref, yaxis: yref,
-      line:   { color: p.color, width: 2.5 },
-      marker: { color: p.color, size: 6, line: { color: '#fff', width: 1 } },
+      line: { color: p.color, width: 2 },
+      fill: 'tozeroy',
+      fillcolor: hexA(p.color, 0.22),
       showlegend: false,
-      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<extra>' + p.label + '</extra>',
+      customdata: yoyText,
+      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<br>%{customdata}<extra>' + p.label + '</extra>',
     });
     const x0 = i * (cellW + gap);
     const x1 = x0 + cellW;
     // Title above each panel, in paper coords (margin.t reserves space).
-    // Includes the net delta over the window so the reader sees "grew by
-    // N" at a glance even before scanning the line.
+    // Subtitle = % change from first to last year of the window. Honest
+    // framing: shows that CFA is essentially flat (+0.03%) while Residential
+    // grew ~3% and Tourist declined ~3.8%. Number is signed (+/-) so
+    // direction reads at a glance.
     const yMin = Math.min(...yData);
     const yMax = Math.max(...yData);
-    const netDelta = yMax - yMin;
+    const yStart = yData[0];
+    const yEnd = yData[yData.length - 1];
+    const pctChange = yStart !== 0 ? ((yEnd - yStart) / yStart) * 100 : 0;
+    const sign = pctChange > 0 ? '+' : '';   // negative already carries its own sign
+    const pctText = sign + pctChange.toFixed(1) + '% since ' + YEARS[0];
     annotations.push({
       xref: 'paper', yref: 'paper',
       x: (x0 + x1) / 2, y: 1.0,
       xanchor: 'center', yanchor: 'bottom',
-      text: '<b>' + p.label + '</b>  <span style="color:#8a9bb2;font-size:10px">· '
-        + fmt(finalVal) + ' ' + p.unit + ' (+' + fmt(netDelta) + ' since ' + YEARS[0] + ')</span>',
+      text: '<b>' + p.label + '</b>  <span style="color:#8a9bb2;font-size:10px">· ' + pctText + '</span>',
       showarrow: false,
       font: { color: p.color, size: 12, family: '"Open Sans"' },
     });
+    // X-axis: explicit range = [first year, last year] so the area fill
+    // spans the full panel width (no Plotly auto-padding on either side).
     axes['xaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [x0, x1], anchor: 'y' + (i === 0 ? '' : (i + 1)),
+      range: [YEARS[0], YEARS[YEARS.length - 1]],
       tickmode: 'linear', dtick: 2,
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
     };
-    // Y-range: zoom into the data range so year-over-year change is visible.
-    // Pad ~10% above and below the observed window so the line doesn't kiss
-    // the edges. Net change is what reads here; absolute totals are in the
-    // KPI cards above.
-    const pad = Math.max(1, (yMax - yMin) * 0.10);
+    // Y-range: anchored at 0 with a small top pad so the area fill reads
+    // as an honest "total since 1987" stack. Per Mason's 2026-05-18 ask,
+    // the previous dampened (zoomed-in) y-axis was reverted to a full-
+    // range view; small-percentage changes (e.g., CFA's ~0.03%) now read
+    // as a near-flat line at the top of the panel, which is the truthful
+    // visual since the absolute totals are huge.
+    const topPad = yMax * 0.05;
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1], anchor: 'x' + (i === 0 ? '' : (i + 1)),
-      range: [Math.floor(yMin - pad), Math.ceil(yMax + pad)],
+      range: [0, Math.ceil(yMax + topPad)],
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
     };
   });
@@ -543,7 +602,6 @@ function renderTotalChart() {
 }
 
 function renderAll() {
-  renderKPIs();
   renderDeltaChart();
   renderTotalChart();
 }
@@ -564,9 +622,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     await loadData();
   } catch (e) {
-    document.getElementById('kpi-res').textContent = '-';
-    document.getElementById('kpi-cfa').textContent = '-';
-    document.getElementById('kpi-tau').textContent = '-';
     console.error('Data unavailable:', e.message);
     const overlayErr = document.querySelector('#loading-overlay');
     if (overlayErr) overlayErr.style.display = 'none';

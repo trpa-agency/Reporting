@@ -1,26 +1,22 @@
 # Cumulative Accounting Dashboards · What's New & Addressed
 *May 11-18, 2026 review cycle*
 
-## Layout options per dashboard (read this first)
+## Layout options per dashboard (status as of 2026-05-18)
 
-Every dashboard with feedback exists in two variants. **Option A is the canonical
-version shaped by your written feedback.** Option B (or C, on the Tracker) is the
-layout I'd actually ship if it were my call. Both pull from the same live REST
-data; the data is identical, only the framing differs.
+The Option A/B/C exploration phase is **complete**. Every active dashboard is
+now a single canonical file; the rejected variants moved to `html/_archive/`.
 
-| Dashboard | Option A — *what was asked for* | Option B/C — *what I'd ship* |
+| Dashboard | Canonical file | Archived variants |
 |---|---|---|
-| **Tahoe Development Tracker** | 4-section layout (i Existing · ii Banked · iii Reserved, not constructed · iv Not reserved and not released) | **Option C**: 3 commodity-first hero tiles (RES / CFA / TAU) showing existing + pipeline composition, with Banked Development Rights as a separate 4-card section below |
-| **Allocation Tracking** | 4 commodity rows × 5 cards (Total / Allocated / Jurisdiction / TRPA / Unreleased) | **Option B**: donut-chart overview per commodity that shows the part-of-whole relationship visually rather than as a number stack |
-| **Pool Balance Cards** | "All Jurisdictions" card + per-jurisdiction cards + always-visible commodity-aware explainer panel | **Option B**: compact KPI hero strip (1M / 511K format) + commodity explainer on toggle hover |
-| **Residential Additions by Source** | 5-source facet chart with Source Legend chips (hover for definitions) + combined-view toggle | **Option B**: facet-only view with From Bank + From Conversion grouped on the bottom row (visually adjacent to the To Bank + To Conversion removed-units charts below) + inline source strip |
-| **Development History** | Year-over-year change bars per commodity (negative in brick for removals) | **Option B**: adds a cumulative trajectory area chart with honest y-axis dampening (CFA's 0.03% change reads as a subtle wobble, not a dramatic ridge) + year-over-year percent change in hover tooltips |
+| **Tahoe Development Tracker** | 4-section layout (i Existing · ii Banked · iii Reserved, not constructed · iv Not reserved and not released) | `_option1.html` (3-tile no-banked), `_option2.html` (3-tile + banked) |
+| **Allocation Tracking & Pool Balances** (merged 2026-05-18) | Two tabs in one dashboard: **Basin overview by commodity** (stacked-bar tile per commodity, from layer 10) + **Pool balances by jurisdiction** (per-pool cards with click-to-drill metering chart, from layers 12 + 13). Folded the standalone Pool Balance Cards in. | `allocation-tracking_card-grid.html` (original card-grid Option A), `pool-balance-cards.html` (standalone, now tab 2), `pool-balance-cards_option1.html` (compact KPI hero variant) |
+| **Residential Additions by Source** | 5-source facet chart with Source Legend chips (hover for definitions) + combined-view toggle | `_option1.html` (facet-only + inline source strip) |
+| **Development History** | Cumulative trajectory area chart on top + year-over-year change bars per commodity below; year-over-year percent change in hover tooltips; full-range y-axis from 0 | original `development_history.html` (year-slider + KPIs + dampened y-axis) |
 
-The internal review page (`review.html`) surfaces both variants for each dashboard
-so you can pick a preference. If consensus lands on Option B/C for any of these,
-the canonical file can be swapped without losing the A version (it moves to
-`_archive/`). The public-facing entry point (`index.html`) only surfaces the
-canonical Option A for each dashboard.
+The public-facing entry point (`index.html`) lists the 5 canonical dashboards
+without variant selectors. The internal review page (`review.html`) surfaces the
+same canonical files plus an Archive section linking to the rejected variants
+for reference.
 
 ## What's new (since the last review)
 
@@ -30,7 +26,7 @@ canonical Option A for each dashboard.
 - Live Banked Development Rights from REST layer 9
 - "Capacity" dropped from title; subtitle no longer references "Regional Plan totals"
 - Section i links to Development History; section iii to Allocation Tracking
-- Option C variant: commodity-first hero tiles + Banked Development Rights section
+- Variants archived 2026-05-18 (3-tile commodity-first layouts didn't earn their place vs the 4-section canonical)
 
 ### Allocation Tracking
 - 4 commodity rows × 5 cards (TAU has 4 — no Unreleased)
@@ -38,7 +34,7 @@ canonical Option A for each dashboard.
 - "Unreleased" pulled out as its own card (was rolled into TRPA pool)
 - Added RBU (Residential Bonus Units) section
 - "Static; not metered annually" sub-line removed (data restructure underway)
-- Sankey + per-jurisdiction bar moved to a separate Deep Dive tab
+- Deep Dive tab (Sankey + per-jurisdiction bar + per-pool summary table) retired 2026-05-18 because its row-level sums weren't reconciling to 2,600; Allocation Tracking is now a single Overview surface
 
 ### Pool Balance Cards
 - New "All Jurisdictions" combined card; default-selected on load
@@ -50,19 +46,23 @@ canonical Option A for each dashboard.
 ### Residential Additions by Source
 - New Source Legend card at the top with hover tooltips for each of the 5 sources
 - 5-source facet chart (redundant Total panel removed)
-- Option B reorders the facet panels: Allocations / Bonus Units / Transfers on top row, From Bank + From Conversion on the bottom row (visually mirroring the To Bank + To Conversion removed-units charts below)
+- Variant archived 2026-05-18 (the From-Bank / From-Conversion grouping was preserved as a backlog idea but the canonical facet-toggle layout was chosen)
 - "Residential units removed by year" sits in a single card with To Bank + To Conversion as side-by-side panels (shared y-axis for aligned zero lines)
 - "Added Units This Year" KPI clarifies what 215 actually represents
 
-### Development History (Option B variant is new)
-- Cumulative-area chart with honest y-axis dampening (CFA's 0.03% change reads as a wobble, not a ridge)
+### Development History (simplified to a single canonical layout May 18)
+- Option A archived; the former Option B is now the canonical `development_history.html`
+- Cumulative trajectory chart moved to the top; year-over-year change bars below
+- Full-range y-axis from 0 (the earlier honest-dampening pass was reverted; small-percent changes now read as near-flat lines at the top of each panel, truthful for the absolute totals)
 - Year-over-year percent change in hover tooltips via customdata
-- Edge-to-edge area fill, baseline-anchored
+- Year slider + 3 KPI cards removed (the charts always show the full 2012-2025 trajectory; only the jurisdiction pills remain as a filter)
 
 ### Cross-cutting
 - New decision-tree review page (`review.html`) with 7 audience-color-coded cards (for internal reviewers); public-facing landing (`index.html`) with 4 cards + photo hero for the trpa.gov embed
 - Data architecture reference moved to `reference.html`
-- Consistent Option A / B / C variant naming across all 5 dashboards
+- Option A/B/C exploration phase closed 2026-05-18; rejected variants archived
+- Unified header treatment across all dashboards: navy band + color TRPA logo on left + plain white title + no accent gradient stripe (matches index.html)
+- Locked commodity colors across every dashboard: **Residential = TRPA forest green**, **Commercial = TRPA earth**, **Tourist = TRPA purple**
 - Live Data badge + loading splash overlay on every dashboard
 - WCAG title contrast fix (orange instead of blue on navy)
 - ESRI dashboard links dropped (data is now in `development_history.html` locally)
