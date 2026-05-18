@@ -2,7 +2,9 @@
 
 Dashboards that were once active and have since been superseded, replaced, or
 rejected in favor of a different layout. Kept here for reference - not the
-canonical answer to any of the questions on [index.html](../index.html).
+canonical answer to any of the questions on [review.html](../review.html) (the
+internal decision-tree page; the public-facing `index.html` only surfaces the
+chosen canonical option).
 
 ## What's in here
 
@@ -47,8 +49,9 @@ variants will land here too.
    - Related-views links: `../<file>.html`
    - Explainer markdown URLs: `../../content/explainers/...`
 3. Add an italic "archived layout" tag to the eyebrow.
-4. Add an `archive-card` entry in [index.html](../index.html) so it's
-   discoverable from the home page.
+4. Add an `archive-card` entry in [review.html](../review.html) so it's
+   discoverable from the internal review page (the public `index.html` does
+   not surface the archive).
 5. Add a row in the table above.
 6. Update the eyebrows in the remaining active variants to drop the link
    to the now-archived option.
