@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Development History (Option 1) - TRPA</title>
+<title>Development History (Option B) - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -225,9 +225,23 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
   .kpi-row { grid-template-columns: 1fr; }
   header .header-content, .ctrl-bar, .section, .footnote { padding-left: 18px; padding-right: 18px; }
 }
+
+/* Loading overlay - same pattern across the dashboard set */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
 </style>
 </head>
 <body>
+
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading development history&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
 
 <header>
   <div class="header-accent"></div>
@@ -248,7 +262,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
       </div>
     </div>
     <div class="header-meta">
-      <div class="live-badge">Live Data (Option 1)</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
@@ -728,17 +742,24 @@ function hexA(hex, a) {
 // INIT
 // ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
   buildPills();
   try {
     await loadData();
   } catch (e) {
-    document.getElementById('kpi-res').textContent = '—';
-    document.getElementById('kpi-cfa').textContent = '—';
-    document.getElementById('kpi-tau').textContent = '—';
+    document.getElementById('kpi-res').textContent = '-';
+    document.getElementById('kpi-cfa').textContent = '-';
+    document.getElementById('kpi-tau').textContent = '-';
     console.error('Data unavailable:', e.message);
+    const overlayErr = document.querySelector('#loading-overlay');
+    if (overlayErr) overlayErr.style.display = 'none';
     return;
   }
   renderAll();
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 });
 </script>
 </body>

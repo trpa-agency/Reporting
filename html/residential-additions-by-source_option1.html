@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Residential Additions by Source (Option 1) - TRPA</title>
+<title>Residential Additions by Source (Option B) - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -137,6 +137,46 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 /* ── Sections / Cards ── */
 .section { padding: 24px 40px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; box-shadow: var(--shadow); }
+
+/* ── Source legend card (top of section) ──
+   Mirrors the canonical residential-additions-by-source.html pattern. Five
+   colored chips, one per addition source, hover-revealed tooltips with
+   plain-language definitions. Lives above the .split so it orients the
+   reader before they hit the facet chart. The always-visible source-strip
+   below the chart (Option B's existing pattern) remains as a secondary
+   in-context reference; the top card is the at-a-glance legend. */
+.source-legend {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px 22px 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+}
+.source-legend-header {
+  font-size: 0.85rem; font-weight: 700; color: var(--text-dark);
+  margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+}
+.source-legend-sub { font-weight: 400; color: var(--text-mid); font-size: 0.72rem; }
+.source-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.source-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--text-dark);
+  cursor: help; position: relative;
+  transition: border-color 0.15s, background 0.15s;
+}
+.source-chip:hover { border-color: var(--trpa-blue); background: #fff; }
+.source-chip-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.source-chip[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: #fff; color: var(--text-dark); padding: 10px 14px;
+  border: 1px solid var(--trpa-ice); border-radius: 6px;
+  font-size: 0.75rem; font-weight: 400; line-height: 1.5;
+  width: max-content; max-width: 280px;
+  box-shadow: 0 4px 14px rgba(0, 59, 113, 0.15);
+  white-space: normal; text-align: left;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  z-index: 100;
+}
+.source-chip[data-tooltip]:hover::after { opacity: 1; }
 .card h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
 .card p { font-size: 0.75rem; color: var(--text-light); margin-bottom: 14px; }
 .split { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: stretch; }
@@ -183,9 +223,23 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
   .kpi-card { border-bottom: 1px solid var(--border); }
   header .header-content, .toggle-bar, .section, .footnote { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Loading overlay - same pattern across the dashboard set */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
 </style>
 </head>
 <body>
+
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading residential additions&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
 
 <!-- Header -->
 <header>
@@ -206,7 +260,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
       </div>
     </div>
     <div class="header-meta">
-      <div class="live-badge">2026 Cycle (Option 1)</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
@@ -248,11 +302,22 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
      wider 2fr width); RIGHT column carries Major Completed Projects, tall,
      spanning the full height of the left stack. -->
 <div class="section">
+  <!-- Source legend card: at-a-glance legend with hover-revealed definitions,
+       mirrors the canonical residential-additions-by-source.html layout. -->
+  <div class="source-legend">
+    <div class="source-legend-header">
+      Sources of completed residential units
+      <span class="source-legend-sub">Hover any chip for the plain-language definition.</span>
+    </div>
+    <div class="source-chips" id="source-chips">
+      <!-- populated by renderSourceLegend() once SOURCES is loaded -->
+    </div>
+  </div>
   <div class="split">
     <div class="left-stack">
       <div class="card">
         <h3>Composition of completed residential units by source</h3>
-        <p>Gross completed units only; removals (banked or converted) are charted below. Hover the "?" next to each source name below the chart for what that source means.</p>
+        <p>Gross completed units only; removals (banked or converted) are charted below. Source definitions appear in the legend above (hover any chip) and inline in the strip below the chart.</p>
         <div id="main-chart" style="height:480px;"></div>
         <!-- Source-explainer strip: 5 badges, one per source. Each carries
              a swatch matching the chart color, the source name, and a "?"
@@ -264,8 +329,8 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
       </div>
       <div class="card">
         <h3>Residential units removed by year</h3>
-        <p>To Bank (left) and To Conversion (right) as faceted area charts. Both series are negative. 2013-2025 totals: -103 To Bank + -7 To Conversion = -110 net removed.</p>
-        <div id="removed-chart" style="height:340px;"></div>
+        <p>To Bank (left) and To Conversion (right) as side-by-side area facets. Both series are negative; shared y-axis keeps the zero line aligned across panels. 2013-2025 totals: -103 To Bank + -7 To Conversion = -110 net removed.</p>
+        <div id="removed-chart" style="height:300px;"></div>
       </div>
     </div>
     <div class="card right-tall">
@@ -290,7 +355,6 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 <div class="footnote">
   <strong>Composition + removed-units charts:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/11" style="color:var(--trpa-blue);">Development Right Residential Units by Source</a> (14 years x 7 source/direction combos).
   <br><strong>Major Completed Projects</strong> sidebar: live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16" style="color:var(--trpa-blue);">Development Right Residential Projects</a> (year x project rows).
-  <br><strong>Related:</strong> <a href="https://trpa.maps.arcgis.com/apps/dashboards/ddfe13ef914a48288bb4bc37c6b57936" style="color:var(--trpa-blue);">TRPA Development Rights Dashboard</a>.
 </div>
 
 <script>
@@ -332,12 +396,20 @@ let REMOVED = [];   // [{ key, name, color, data: [year-aligned] }, ...] - 2 Rem
 // values (case-sensitive). Added series + Removed series share key namespaces
 // where the semantics overlap (Banked added vs Banked removed); display names
 // disambiguate.
+// Iteration order = panel order in the facet grid (3 cols x 2 rows). The
+// three core sources (Allocations / Bonus Units / Transfers) fill the top
+// row; the two bidirectional banked/conversion flows ("From Bank" / "From
+// Conversion") sit as the first two panels of the second row so they
+// visually mirror the "To Bank" / "To Conversion" removed-units charts
+// below. Display names use "From X" to make that mirror explicit. Object
+// keys ('Conversions', 'Banked') still match the REST layer 11 Source field;
+// only the display `name` was renamed.
 const ADDED_META = {
-  'Allocations': { key: 'allocations', name: 'Allocations', color: TRPA.blue   },
-  'Bonus Units': { key: 'bonus',       name: 'Bonus Units', color: TRPA.forest },
-  'Transfers':   { key: 'transfers',   name: 'Transfers',   color: TRPA.orange },
-  'Conversions': { key: 'conversions', name: 'Conversions', color: TRPA.earth  },
-  'Banked':      { key: 'banked',      name: 'From Banked', color: TRPA.purple },
+  'Allocations': { key: 'allocations', name: 'Allocations',     color: TRPA.blue   },
+  'Bonus Units': { key: 'bonus',       name: 'Bonus Units',     color: TRPA.forest },
+  'Transfers':   { key: 'transfers',   name: 'Transfers',       color: TRPA.orange },
+  'Banked':      { key: 'banked',      name: 'From Bank',       color: TRPA.purple },
+  'Conversions': { key: 'conversions', name: 'From Conversion', color: TRPA.earth  },
 };
 const REMOVED_META = {
   'Banked':    { key: 'to_bank', name: 'To Bank',       color: TRPA.brick },
@@ -435,8 +507,8 @@ function renderFacet() {
   // Five addition sources only. The Net Change panel was removed (per Ken's
   // 2026-05-15 note: a total panel pulls the shared y-axis scale upward and
   // crushes the individual stories). The removed series (To Bank + To
-  // Conversion) render as their own full-width charts below this grid -
-  // renderRemovedCharts() handles them.
+  // Conversion) render as their own side-by-side area facets in a separate
+  // card below this grid - renderRemovedArea() handles them.
   const panels = [...SOURCES];
   const maxY = Math.max(...panels.flatMap(s => s.data));
   const yMax = Math.ceil(maxY / 10) * 10 + 5;
@@ -522,17 +594,31 @@ function renderFacet() {
   Plotly.newPlot('main-chart', traces, layout, { responsive: true, displayModeBar: false });
 }
 
-// Source-explainer briefs: one short phrase per source, always visible inline
-// in the strip below the chart. Shorter than the earlier popover content
-// (which had to fit a 320px floating card); these read at a glance without
-// requiring hover, and they don't overflow the chart card.
+// Source-explainer briefs: one plain-language definition per source. Shared
+// by the top-of-section Source Legend card (hover tooltips on chips) and the
+// always-visible source-strip below the chart. Keyed by `s.key` so renames
+// of the display `name` don't break the lookup.
 const SOURCE_BRIEFS = {
-  allocations: 'annually-released from county / city pools',
-  bonus:       'awarded for affordable / workforce projects',
-  transfers:   'existing rights moved between parcels',
-  conversions: 'non-residential rights converted to residential',
-  banked:      'pulled from the banked reserve for a new parcel',
+  allocations: 'Annually-released residential allocations drawn from a county or city pool and assigned to a parcel for new construction.',
+  bonus:       'Bonus units awarded above the standard allocation for affordable, achievable, deed-restricted, or workforce residential projects.',
+  transfers:   'Existing residential development rights transferred from one parcel to another (typically sending area to receiving area).',
+  conversions: 'Non-residential development rights (commercial or tourist) converted into residential units.',
+  banked:      'Previously-banked residential rights pulled from the banked reserve and re-attached to a parcel for new construction.',
 };
+
+// Top-of-section Source Legend card: chips with hover-revealed tooltips.
+// Mirrors the canonical residential-additions-by-source.html implementation.
+function renderSourceLegend() {
+  const chips = document.querySelector('#source-chips');
+  if (!chips) return;
+  chips.innerHTML = SOURCES.map(s => {
+    const brief = (SOURCE_BRIEFS[s.key] || '').replace(/"/g, '&quot;');
+    return '<div class="source-chip" data-tooltip="' + brief + '">' +
+             '<span class="source-chip-swatch" style="background:' + s.color + '"></span>' +
+             s.name +
+           '</div>';
+  }).join('');
+}
 
 function renderSourceStrip() {
   const strip = document.querySelector('#source-strip');
@@ -579,9 +665,10 @@ function renderProjects() {
 
 // ─────────────────────────────────────────
 // REMOVED FACETS - To Bank (left) and To Conversion (right) as two area
-// facets side-by-side. Independent y-axes so the small-magnitude Converted
-// series stays legible next to Bank. Titles sit above each panel in paper
-// coords (margin.t reserved) so they never overlap chart data.
+// facets side-by-side in a single card. Shared y-axis range across both
+// panels so the zero line aligns horizontally. Side-by-side keeps the
+// section compact - per Mason's 2026-05-18 ask, the prior two-stacked-charts
+// layout was too vertically tall.
 // ─────────────────────────────────────────
 function renderRemovedArea() {
   const panels = REMOVED;  // [To Bank, To Conversion]
@@ -591,21 +678,13 @@ function renderRemovedArea() {
   const gap = 0.08;
   const cellW = (1 - gap) / 2;
 
-  // SHARED y-axis range across both panels so the 0 line aligns horizontally.
-  // Previously each panel computed its own yFloor from its own min, which made
-  // 0 land at different fractional positions (To Bank at ~0.92, To Conversion
-  // at ~0.83) and the baselines looked misaligned. Using the global min gives
-  // both panels the same scale; To Conversion's smaller-magnitude data shows
-  // as a shallower dip but its zero line is on the same horizontal as Bank's.
   const globalMin = Math.min(...panels.flatMap(p => p.data));
   const yFloor = Math.floor(globalMin / 5) * 5 - 2;
-  const yTop = 1;   // small positive pad above 0 for breathing room
 
   panels.forEach((s, i) => {
     const xref = i === 0 ? 'x' : 'x' + (i + 1);
     const yref = i === 0 ? 'y' : 'y' + (i + 1);
     const total = s.data.reduce((a, b) => a + b, 0);
-    // Side-by-side: split x-domain into two halves with a gap between them
     const x0 = i * (cellW + gap);
     const x1 = x0 + cellW;
 
@@ -619,8 +698,6 @@ function renderRemovedArea() {
       showlegend: false,
       hovertemplate: '<b>%{y}</b> units<extra>' + s.name + '</extra>',
     });
-    // Title centered above each panel, in paper coords so it lives in the
-    // top margin (margin.t below) and never overlaps the area fill.
     annotations.push({
       xref: 'paper', yref: 'paper',
       x: (x0 + x1) / 2, y: 1.0,
@@ -638,7 +715,7 @@ function renderRemovedArea() {
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1],
       anchor: xref,
-      range: [yFloor, yTop],   // SHARED across both panels
+      range: [yFloor, 1],
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
       zeroline: true, zerolinecolor: '#d8dde6', zerolinewidth: 1.5,
     };
@@ -647,7 +724,7 @@ function renderRemovedArea() {
   Plotly.newPlot('removed-chart', traces, Object.assign({
     font: plotFont,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-    margin: { t: 36, r: 18, b: 36, l: 50 },  // t=36 reserves space for the title strip above the panels
+    margin: { t: 36, r: 18, b: 36, l: 50 },
     hoverlabel: HOVERLABEL,
     hovermode: 'x unified',
     annotations,
@@ -704,19 +781,27 @@ function renderKPIs() {
 // INIT
 // ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
   try {
     await Promise.all([loadAdditions(), loadProjects()]);
   } catch (e) {
     console.error('residential additions/projects load failed:', e);
     document.querySelector('#main-chart').innerHTML =
       '<div style="padding:24px;color:' + TRPA.brick + ';">Data load error: ' + e.message + '</div>';
+    const overlayErr = document.querySelector('#loading-overlay');
+    if (overlayErr) overlayErr.style.display = 'none';
     return;
   }
   renderKPIs();
+  renderSourceLegend();  // top-of-section chips with hover tooltips
   render();
-  renderSourceStrip();   // 5 per-source badges with "?" hover explainers below the facet chart
+  renderSourceStrip();   // 5 per-source badges with inline briefs below the facet chart
   renderProjects();
   renderRemovedArea();
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 });
 </script>
 </body>

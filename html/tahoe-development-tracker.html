@@ -48,6 +48,47 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 .section-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); margin-bottom: 14px; }
 .section-title strong { color: var(--text-dark); }
 
+/* Executive hero strip (added 2026-05): a single-row summary above the four
+   §16.8.2 accounting sections. Gives a board member their 5-second read
+   ("here's basin-wide today") before they encounter the per-category
+   breakdown. Color: navy-to-blue gradient with white text so it visually
+   anchors the page as the Layer-1 hero. The 4 sections below remain the
+   detail layer for analysts. */
+.hero-strip {
+  margin: 16px 40px 0;
+  background: linear-gradient(135deg, var(--trpa-navy) 0%, var(--trpa-blue) 100%);
+  color: #fff; border-radius: 10px; padding: 22px 28px;
+  box-shadow: var(--shadow);
+}
+.hero-strip-label {
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; opacity: 0.85; margin-bottom: 12px;
+}
+.hero-strip-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+}
+.hero-stat {
+  display: flex; flex-direction: column; gap: 4px;
+}
+.hero-stat-label {
+  font-size: 0.7rem; font-weight: 600; opacity: 0.85;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.hero-stat-value {
+  font-size: 2.5rem; font-weight: 700; line-height: 1;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.hero-stat-unit {
+  font-size: 0.78rem; opacity: 0.85; margin-top: 2px;
+}
+.hero-strip-sub {
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.82rem; opacity: 0.9;
+}
+@media (max-width: 800px) {
+  .hero-strip-row { grid-template-columns: 1fr; gap: 18px; }
+}
+
 /* Existing inventory: baseline cards above the Regional Plan caps. Visually
    distinct (ice background, no dial) so a viewer reads it as "the floor,"
    then sees the dials below as "the ceiling added on top." */
@@ -108,13 +149,42 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
   line-height: 1.6; background: var(--surface); border-top: 1px solid var(--border); margin-top: 24px;
 }
 .footnote code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 0.7rem; }
+/* Related views cross-link strip - sits between main content + footnote.
+   Standard pattern across the dashboard ecosystem; previously this page
+   relied on in-section "For more information" links only, which left
+   "where do I go next?" partially answered. */
+.related-dashboards {
+  padding: 14px 40px; background: var(--bg); border-top: 1px solid var(--border);
+  font-size: 0.82rem; color: var(--text-mid);
+  display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
+}
+.related-dashboards strong { color: var(--text-dark); font-weight: 700; }
+.related-dashboards a { color: var(--trpa-blue); text-decoration: none; font-weight: 600; }
+.related-dashboards a:hover { text-decoration: underline; }
 
 @media (max-width: 700px) {
   header .header-content, .section, .footnote { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Loading overlay - shown on initial page load, dismissed when REST fetches
+   complete. Same pattern as allocation-tracking + the other live-data
+   dashboards: navy-tinted full-screen scrim with a centered white card +
+   a fillable progress bar. */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
 </style>
 </head>
 <body>
+
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading basin-wide totals&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
 
 <header>
   <div class="header-accent"></div>
@@ -127,10 +197,38 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
       </div>
     </div>
     <div class="header-meta">
-      <div class="live-badge">A1 / Headline</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
+
+<!-- Executive hero strip: single-row basin-wide summary that gives a board
+     member their 5-second read before they hit the four §16.8.2 sections.
+     Same numbers as section i below (existing on the ground); promoted up
+     here at hero size so the eye lands on them first. -->
+<div class="hero-strip" aria-label="Basin-wide totals at a glance">
+  <div class="hero-strip-label">Tahoe Region &middot; on the ground today (as of 2025)</div>
+  <div class="hero-strip-row">
+    <div class="hero-stat">
+      <div class="hero-stat-label">Residential</div>
+      <div class="hero-stat-value" id="hero-res">&hellip;</div>
+      <div class="hero-stat-unit">units</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Commercial floor area</div>
+      <div class="hero-stat-value" id="hero-cfa">&hellip;</div>
+      <div class="hero-stat-unit">sq ft</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-label">Tourist accommodation</div>
+      <div class="hero-stat-value" id="hero-tau">&hellip;</div>
+      <div class="hero-stat-unit">units</div>
+    </div>
+  </div>
+  <div class="hero-strip-sub">
+    Detail by accounting category below: <strong>i.</strong> existing on the ground &middot; <strong>ii.</strong> banked development rights &middot; <strong>iii.</strong> reserved but not yet constructed &middot; <strong>iv.</strong> not reserved and not released (still in pools).
+  </div>
+</div>
 
 <!-- Four basin-wide totals sections (Ken's 2026-05-15 restructure):
        i.   Existing development on the ground  (live from PDH layer 0)
@@ -162,7 +260,7 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
       <div class="existing-unit">units</div>
     </div>
   </div>
-  <div class="section-link">For more information, please visit the <a href="https://trpa.maps.arcgis.com/apps/dashboards/ddfe13ef914a48288bb4bc37c6b57936">TRPA Development Rights Dashboard</a>.</div>
+  <div class="section-link">For per-commodity year-over-year change, see the <a href="development_history.html">Development History dashboard</a>.</div>
 </div>
 
 <!-- Banked Development Rights - flat totals, summed from layer 9 by renderBanked() -->
@@ -227,6 +325,15 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 
 <div class="section conversion-note">
   <p><strong>Note:</strong> These existing and remaining balances and total development potential for each type of development will vary due to permitted conversions between development right categories.</p>
+</div>
+
+<div class="related-dashboards">
+  <strong>Related views:</strong>
+  <a href="allocation-tracking.html">&rarr; Allocation Tracking (per-commodity detail)</a>
+  <a href="pool-balance-cards.html">&rarr; Pool Balance Cards (per-pool drilldown)</a>
+  <a href="residential-additions-by-source.html">&rarr; Residential Additions by Source (where each year's units came from)</a>
+  <a href="development_history.html">&rarr; Development History (year-over-year trends)</a>
+  <a href="index.html">All dashboards</a>
 </div>
 
 <div class="footnote">
@@ -311,16 +418,26 @@ async function renderExisting() {
     const tj = await tr.json();
     const a = tj.features?.[0]?.attributes || {};
 
+    const resStr = (Number(a.res) || 0).toLocaleString();
+    const cfaStr = Math.round(Number(a.cfa) || 0).toLocaleString();
+    const tauStr = (Number(a.tau) || 0).toLocaleString();
     document.getElementById('exist-year').textContent = maxYear;
-    document.getElementById('exist-res').textContent  = (Number(a.res) || 0).toLocaleString();
-    document.getElementById('exist-cfa').textContent  = Math.round(Number(a.cfa) || 0).toLocaleString();
-    document.getElementById('exist-tau').textContent  = (Number(a.tau) || 0).toLocaleString();
+    document.getElementById('exist-res').textContent  = resStr;
+    document.getElementById('exist-cfa').textContent  = cfaStr;
+    document.getElementById('exist-tau').textContent  = tauStr;
+    // Hero strip mirrors the same values at the top of the page
+    document.getElementById('hero-res').textContent = resStr;
+    document.getElementById('hero-cfa').textContent = cfaStr;
+    document.getElementById('hero-tau').textContent = tauStr;
   } catch (e) {
     console.warn('PDH totals fetch failed:', e.message);
     document.getElementById('exist-year').textContent = '2025';
     document.getElementById('exist-res').textContent  = '49,018';
     document.getElementById('exist-cfa').textContent  = '6,583,769';
     document.getElementById('exist-tau').textContent  = '10,761';
+    document.getElementById('hero-res').textContent   = '49,018';
+    document.getElementById('hero-cfa').textContent   = '6,583,769';
+    document.getElementById('hero-tau').textContent   = '10,761';
   }
 }
 
@@ -394,8 +511,12 @@ async function renderRemaining() {
     document.getElementById('rem-iv-res').textContent = fmt(resBal);
     document.getElementById('rem-iv-cfa').textContent = fmt(cfaBal);
     document.getElementById('rem-iv-tau').textContent = fmt(tauBal);
+    // Date framing unified across all 4 sections: show the REPORTING year
+    // ("as of 2025"), not the snapshot date (which the REST returns as
+    // e.g. "2026-05-15" - that's when the snapshot was pulled, not what
+    // year is being reported on). Sections i + ii also use "2025".
     const asOfEl = document.getElementById('rem-as-of');
-    if (asOfEl) asOfEl.textContent = asOf || '2025';
+    if (asOfEl) asOfEl.textContent = '2025';
   } catch (e) {
     console.warn('Section iv (layer 10) fetch failed; keeping placeholders:', e.message);
     document.getElementById('rem-iv-res').textContent = '2,519';
@@ -421,9 +542,10 @@ async function renderReservedNotConstructed() {
     document.getElementById('rnc-res').textContent = fmt(byCode.RES?.Units || 0);
     document.getElementById('rnc-cfa').textContent = fmt(byCode.CFA?.Units || 0);
     document.getElementById('rnc-tau').textContent = fmt(byCode.TAU?.Units || 0);
-    const asOf = js.asOfDate || byCode.RES?.AsOfDate || '';
+    // Reporting year ("2025"), not snapshot pull date - unified across all 4
+    // sections so the page reads as one snapshot in time, not four.
     const asOfEl = document.getElementById('rnc-as-of');
-    if (asOfEl) asOfEl.textContent = asOf || '2025';
+    if (asOfEl) asOfEl.textContent = '2025';
   } catch (e) {
     console.warn('Section iii (layer 14) fetch failed; keeping placeholders:', e.message);
     document.getElementById('rnc-res').textContent = '698';
@@ -439,10 +561,21 @@ async function renderReservedNotConstructed() {
 // = banked layer 9; section iii = reserved-not-constructed staged JSON
 // (layer 14 candidate); section iv = balances layer 10.
 async function main() {
-  renderExisting();
-  renderBanked();
-  renderReservedNotConstructed();
-  renderRemaining();
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
+  // Run all four section renderers in parallel; dismiss the loading overlay
+  // when they all settle (success or fallback). Settled, not just resolved,
+  // so a single failed REST call doesn't leave the splash up forever - each
+  // render function has its own try/catch that drops to fallback values.
+  await Promise.allSettled([
+    renderExisting(),
+    renderBanked(),
+    renderReservedNotConstructed(),
+    renderRemaining(),
+  ]);
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 }
 document.addEventListener('DOMContentLoaded', main);
 </script>

@@ -735,18 +735,16 @@ function renderCommodityRows() {
     const row = balancesData[code] || {};
     const showUnreleased = (row.Unreleased || 0) > 0;
 
-    // Residential + CFA TRPA pools are static (assigned to the pool once, not
-    // metered annually); call this out so a viewer doesn't expect the number
-    // to move year-over-year. TAU + RBU have no TRPA pool, so the note doesn't
-    // surface there.
-    const trpaPoolSub = (c.key === 'residential' || c.key === 'commercial')
-      ? 'held in TRPA pool<br><em style="color:var(--text-light);font-size:0.66rem;">static; not metered annually</em>'
-      : 'held in TRPA pool';
+    // TRPA pool sub-label is the same across all commodities. The
+    // previous "static; not metered annually" italic disclaimer was
+    // removed at Ken's 2026-05-16 ask - the underlying data will be
+    // restructured to expose the year-assigned breakdown instead of
+    // surfacing the disclaimer.
     const cards = [
       { label: 'Total Authorized',                 value: row.TotalAuthorized    || 0, accent: TRPA.navy,          sub: TYPE_DESC[c.key] },
       { label: 'Allocated to private development', value: row.AllocatedToPrivate || 0, accent: TRPA.forest,        sub: 'allocated to a parcel' },
       { label: 'Jurisdiction pool',                value: row.JurisdictionPool   || 0, accent: TYPE_ACCENT[c.key], sub: 'available in jurisdiction pools' },
-      { label: 'TRPA pool',                        value: row.TRPAPool           || 0, accent: TRPA.ice,           sub: trpaPoolSub },
+      { label: 'TRPA pool',                        value: row.TRPAPool           || 0, accent: TRPA.ice,           sub: 'held in TRPA pool' },
     ];
     if (showUnreleased) {
       cards.push({ label: 'Unreleased', value: row.Unreleased, accent: TRPA.purple, sub: 'reserved for future release' });
