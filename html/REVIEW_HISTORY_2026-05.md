@@ -154,7 +154,7 @@ Ken's foundational correction: **"banked development rights are SEPARATE from al
 |---|---|
 | Add "all jurisdictions combined" chart; default to that instead of Placer | ✅ - synthetic "All Jurisdictions" card added (pinned to top of grid; renders aggregate stacked bar). Default-selected on page load. |
 | Rename labels: "Residential Allocations" / "Residential Bonus Units" / "Tourist Bonus Units" | ✅ - applied (toggle buttons + COMM_META labels) |
-| Commodity-aware explainer (or remove if can't change) | ✅ - explainer markdown files at `content/explainers/pool-balance-cards/*.md`. Residential has full content (Ken's verbatim copy from public-allocation-availability); other 3 are "Content forthcoming" placeholders awaiting Ken's copy. |
+| Commodity-aware explainer (or remove if can't change) | ✅ - explainer markdown files at `content/explainers/pool-balance-cards/*.md`. All 4 commodities (Residential · RBU · CFA · TAU) now carry full analyst-authored content per the May 18 delivery; "Content forthcoming" placeholders are gone. |
 | Change "Standalone" → "Unreleased" for CFA | ✅ - applied in `regional_plan_allocations.json` + the converter script |
 
 ### `residential-additions-by-source.html` (3 items)
