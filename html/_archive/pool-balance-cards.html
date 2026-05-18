@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Development Right Pool Balances - TRPA</title>
+<title>Pool Balances (archived - folded into Allocation Tracking) - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -35,14 +35,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Header matches index.html style: navy band, color TRPA logo on left,
+   title block on right, no accent gradient, all-white title. */
 header { background: var(--trpa-navy); color: #fff; display: flex; align-items: stretch; }
-.header-accent { width: 8px; flex-shrink: 0; background: linear-gradient(180deg, var(--trpa-forest) 0%, var(--trpa-blue) 50%, var(--trpa-orange) 100%); }
-.header-content { padding: 26px 40px 22px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex: 1; }
-.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 7px; }
-header h1 { font-weight: 700; font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.02em; }
-header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against navy = ~4.6:1 contrast (trpa-blue on navy was ~2.5:1, failed WCAG AA) */
-.header-meta { font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
-.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; margin-bottom: 6px; }
+.header-content {
+  padding: 16px 32px 18px; flex: 1;
+  max-width: 1280px; margin: 0 auto; width: 100%;
+  display: flex; align-items: center; gap: 22px;
+}
+.header-logo { flex-shrink: 0; display: inline-block; text-decoration: none; }
+.header-logo img { height: 58px; width: auto; display: block; }
+.header-text { flex: 1; min-width: 0; }
+.header-eyebrow { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--trpa-ice); margin-bottom: 4px; }
+header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+.header-sub { font-size: 0.86rem; color: var(--trpa-ice); margin-top: 4px; opacity: 0.95; max-width: 760px; }
+.header-meta { flex-shrink: 0; font-size: 0.75rem; color: var(--trpa-ice); text-align: right; line-height: 1.7; opacity: 0.85; white-space: nowrap; }
+.live-badge { display: inline-block; background: var(--trpa-forest); color: #fff; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+@media (max-width: 600px) {
+  .header-content { padding-left: 18px; padding-right: 18px; gap: 14px; }
+  .header-logo img { height: 46px; }
+  header h1 { font-size: 1.25rem; }
+}
 
 /* KPI strip */
 .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); }
@@ -154,11 +167,13 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </div>
 
 <header>
-  <div class="header-accent"></div>
   <div class="header-content">
-    <div>
-      <div class="header-eyebrow">Tahoe Regional Planning Agency &middot; <a href="pool-balance-cards_option1.html" style="color:var(--trpa-ice);text-decoration:underline;">switch to Option B layout</a></div>
-      <h1>Development Right <span>Pool Balances</span></h1>
+    <a class="header-logo" href="https://www.trpa.gov/" aria-label="Tahoe Regional Planning Agency">
+      <img src="../assets/trpa-logo-color.png" alt="TRPA" />
+    </a>
+    <div class="header-text">
+      <div class="header-eyebrow">Tahoe Regional Planning Agency &middot; <em style="font-style:italic;font-weight:600;">archived: folded into Allocation Tracking</em> &middot; <a href="../allocation-tracking.html" style="color:var(--trpa-ice);text-decoration:underline;">go to the current dashboard</a></div>
+      <h1>Development Right Pool Balances</h1>
     </div>
     <div class="header-meta">
       <div class="live-badge">Live Data</div>
@@ -230,9 +245,9 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 
 <div class="related-dashboards">
   <strong>Related views:</strong>
-  <a href="allocation-tracking.html">&larr; Allocation Tracking (per-commodity overview)</a>
-  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Tracker (executive overview)</a>
-  <a href="index.html">All dashboards</a>
+  <a href="../allocation-tracking.html">&larr; Allocation Tracking (per-commodity overview)</a>
+  <a href="../tahoe-development-tracker.html">&larr; Tahoe Development Tracker (executive overview)</a>
+  <a href="../index.html">All dashboards</a>
 </div>
 
 <div class="footnote">
@@ -584,10 +599,10 @@ function renderBreakdown(p, unit) {
 // can edit without touching JS. Loaded once on init via loadExplainers();
 // updateExplainer() swaps the rendered HTML on every setCommodity() call.
 const EXPLAINER_URLS = {
-  residential:                 '../content/explainers/pool-balance-cards/residential.md',
-  residential_bonus_units:     '../content/explainers/pool-balance-cards/residential_bonus_units.md',
-  commercial_floor_area:       '../content/explainers/pool-balance-cards/commercial_floor_area.md',
-  tourist_accommodation_units: '../content/explainers/pool-balance-cards/tourist_accommodation_units.md',
+  residential:                 '../../content/explainers/pool-balance-cards/residential.md',
+  residential_bonus_units:     '../../content/explainers/pool-balance-cards/residential_bonus_units.md',
+  commercial_floor_area:       '../../content/explainers/pool-balance-cards/commercial_floor_area.md',
+  tourist_accommodation_units: '../../content/explainers/pool-balance-cards/tourist_accommodation_units.md',
 };
 
 let EXPLAINERS = {};   // commodity key -> rendered HTML

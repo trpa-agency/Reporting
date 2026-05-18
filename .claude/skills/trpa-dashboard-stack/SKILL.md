@@ -413,6 +413,7 @@ Every dashboard follows this structure. The template below uses EIP brand tokens
 - **Use `paper_bgcolor: 'transparent'` and `plot_bgcolor: 'transparent'`** — the chart container provides the white background.
 - **Font:** Set `font.family` and `font.color` from the active brand skill.
 - **Color cycle:** Use `colorway` from the active brand skill's color array. For sequential data, use tints of the brand primary. For categorical data, cycle through the full brand palette.
+- **Locked data category colors:** When a data category recurs across multiple dashboards or views (commodities like Residential / Commercial / Tourist, allocation statuses like Allocated / Jurisdiction / TRPA / Unreleased, etc.), use the **same color everywhere** that category appears. The active brand skill has the canonical mapping under "Locked data category colors" — defer to it. Don't reinvent a color scheme per dashboard; viewers learn the legend once and re-use it across the ecosystem.
 - **Number formatting:** Use `Plotly.d3.format` for consistent number display. Comma-separate thousands. No unnecessary decimals.
 - **Symbols in charts:** Per TRPA style guide, symbols (%, $, °) are acceptable in charts and tables even though they should be spelled out in body text.
 - **Annotations and titles:** Prefer chart section headings (via `<h3>` above the chart div) over Plotly's built-in title, which is harder to style consistently.

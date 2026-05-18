@@ -213,7 +213,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
     <br><br>
     <strong>Active set:</strong> 7 dashboard entry points (&starf; marks the primary view in each conceptual track). Every active visualization reads live REST against the <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer">Cumulative_Accounting</a> service (17 layers, 0-16) or its TRPA-hosted siblings.
     <br><br>
-    <strong>Layout variants:</strong> 5 of 7 dashboards have alternative layouts (Option A = canonical / Option B = newer treatment / Option C exists for tracker only). Each variant carries an eyebrow "switch to Option X layout" link. Decided-against variants move to <code>html/_archive/</code> and surface as compact cards on <a href="index.html">index.html</a> + are listed in the Archived section below.
+    <strong>Layout variants:</strong> as of 2026-05-18 every dashboard is a single canonical file - the Option A/B/C exploration phase is complete. Rejected variants live in <code>html/_archive/</code> and are surfaced as compact cards on <a href="review.html">review.html</a> + the Archived section below.
     Repo: <a href="https://github.com/trpa-agency/Reporting">trpa-agency/Reporting</a>
   </div>
 
@@ -248,31 +248,31 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td class="layers">
           <a href="#layer-0">0</a><a href="#layer-9">9</a><a href="#layer-10">10</a><a href="#layer-15">15</a>
         </td>
-        <td class="variants"><a href="tahoe-development-tracker.html">A (4 sections)</a><span class="sep">&middot;</span><a href="tahoe-development-tracker_option2.html">C (3 tiles + banked)</a><span class="sep">&middot;</span><span class="muted">B archived</span></td>
+        <td class="variants"><a href="tahoe-development-tracker.html">Canonical (no variants; B + C archived 2026-05-18)</a></td>
       </tr>
       <tr>
         <td class="name"><a href="allocation-tracking.html">allocation-tracking.html</a><span class="star">&starf;</span></td>
         <td class="audience">Staff &middot; daily ops</td>
         <td class="layers"><a href="#layer-4">4</a><a href="#layer-10">10</a><a href="#layer-12">12</a></td>
-        <td class="variants"><a href="allocation-tracking.html">A (card grid)</a><span class="sep">&middot;</span><a href="allocation-tracking_option1.html">B (stacked-bar tiles)</a></td>
+        <td class="variants"><a href="allocation-tracking.html">Canonical (former Option B promoted 2026-05-18; original Option A card-grid archived)</a></td>
       </tr>
       <tr>
-        <td class="name"><a href="pool-balance-cards.html">pool-balance-cards.html</a></td>
+        <td class="name"><span class="muted"><s>pool-balance-cards.html</s></span> &rarr; folded into <a href="allocation-tracking.html">allocation-tracking.html</a> as tab 2 (2026-05-18)</td>
         <td class="audience">Staff &middot; per-pool</td>
         <td class="layers"><a href="#layer-12">12</a><a href="#layer-13">13</a></td>
-        <td class="variants"><a href="pool-balance-cards.html">A (explainer panel)</a><span class="sep">&middot;</span><a href="pool-balance-cards_option1.html">B (hover explainer, compact)</a></td>
+        <td class="variants"><a href="allocation-tracking.html">See Allocation Tracking &rarr; Pool balances tab</a></td>
       </tr>
       <tr>
         <td class="name"><a href="residential-additions-by-source.html">residential-additions-by-source.html</a><span class="star">&starf;</span></td>
         <td class="audience">Leadership &middot; public</td>
         <td class="layers"><a href="#layer-11">11</a><a href="#layer-16">16</a></td>
-        <td class="variants"><a href="residential-additions-by-source.html">A (facet + combined toggle)</a><span class="sep">&middot;</span><a href="residential-additions-by-source_option1.html">B (facet only + inline briefs)</a></td>
+        <td class="variants"><a href="residential-additions-by-source.html">Canonical (no variants; B archived 2026-05-18)</a></td>
       </tr>
       <tr>
         <td class="name"><a href="development_history.html">development_history.html</a><span class="star">&starf;</span></td>
         <td class="audience">Planners &middot; analysts</td>
         <td class="layers"><a href="#layer-0">0</a></td>
-        <td class="variants"><a href="development_history.html">A (standard)</a><span class="sep">&middot;</span><a href="development_history_option1.html">B (compact, hover tooltips)</a></td>
+        <td class="variants"><a href="development_history.html">Canonical (no variants; Option A archived 2026-05-18)</a></td>
       </tr>
       <tr>
         <td class="name"><a href="qa-change-rationale.html">qa-change-rationale.html</a></td>
@@ -432,7 +432,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td id="layer-12"><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/12">layer 12</a></td>
         <td class="muted">- (analyst xlsx via <code>convert_pool_balances.py</code>)</td>
         <td>12 fields &times; 26 rows (4 commodities x per-pool breakdown)</td>
-        <td><strong>pool-balance-cards</strong> (cards + KPIs) &middot; <strong>allocation-tracking</strong> (CFA + TAU Charts tab via row-shape synthesis)</td>
+        <td><strong>allocation-tracking</strong> (Pool balances tab) (cards + KPIs) &middot; <strong>allocation-tracking</strong> (CFA + TAU Charts tab via row-shape synthesis)</td>
       </tr>
 
         <td><strong>Development Right Pool Balances Metering</strong><br><span class="muted">residential per-pool per-year per-direction allocations</span></td>
@@ -440,7 +440,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td id="layer-13"><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/13">layer 13</a></td>
         <td class="muted">- (analyst xlsx via <code>convert_pool_balances_metering.py</code>)</td>
         <td>9 fields &times; 853 rows</td>
-        <td><strong>pool-balance-cards</strong> (residential per-year metering chart in detail panel)</td>
+        <td><strong>allocation-tracking</strong> (Pool balances tab) (residential per-year metering chart in detail panel)</td>
       </tr>
 
         <td><strong>Development Right QA Corrections</strong><br><span class="muted">pre-joined Events + Detail per QA campaign &middot; pagination required (5,925 &gt; 2,000 maxRecordCount)</span></td>
@@ -504,7 +504,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td><code>data/processed_data/regional_plan_allocations.json</code></td>
         <td class="muted">(hand-converted from <code>All Regional Plan Allocations Summary.xlsx</code>)</td>
         <td>nested by commodity / pool / era</td>
-        <td><strong>pool-balance-cards</strong> (metering chart only)</td>
+        <td><strong>allocation-tracking</strong> (Pool balances tab) (metering chart only)</td>
       </tr>
 
       <tr>

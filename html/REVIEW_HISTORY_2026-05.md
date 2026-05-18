@@ -51,7 +51,7 @@ Dan asked the foundational UX question for each dashboard. These answers became 
 | Feedback | Status |
 |---|---|
 | **Why look:** "Ensure TRPA hasn't allowed more built than the 2012 RP allows. Understand the balances of each rights pool." | ✅ - card question on home page reworded in Dan's voice ("Has growth stayed within the limits of the Regional Plan?") |
-| Show 3 rows of cards (total / allocated / jurisdiction / TRPA held), remove the two graphs to differentiate from pool-balance-cards | 🟡 - Overview tab is now 4 rows × 5 cards (RES + RBU + CFA + TAU); 5 cards per row (Total / Allocated / Jurisdiction / TRPA / Unreleased). Sankey + per-jurisdiction bar moved to a separate **Deep Dive** tab (renamed from "Charts") so the Overview reads as just the cards. |
+| Show 3 rows of cards (total / allocated / jurisdiction / TRPA held), remove the two graphs to differentiate from pool-balance-cards | ✅ - Allocation Tracking is now a single Overview surface: 4 rows × 5 cards (RES + RBU + CFA + TAU); 5 cards per row (Total / Allocated / Jurisdiction / TRPA / Unreleased). The Deep Dive tab (Sankey + per-jurisdiction bar + per-pool summary table) was retired 2026-05-18; its row-level layer 4 sums weren't reconciling to 2,600 and the underlying data issue needs to land before it can come back. Git history has the prior implementation. |
 
 ### `pool-balance-cards.html`
 
@@ -115,7 +115,7 @@ Dan asked the foundational UX question for each dashboard. These answers became 
 | Source = LT Info Pool Balance Report | ✅ - applied before archiving |
 | Cards give wrong impression about "all at once" allocation | ✅ - addressed by the metering chart on `pool-balance-cards.html` after archiving this page |
 | Flip bar fills | ✅ - applied |
-| Carson City doesn't receive allocations - remove | ✅ - Carson removed from jurisdiction pills across the dashboard set; included in "All" basin totals only with `?` popover explainer in `development_history_option1.html` |
+| Carson City doesn't receive allocations - remove | ✅ - Carson removed from jurisdiction pills across the dashboard set; included in "All" basin totals only with `?` popover explainer in `development_history.html` (since the May 18 Option A archive, the former Option B is now the canonical file) |
 | Add TRPA pool | ✅ - TRPA pool now its own state across all dashboards |
 | Update bottom explainer text (the "What's a residential allocation?" copy) | ✅ - text used verbatim as the residential explainer in `content/explainers/pool-balance-cards/residential.md` (used by `pool-balance-cards.html` + `allocation-tracking_option1.html`) |
 
@@ -212,7 +212,7 @@ Mostly fine-tuning + a few items where Ken was viewing a stale gh-pages build (a
 - **Option A/B/C variant pattern.** 5 of 7 dashboards have alternative layouts. Decided-against variants (only `tracker_option1` so far) move to `html/_archive/` and surface as small cards on the home page. ✅
 - **`start.html` → `index.html` → `review.html` rename chain.** Decision-tree home page first promoted to the default `index.html`; the old data-architecture page became `reference.html`. Then on May 18 a new public-facing landing took over `index.html` and the decision tree shifted to `review.html` so the trpa.gov embed gets a public-friendly entry while internal reviewers keep their full set at `review.html`. ✅
 - **Loading splash overlay** standardized across all 12 active dashboards (was only on a few). ✅
-- **Y-axis honest dampening on cumulative charts** (`development_history_option1.html`). CFA's 0.03% change was previously visually dramatic (filled 83% of panel); now reads as a subtle wobble (27% fill) which matches the actual data story. ✅
+- **Y-axis honest dampening on cumulative charts** (former `development_history_option1.html`, now canonical `development_history.html`). CFA's 0.03% change initially read as visually dramatic (filled 83% of panel); a "honest dampening" pass made it a subtle wobble (27% fill). **Reversed 2026-05-18 per Mason's ask** - the cumulative chart now uses a full-range y-axis from 0 to data-max, which makes the small-percentage changes read as near-flat lines at the top of each panel (truthful for the absolute-totals framing). ✅ → 🔄
 
 ---
 
