@@ -42,7 +42,7 @@ file can be swapped without losing the A version (it moves to `_archive/`).
 - New "All Jurisdictions" combined card; default-selected on load
 - 4-commodity toggle: Residential Allocations · Residential Bonus Units · Commercial Floor Area · Tourist Bonus Units
 - "Standalone" CFA group renamed "Unreleased"
-- Commodity-aware explainer cards (residential has full copy; other 3 await analyst content)
+- Commodity-aware explainer cards with full analyst-authored content for all 4 commodities (Residential / RBU / CFA / TAU; delivered May 18)
 - Per-year released-vs-assigned metering chart in the residential detail drilldown
 
 ### Residential Additions by Source
