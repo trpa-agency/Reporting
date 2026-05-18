@@ -16,9 +16,11 @@ data; the data is identical, only the framing differs.
 | **Residential Additions by Source** | 5-source facet chart with Source Legend chips (hover for definitions) + combined-view toggle | **Option B**: facet-only view with From Bank + From Conversion grouped on the bottom row (visually adjacent to the To Bank + To Conversion removed-units charts below) + inline source strip |
 | **Development History** | Year-over-year change bars per commodity (negative in brick for removals) | **Option B**: adds a cumulative trajectory area chart with honest y-axis dampening (CFA's 0.03% change reads as a subtle wobble, not a dramatic ridge) + year-over-year percent change in hover tooltips |
 
-The home page (`index.html`) surfaces both variants for each dashboard so you can
-pick a preference. If consensus lands on Option B/C for any of these, the canonical
-file can be swapped without losing the A version (it moves to `_archive/`).
+The internal review page (`review.html`) surfaces both variants for each dashboard
+so you can pick a preference. If consensus lands on Option B/C for any of these,
+the canonical file can be swapped without losing the A version (it moves to
+`_archive/`). The public-facing entry point (`index.html`) only surfaces the
+canonical Option A for each dashboard.
 
 ## What's new (since the last review)
 
@@ -58,7 +60,7 @@ file can be swapped without losing the A version (it moves to `_archive/`).
 - Edge-to-edge area fill, baseline-anchored
 
 ### Cross-cutting
-- New decision-tree home page (`index.html`) with 7 audience-color-coded cards
+- New decision-tree review page (`review.html`) with 7 audience-color-coded cards (for internal reviewers); public-facing landing (`index.html`) with 4 cards + photo hero for the trpa.gov embed
 - Data architecture reference moved to `reference.html`
 - Consistent Option A / B / C variant naming across all 5 dashboards
 - Live Data badge + loading splash overlay on every dashboard

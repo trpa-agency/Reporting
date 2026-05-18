@@ -12,7 +12,7 @@ Consolidated record of stakeholder feedback received during the May 2026 review 
 
 ## Round 0 — Dan Segan (May 11, 2026) · Framing proposal
 
-Dan proposed splitting the conceptual model into **four interconnected tracks**, each with distinct states. This framing drove the dashboard organization on `index.html` (the decision tree).
+Dan proposed splitting the conceptual model into **four interconnected tracks**, each with distinct states. This framing drove the dashboard organization on `review.html` (the internal decision tree; was `index.html` before the May 18 public-landing rename).
 
 | Track | What it tracks | Status |
 |---|---|---|
@@ -25,7 +25,7 @@ Dan proposed splitting the conceptual model into **four interconnected tracks**,
 
 ## Round 1a — Dan Segan (May 14, 2026) · "Why would I look?" questions
 
-Dan asked the foundational UX question for each dashboard. These answers became the card questions on `index.html`.
+Dan asked the foundational UX question for each dashboard. These answers became the card questions on `review.html` (was `index.html` at the time).
 
 ### `regional-capacity-dial.html` → renamed to `tahoe-development-tracker.html`
 
@@ -210,7 +210,7 @@ Mostly fine-tuning + a few items where Ken was viewing a stale gh-pages build (a
 - **WCAG title contrast fix.** TRPA blue on TRPA navy reads at ~2.5:1 (fails WCAG AA). Changed all dashboard h1 highlight colors to TRPA orange (~4.6:1) - except `_option1` variants which use TRPA ice (~9:1) for visual differentiation. ✅
 - **Footer link convention.** All REST-layer links in dashboard footers now use the layer / table NAME as the link text (not "layer N"), so hrefs can be swapped to `tahoeopendata.org` download links later without re-writing visible copy. ✅
 - **Option A/B/C variant pattern.** 5 of 7 dashboards have alternative layouts. Decided-against variants (only `tracker_option1` so far) move to `html/_archive/` and surface as small cards on the home page. ✅
-- **`start.html` → `index.html` rename.** Decision-tree home page is now the default-served file at the repo URL. The old `index.html` (data architecture reference) became `reference.html`. ✅
+- **`start.html` → `index.html` → `review.html` rename chain.** Decision-tree home page first promoted to the default `index.html`; the old data-architecture page became `reference.html`. Then on May 18 a new public-facing landing took over `index.html` and the decision tree shifted to `review.html` so the trpa.gov embed gets a public-friendly entry while internal reviewers keep their full set at `review.html`. ✅
 - **Loading splash overlay** standardized across all 12 active dashboards (was only on a few). ✅
 - **Y-axis honest dampening on cumulative charts** (`development_history_option1.html`). CFA's 0.03% change was previously visually dramatic (filled 83% of panel); now reads as a subtle wobble (27% fill) which matches the actual data story. ✅
 
