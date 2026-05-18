@@ -130,6 +130,13 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 
 #loading { padding: 60px 40px; text-align: center; color: var(--text-light); font-size: 0.9rem; }
 
+/* Loading overlay - dismissed when REST fetches complete */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
 @media (max-width: 900px) {
   .kpi-row { grid-template-columns: 1fr 1fr; }
   .kpi-card { border-bottom: 1px solid var(--border); }
@@ -139,6 +146,13 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </head>
 <body>
 
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading pool balances&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
+
 <header>
   <div class="header-accent"></div>
   <div class="header-content">
@@ -147,7 +161,7 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
       <h1>Development Right <span>Pool Balances</span></h1>
     </div>
     <div class="header-meta">
-      <div class="live-badge">B1 / Built</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
@@ -615,6 +629,8 @@ function setCommodity(key) {
 }
 // ── Boot ───────────────────────────────────────────────────────────────────
 async function main() {
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
   try {
     // Load in parallel: layer 12 (flat per-pool, cards + KPIs), layer-15-staging
     // metering (per-year residential per-pool), and explainer markdown files
@@ -624,9 +640,15 @@ async function main() {
   } catch (e) {
     document.querySelector('#loading').innerHTML =
       'Data unavailable (' + e.message + '). Run <code>convert_pool_balances.py</code> + <code>convert_pool_balances_metering.py</code> to (re)build the JSON.';
+    // Hide overlay on error so the error message is visible
+    const overlay = document.querySelector('#loading-overlay');
+    if (overlay) overlay.style.display = 'none';
     return;
   }
   document.querySelector('#loading').style.display = 'none';
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
   document.querySelectorAll('.comm-btn').forEach(b =>
     b.addEventListener('click', () => setCommodity(b.dataset.comm)));
   renderCards();

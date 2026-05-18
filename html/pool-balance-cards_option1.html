@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Development Right Pool Balances (Option 1) - TRPA</title>
+<title>Development Right Pool Balances (Option B) - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -202,6 +202,13 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 
 #loading { padding: 60px 40px; text-align: center; color: var(--text-light); font-size: 0.9rem; }
 
+/* Loading overlay - dismissed when REST fetches complete */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
 @media (max-width: 900px) {
   .kpi-row { grid-template-columns: 1fr 1fr; }
   .kpi-card { border-bottom: 1px solid var(--border); }
@@ -211,6 +218,13 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 </head>
 <body>
 
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading pool balances&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
+
 <header>
   <div class="header-accent"></div>
   <div class="header-content">
@@ -219,7 +233,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
       <h1>Development Right <span>Pool Balances</span></h1>
     </div>
     <div class="header-meta">
-      <div class="live-badge">B1 / Built (Option 1)</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
@@ -720,6 +734,8 @@ function setCommodity(key) {
 }
 // ── Boot ───────────────────────────────────────────────────────────────────
 async function main() {
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
   try {
     // Load in parallel: layer 12 (flat per-pool, cards + KPIs), layer-15-staging
     // metering (per-year residential per-pool), and explainer markdown files
@@ -729,6 +745,8 @@ async function main() {
   } catch (e) {
     document.querySelector('#loading').innerHTML =
       'Data unavailable (' + e.message + '). Run <code>convert_pool_balances.py</code> + <code>convert_pool_balances_metering.py</code> to (re)build the JSON.';
+    const overlayErr = document.querySelector('#loading-overlay');
+    if (overlayErr) overlayErr.style.display = 'none';
     return;
   }
   document.querySelector('#loading').style.display = 'none';
@@ -739,6 +757,9 @@ async function main() {
   // Default-select the All Jurisdictions card so the detail panel opens on
   // the combined view (was confusing to open on Placer's per-pool detail).
   selectCard(getAllCard());
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 }
 document.addEventListener('DOMContentLoaded', main);
 </script>

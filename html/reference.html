@@ -211,7 +211,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
   <div class="intro">
     <strong>This is the technical reference for the TRPA cumulative-accounting dashboards.</strong> Inventory of data sources, REST layer catalog, refresh pipelines, and the canonical-schema roadmap. Built for data engineers / analysts / auditors who need to know <em>where the numbers come from</em>.
     <br><br>
-    <strong>Active set:</strong> 7 dashboard entry points (&starf; marks the primary view in each conceptual track). Every active visualization reads live REST against the <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer">Cumulative_Accounting</a> service (17 layers, 0-16) or its TRPA-hosted siblings; no analyst xlsx in the runtime loop.
+    <strong>Active set:</strong> 7 dashboard entry points (&starf; marks the primary view in each conceptual track). Every active visualization reads live REST against the <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer">Cumulative_Accounting</a> service (17 layers, 0-16) or its TRPA-hosted siblings.
     <br><br>
     <strong>Layout variants:</strong> 5 of 7 dashboards have alternative layouts (Option A = canonical / Option B = newer treatment / Option C exists for tracker only). Each variant carries an eyebrow "switch to Option X layout" link. Decided-against variants move to <code>html/_archive/</code> and surface as compact cards on <a href="index.html">index.html</a> + are listed in the Archived section below.
     Repo: <a href="https://github.com/trpa-agency/Reporting">trpa-agency/Reporting</a>
@@ -462,7 +462,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td><strong>Development Right Residential Projects</strong><br><span class="muted">Major Completed Projects per year</span></td>
         <td><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer">Cumulative_Accounting</a></td>
         <td id="layer-16"><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16">layer 16</a></td>
-        <td class="muted">- (analyst PPTX + xlsx narrative via <code>convert_residential_projects.py</code>)</td>
+        <td class="muted">- (analyst xlsx narrative via <code>convert_residential_projects.py</code>)</td>
         <td>8 fields &times; 26 rows (year x project)</td>
         <td><strong>residential-additions-by-source</strong> (Major Completed Projects sidebar)</td>
       </tr>
@@ -613,7 +613,7 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
     <tbody>
       <tr><td><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/9">9</a></td>
         <td>Banked by Jurisdiction</td>
-        <td>analyst pasted email table</td>
+        <td>analyst table</td>
         <td class="muted">(no per-layer memo; transcribed by hand into <code>data/processed_data/banked_long.csv</code>)</td></tr>
       <tr><td><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10">10</a></td>
         <td>Allocation Balances</td>
@@ -637,18 +637,18 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
         <td><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/qa_corrections_layer.md">memo</a> &middot; <a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/parcel_development_history_etl/scripts/convert_qa_corrections.py">converter</a></td></tr>
       <tr><td><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/15">15</a></td>
         <td>Reserved Not Constructed</td>
-        <td>analyst email tally (3 values)</td>
+        <td>analyst xlsx</td>
         <td><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/reserved_not_constructed_layer.md">memo</a> &middot; <a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/parcel_development_history_etl/scripts/convert_reserved_not_constructed.py">converter</a></td></tr>
       <tr><td><a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16">16</a></td>
         <td>Residential Projects</td>
-        <td>analyst PPTX slide 4 + xlsx narrative</td>
+        <td>analyst xlsx narrative</td>
         <td><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/residential_projects_layer.md">memo</a> &middot; <a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/parcel_development_history_etl/scripts/convert_residential_projects.py">converter</a></td></tr>
     </tbody>
   </table>
-  <p style="font-size:0.88rem; line-height:1.6; color:var(--text-mid); margin-bottom:6px;">These 8 snapshot layers are the path-of-least-resistance solution. They unblock the dashboards today, but each one inherits the analyst's spreadsheet workflow as an external dependency: a refresh requires the analyst regenerating the xlsx, the converter being re-run, the SDE table being re-loaded, the REST service being republished. <strong>That's the bottleneck the row-level roadmap below is designed to eliminate.</strong></p>
+  <p style="font-size:0.88rem; line-height:1.6; color:var(--text-mid); margin-bottom:6px;">These 8 snapshot layers are the path-of-least-resistance solution. They unblock the dashboards today, but each one inherits an external dependency: a refresh requires regenerating the xlsx, the converter being re-run, the SDE table being re-loaded, the REST service being republished. <strong>That's the bottleneck the row-level roadmap below is designed to eliminate.</strong></p>
 
   <h2 id="roadmap">Forward path: row-level schema <a class="anchor" href="#roadmap">#</a></h2>
-  <p class="tagline">Every snapshot layer (9-16) could become a SQL view derived from row-level facts. Once the underlying tables exist for all four commodities, the analyst's xlsx becomes a validation check, not a data delivery.</p>
+  <p class="tagline">Every snapshot layer (9-16) will become a SQL view derived from row-level data. Once the underlying tables exist for all four commodities.</p>
   <div class="intro" style="margin-bottom:14px;">
     <p style="margin-bottom:8px;"><strong>The architectural proposal</strong> (design memo + DDL + view definitions):</p>
     <ul style="font-size:0.88rem; line-height:1.7; padding-left:22px;">
@@ -669,22 +669,21 @@ footer { padding: 16px 40px 28px; font-size: 0.72rem; color: var(--text-light); 
   </ul>
 
   <h3>The honest gap</h3>
-  <p style="font-size:0.88rem; line-height:1.6; color:var(--text-mid); margin-bottom:8px;">Three pre-Accela datasets aren't recoverable from any digitized source:</p>
+  <p style="font-size:0.88rem; line-height:1.6; color:var(--text-mid); margin-bottom:8px;">Three datasets aren't recoverable from any digitized source:</p>
   <ul style="font-size:0.88rem; line-height:1.7; padding-left:22px; margin-bottom:10px;">
     <li>Per-allocation CFA / TAU / RBU history (1987 - mid-2010s)</li>
-    <li>Per-event RES transactions (1986 - 2013, pre-Accela)</li>
-    <li>Per-event CFA / TAU events (pre-Accela)</li>
+    <li>Per-event RES transactions (1986 - 2013, pre-Ltinfo)</li>
+    <li>Per-event CFA / TAU events (pre-Ltinfo)</li>
   </ul>
   <p style="font-size:0.88rem; line-height:1.6; color:var(--text-mid);">These have to be <em>synthesized</em> from totals plus plausible-distribution assumptions, tagged <code>IsSynthesized=1</code> in the schema so future analysts know which rows are interpretation vs record. Going forward (post-cutover), every new event lands in the row-level schema natively. Earlier diagnosis of this gap in <a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/path_to_normalized_rest.md">path_to_normalized_rest.md</a>.</p>
 
   <h3>Related design + provenance docs</h3>
   <ul style="font-size:0.88rem; line-height:1.7; padding-left:22px; margin-bottom:10px;">
     <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/data/qa_data/dashboard_data_lineage.md"><strong>dashboard_data_lineage.md</strong></a> - every dashboard, every visualization, every data point: source + endpoint + transformation + path-to-REST status. Updated continuously through pass 4.</li>
-    <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/path_to_normalized_rest.md"><strong>path_to_normalized_rest.md</strong></a> - earlier diagnosis (May 2026) of why dashboards kept depending on snapshot xlsx files; asks of the analyst + asks of TRPA Engineering. Superseded by the canonical schema design but useful as the precursor narrative.</li>
+    <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/path_to_normalized_rest.md"><strong>path_to_normalized_rest.md</strong></a> - earlier diagnosis (May 2026) of why dashboards were depending on snapshot xlsx files. Superseded by the canonical schema design but useful as the precursor narrative.</li>
     <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/data/qa_data/banked_reconciliation_summary.md"><strong>banked_reconciliation_summary.md</strong></a> - layer 7 vs Corral pci data quality findings (71% drift, root cause = stored-not-derived field).</li>
     <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/data/qa_data/layer5_mapping_validation.md"><strong>layer5_mapping_validation.md</strong></a> - empirical validation of Layer 5 field semantics; established that <code>BalanceRemaining</code> means "still in pool, unassigned" and that <code>ApprovedTransactionsQuantity</code> is NOT cumulative-allocated (the RBU 379 vs 1,260 discovery).</li>
     <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/parcel_development_history_etl/GENEALOGY.md"><strong>GENEALOGY.md</strong></a> - the four-source merge methodology for APN genealogy (master / accela / ltinfo / spatial), plus the <code>lost_apn</code> filter rules.</li>
-    <li><a href="https://github.com/trpa-agency/Reporting/blob/MTB-Edits/erd/message_to_analyst_draft.md"><strong>message_to_analyst_draft.md</strong></a> - draft message framing the canonical schema conversation for the analyst.</li>
   </ul>
 
   <h2 id="tech">Tech stack <a class="anchor" href="#tech">#</a></h2>

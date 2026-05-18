@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Development History (Option 1) - TRPA</title>
+<title>Development History (Option B) - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -225,9 +225,23 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
   .kpi-row { grid-template-columns: 1fr; }
   header .header-content, .ctrl-bar, .section, .footnote { padding-left: 18px; padding-right: 18px; }
 }
+
+/* Loading overlay - same pattern across the dashboard set */
+#loading-overlay { position: fixed; inset: 0; background: rgba(0, 59, 113, 0.6); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.loading-card { background: #fff; border-radius: 10px; padding: 36px 48px; text-align: center; min-width: 260px; }
+.loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
+.lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+#loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
 </style>
 </head>
 <body>
+
+<div id="loading-overlay">
+  <div class="loading-card">
+    <h3>Loading development history&hellip;</h3>
+    <div class="lb-bg"><div id="loading-bar"></div></div>
+  </div>
+</div>
 
 <header>
   <div class="header-accent"></div>
@@ -248,7 +262,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
       </div>
     </div>
     <div class="header-meta">
-      <div class="live-badge">Live Data (Option 1)</div>
+      <div class="live-badge">Live Data</div>
     </div>
   </div>
 </header>
@@ -625,48 +639,76 @@ function renderTotalChart() {
     const xref = i === 0 ? 'x' : 'x' + (i + 1);
     const yref = i === 0 ? 'y' : 'y' + (i + 1);
     const yData = YEARS.map(y => tot[y][p.key]);
-    const finalVal = yData[yData.length - 1];
 
-    // Line + markers only (no area fill). Y-axis zooms into the data range
-    // so the year-over-year trajectory is visible; an area fill from y=0
-    // would render as a solid block across the entire visible plot since
-    // zero is far below the zoomed window.
+    // Pre-compute year-over-year % change strings per data point. Plotly's
+    // hovertemplate has no built-in "prior point" reference, so we pack the
+    // formatted YoY string into customdata and pull it into the hover via
+    // %{customdata}. First year has no prior, so "baseline year" instead.
+    const yoyText = YEARS.map((y, idx) => {
+      if (idx === 0) return 'baseline year';
+      const prev = yData[idx - 1];
+      const cur  = yData[idx];
+      if (!prev) return '';
+      const pct  = ((cur - prev) / prev) * 100;
+      const sign = pct > 0 ? '+' : '';
+      return sign + pct.toFixed(2) + '% from ' + YEARS[idx - 1];
+    });
+
+    // Filled area chart. Fill to y=0 - because the y-axis range is well
+    // above zero (we zoom into the data window), the visual effect is that
+    // the fill covers the entire panel below the line, making the trajectory
+    // pop. Hover shows absolute value + YoY change.
     traces.push({
-      name: p.label, type: 'scatter', mode: 'lines+markers',
+      name: p.label, type: 'scatter', mode: 'lines',
       x: YEARS, y: yData,
       xaxis: xref, yaxis: yref,
-      line:   { color: p.color, width: 2.5 },
-      marker: { color: p.color, size: 6, line: { color: '#fff', width: 1 } },
+      line: { color: p.color, width: 2 },
+      fill: 'tozeroy',
+      fillcolor: hexA(p.color, 0.22),
       showlegend: false,
-      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<extra>' + p.label + '</extra>',
+      customdata: yoyText,
+      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<br>%{customdata}<extra>' + p.label + '</extra>',
     });
     const x0 = i * (cellW + gap);
     const x1 = x0 + cellW;
     // Title above each panel, in paper coords (margin.t reserves space).
-    // Includes the net delta over the window so the reader sees "grew by
-    // N" at a glance even before scanning the line.
+    // Subtitle = % change from first to last year of the window. Honest
+    // framing: shows that CFA is essentially flat (+0.03%) while Residential
+    // grew ~3% and Tourist declined ~3.8%. Number is signed (+/-) so
+    // direction reads at a glance.
     const yMin = Math.min(...yData);
     const yMax = Math.max(...yData);
-    const netDelta = yMax - yMin;
+    const yStart = yData[0];
+    const yEnd = yData[yData.length - 1];
+    const pctChange = yStart !== 0 ? ((yEnd - yStart) / yStart) * 100 : 0;
+    const sign = pctChange > 0 ? '+' : '';   // negative already carries its own sign
+    const pctText = sign + pctChange.toFixed(1) + '% since ' + YEARS[0];
     annotations.push({
       xref: 'paper', yref: 'paper',
       x: (x0 + x1) / 2, y: 1.0,
       xanchor: 'center', yanchor: 'bottom',
-      text: '<b>' + p.label + '</b>  <span style="color:#8a9bb2;font-size:10px">· '
-        + fmt(finalVal) + ' ' + p.unit + ' (+' + fmt(netDelta) + ' since ' + YEARS[0] + ')</span>',
+      text: '<b>' + p.label + '</b>  <span style="color:#8a9bb2;font-size:10px">· ' + pctText + '</span>',
       showarrow: false,
       font: { color: p.color, size: 12, family: '"Open Sans"' },
     });
+    // X-axis: explicit range = [first year, last year] so the area fill
+    // spans the full panel width (no Plotly auto-padding on either side).
     axes['xaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [x0, x1], anchor: 'y' + (i === 0 ? '' : (i + 1)),
+      range: [YEARS[0], YEARS[YEARS.length - 1]],
       tickmode: 'linear', dtick: 2,
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
     };
-    // Y-range: zoom into the data range so year-over-year change is visible.
-    // Pad ~10% above and below the observed window so the line doesn't kiss
-    // the edges. Net change is what reads here; absolute totals are in the
-    // KPI cards above.
-    const pad = Math.max(1, (yMax - yMin) * 0.10);
+    // Y-range: hybrid padding with HONEST dampening. Take the LARGER of
+    // (2% of the absolute value) and (30% of the data range). The 2%
+    // value-pad keeps small-percentage changes from filling the panel -
+    // CFA's 0.03% net change reads as a flat-ish wobble (truthful) instead
+    // of a dramatic ridge. Residential's 3% growth and Tourist's -3.75%
+    // decline still show as clear trends because their range-pads win.
+    const dataRange = yMax - yMin;
+    const valuePad = Math.abs(yMax) * 0.02;   // 2% of the value
+    const rangePad = dataRange * 0.30;        // 30% of the data range
+    const pad = Math.max(valuePad, rangePad, 1);
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1], anchor: 'x' + (i === 0 ? '' : (i + 1)),
       range: [Math.floor(yMin - pad), Math.ceil(yMax + pad)],
@@ -700,17 +742,24 @@ function hexA(hex, a) {
 // INIT
 // ─────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
+  const bar = document.querySelector('#loading-bar');
+  if (bar) bar.style.width = '30%';
   buildPills();
   try {
     await loadData();
   } catch (e) {
-    document.getElementById('kpi-res').textContent = '—';
-    document.getElementById('kpi-cfa').textContent = '—';
-    document.getElementById('kpi-tau').textContent = '—';
+    document.getElementById('kpi-res').textContent = '-';
+    document.getElementById('kpi-cfa').textContent = '-';
+    document.getElementById('kpi-tau').textContent = '-';
     console.error('Data unavailable:', e.message);
+    const overlayErr = document.querySelector('#loading-overlay');
+    if (overlayErr) overlayErr.style.display = 'none';
     return;
   }
   renderAll();
+  if (bar) bar.style.width = '100%';
+  const overlay = document.querySelector('#loading-overlay');
+  if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 });
 </script>
 </body>
