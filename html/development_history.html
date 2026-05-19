@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Development History - TRPA</title>
+<title>Development Since the 2012 Regional Plan - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
@@ -177,6 +177,19 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
 .lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
 #loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
+/* Public-facing agency footer (added 2026-05-18 per FOOTER_PATTERN.md).
+   Copyright + trpa.gov + feedback row at the bottom of every dashboard. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -194,7 +207,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <img src="assets/trpa-logo-color.png" alt="TRPA" />
     </a>
     <div class="header-text">
-      <h1>Development History<span class="title-info" aria-label="What does this dashboard show?">
+      <h1>Development Since the 2012 Regional Plan<span class="title-info" aria-label="What does this dashboard show?">
         <span class="title-info-icon">?</span>
         <div class="title-info-popover">
           <strong>Year-over-year and cumulative trends in basin development.</strong>
@@ -223,7 +236,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
     <span class="ctrl-info-icon">?</span>
     <div class="ctrl-info-popover">
       <strong>Carson City is included in the "All" total but doesn't have its own pill.</strong>
-      Carson does not receive Tahoe Regional Plan allocations and shows constant 4 residential units / 0 CFA / 0 TAU throughout the period - it would be a flatline pill. Including it in "All" keeps the basin total aligned with the Tahoe Development Tracker headline.
+      Carson does not receive Tahoe Regional Plan allocations and shows constant 4 residential units / 0 CFA / 0 TAU throughout the period - it would be a flatline pill. Including it in "All" keeps the basin total aligned with the Tahoe Development Snapshot headline.
     </div>
   </span></span>
   <div class="juris-pills" id="juris-pills"></div>
@@ -251,14 +264,13 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 <div class="related-dashboards">
   <strong>Related views:</strong>
   <a href="residential-additions-by-source.html">&harr; Residential Additions by Source (where each year's units came from)</a>
-  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Tracker (executive overview)</a>
+  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Snapshot (executive overview)</a>
   <a href="index.html">All dashboards</a>
 </div>
 
 <div class="footnote">
-  <strong>Data:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/0">Parcel Development History</a>, summed per commodity x year x jurisdiction. The jurisdiction filter scopes both charts to a single county or city; the full 2012-2025 trajectory always renders.
-  <br>Year-over-year change can be negative when banked or converted units exceed new construction in a given jurisdiction. Carson City context: hover the "?" next to the Jurisdictions label above.
-</div>
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Residential, commercial, and tourist development summed by year and jurisdiction across the 2012-2025 window.
+  <br>Year-over-year change can be negative when banked or converted units exceed new construction.</div>
 
 <script>
 const TRPA = {
@@ -372,6 +384,22 @@ const fmtSigned = (n) => {
   return a.toLocaleString();   // negative sign baked in
 };
 
+// "Nice" tick step based on magnitude. Mirrors Plotly's auto-pick logic
+// (1 / 2 / 5 × 10^n) so axis labels read as round numbers. Used by both
+// the YoY (delta) and cumulative (total) charts to extend the y-range
+// one full step past the data peak so the topmost tick label always
+// sits clear of the data.
+const niceStep = (v) => {
+  const abs = Math.abs(v);
+  if (abs === 0) return 1;
+  const exp = Math.pow(10, Math.floor(Math.log10(abs)));
+  const norm = abs / exp;
+  if (norm < 1.5) return 0.2 * exp;
+  if (norm < 3)   return 0.5 * exp;
+  if (norm < 7)   return 1.0 * exp;
+  return 2.0 * exp;
+};
+
 // ─────────────────────────────────────────
 // PILLS - jurisdictions
 // ─────────────────────────────────────────
@@ -444,14 +472,18 @@ function renderDeltaChart() {
     const sumDelta = yData.reduce((a, b) => a + b, 0);
     // Per-panel asymmetric range so a series that never goes negative (e.g.
     // residential YoY change is always positive) doesn't waste vertical
-    // space on a negative half-axis it never uses. Pad = 10% of the range
-    // (min 2 units, min 1% of magnitude) so bars don't kiss the top/bottom.
+    // space on a negative half-axis it never uses. Range is extended to
+    // one full tick interval ABOVE yMax (and below yMin when negatives
+    // exist) so the topmost tick label always sits clear of the highest
+    // bar - the data peak never coincides with the top label.
     const yMin = Math.min(0, ...yData);
     const yMax = Math.max(0, ...yData);
-    const span = Math.max(1, yMax - yMin);
-    const pad  = Math.max(2, Math.ceil(span * 0.10));
-    const yLo  = yMin < 0 ? Math.floor(yMin - pad) : 0;
-    const yHi  = yMax > 0 ? Math.ceil(yMax + pad)  : 0;
+    const step = niceStep(Math.max(yMax, -yMin));
+    // Round each end OUT to the nearest step boundary, then add one more
+    // step so a tick label always exists past the data peak (top + bottom
+    // when negatives exist).
+    const yHi = yMax > 0 ? Math.ceil(yMax / step) * step + step : 0;
+    const yLo = yMin < 0 ? Math.floor(yMin / step) * step - step : 0;
 
     traces.push({
       name: p.label, type: 'bar',
@@ -459,7 +491,10 @@ function renderDeltaChart() {
       xaxis: xref, yaxis: yref,
       marker: { color: yData.map(v => v < 0 ? TRPA.brick : p.color) },
       showlegend: false,
-      hovertemplate: '<b>%{y:+,}</b> ' + p.unit + '<extra>' + p.label + '</extra>',
+      // <extra></extra> empties Plotly's trace-name tag, so only the
+      // signed value + unit shows in the tooltip. Commodity is already
+      // identified by the panel title above each facet - no need to repeat.
+      hovertemplate: '<b>%{y:+,}</b> ' + p.unit + '<extra></extra>',
     });
     const x0 = i * (cellW + gap);
     const x1 = x0 + cellW;
@@ -482,6 +517,7 @@ function renderDeltaChart() {
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1], anchor: 'x' + (i === 0 ? '' : (i + 1)),
       range: [yLo, yHi],
+      dtick: step,   // explicit tick step so the topmost label = yHi, guaranteed above the data peak
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
       zeroline: true, zerolinecolor: '#d8dde6', zerolinewidth: 1.5,
     };
@@ -544,7 +580,7 @@ function renderTotalChart() {
       fillcolor: hexA(p.color, 0.22),
       showlegend: false,
       customdata: yoyText,
-      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<br>%{customdata}<extra>' + p.label + '</extra>',
+      hovertemplate: '<b>%{y:,}</b> ' + p.unit + '<br>%{customdata}<extra></extra>',
     });
     const x0 = i * (cellW + gap);
     const x1 = x0 + cellW;
@@ -576,16 +612,16 @@ function renderTotalChart() {
       tickmode: 'linear', dtick: 2,
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
     };
-    // Y-range: anchored at 0 with a small top pad so the area fill reads
-    // as an honest "total since 1987" stack. Per Mason's 2026-05-18 ask,
-    // the previous dampened (zoomed-in) y-axis was reverted to a full-
-    // range view; small-percentage changes (e.g., CFA's ~0.03%) now read
-    // as a near-flat line at the top of the panel, which is the truthful
-    // visual since the absolute totals are huge.
-    const topPad = yMax * 0.05;
+    // Y-range: anchored at 0 with a "nice" top tick that sits one full
+    // tick interval ABOVE the data peak (same idiom as renderDeltaChart).
+    // Guarantees the topmost label always clears the cumulative line so
+    // viewers can read the panel's max without the data hitting the lid.
+    const cumStep = niceStep(yMax);
+    const cumHi = Math.ceil(yMax / cumStep) * cumStep + cumStep;
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1], anchor: 'x' + (i === 0 ? '' : (i + 1)),
-      range: [0, Math.ceil(yMax + topPad)],
+      range: [0, cumHi],
+      dtick: cumStep,   // explicit step so the topmost tick = cumHi (above the data peak)
       gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
     };
   });
@@ -632,5 +668,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 });
 </script>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 </body>
 </html>

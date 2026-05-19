@@ -108,6 +108,19 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
   .kpi-card { border-bottom: 1px solid var(--border); }
   header .header-content, .filter-bar, .section, .footnote { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Public-facing agency footer (added 2026-05-18 per FOOTER_PATTERN.md).
+   Copyright + trpa.gov + feedback row at the bottom of every dashboard. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -211,8 +224,7 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
 </div>
 
 <div class="footnote">
-  <strong>Source:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/14" style="color:var(--trpa-blue)">Cumulative_Accounting layer 14</a> ("Development Right QA Corrections"). 5,925 rows pre-joined server-side (Events + Detail). Paginated client-side since the layer exceeds the 2,000 maxRecordCount cap. Source-of-load: <code>qa_change_events.csv</code> + <code>qa_correction_detail.csv</code> (from <code>notebooks/04_load_ca_changes.ipynb</code>) joined by <code>scripts/convert_qa_corrections.py</code>.
-</div>
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Per-APN audit log of QA corrections to development right records (2023 and 2026 campaigns).</div>
 
 <script>
 const TRPA = {
@@ -421,5 +433,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   applyFilters();
 });
 </script>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 </body>
 </html>

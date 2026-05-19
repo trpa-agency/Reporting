@@ -29,6 +29,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Public-facing agency footer - matches the dashboard ecosystem pattern. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
 /* Header */
 header { background: var(--trpa-navy); color: #fff; display: flex; align-items: stretch; }
 .header-accent { width: 8px; flex-shrink: 0; background: linear-gradient(180deg, var(--trpa-forest) 0%, var(--trpa-blue) 50%, var(--trpa-orange) 100%); }
