@@ -65,11 +65,18 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 }
 
 /* ── Tab nav: two views in one dashboard (basin overview / per-jurisdiction
-   pool balances). Sits directly under the header band; each tab is a
-   button-like underline. ── */
+   pool balances). Full-bleed surface band matching the header pattern:
+   .tab-nav-band spans the entire viewport (background + bottom border);
+   .tab-nav inside is centered + capped at the 1280px content width like
+   .header-content. ── */
+.tab-nav-band {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
 .tab-nav {
-  background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 0 32px; max-width: 1280px; margin: 0 auto;
+  max-width: 1280px; margin: 0 auto;
+  padding: 0 32px;
   display: flex; gap: 4px;
 }
 .tab-btn {
@@ -409,7 +416,6 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <img src="assets/trpa-logo-color.png" alt="TRPA" />
     </a>
     <div class="header-text">
-      <div class="header-eyebrow">Tahoe Regional Planning Agency</div>
       <h1>Allocation Tracking</h1>
       <div class="header-sub" id="header-sub">Basin overview by commodity and per-jurisdiction pool balances for residential, commercial, and tourist allocations.</div>
     </div>
@@ -425,9 +431,11 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      in from the retired pool-balance-cards.html, 2026-05-18). Pool Balances
      content lazy-initializes the first time its tab is clicked so the
      Plotly + metering fetches don't slow down the initial paint. -->
-<div class="tab-nav">
-  <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)">Basin overview by commodity</button>
-  <button class="tab-btn"        data-tab="pools"    onclick="switchTab('pools', this)">Pool balances by jurisdiction</button>
+<div class="tab-nav-band">
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview', this)">Basin overview by commodity</button>
+    <button class="tab-btn"        data-tab="pools"    onclick="switchTab('pools', this)">Pool balances by jurisdiction</button>
+  </div>
 </div>
 
 <!-- TAB 1: Basin overview - layer 10 Grand Total snapshot rendered as

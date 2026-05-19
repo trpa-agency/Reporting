@@ -71,12 +71,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .kpi-sub { font-size: 0.73rem; color: var(--text-mid); margin-top: 7px; line-height: 1.4; }
 
 /* ── Toggle bar ── */
-.toggle-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 40px; display: flex; gap: 10px; align-items: center; }
-.toggle-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); margin-right: 6px; }
-.toggle-btn { padding: 6px 18px; border-radius: 4px; border: 1.5px solid var(--border); background: #fff; color: var(--text-mid); font-size: 0.8rem; font-family: inherit; cursor: pointer; transition: all 0.15s; font-weight: 600; }
-.toggle-btn:hover { border-color: var(--trpa-blue); color: var(--trpa-blue); }
-.toggle-btn.active { background: var(--trpa-navy); border-color: var(--trpa-navy); color: #fff; }
-.toggle-btn.active:hover { color: #fff; }
+/* (View toggle removed 2026-05-18 - dashboard always shows facet view) */
 
 /* ── Sections / Cards ── */
 .section { padding: 24px 40px; }
@@ -164,7 +159,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 @media (max-width: 900px) {
   .kpi-row { grid-template-columns: 1fr 1fr; }
   .kpi-card { border-bottom: 1px solid var(--border); }
-  header .header-content, .toggle-bar, .section, .footnote { padding-left: 16px; padding-right: 16px; }
+  header .header-content, .section, .footnote { padding-left: 16px; padding-right: 16px; }
 }
 
 /* Loading overlay - same pattern across the dashboard set */
@@ -191,7 +186,6 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <img src="assets/trpa-logo-color.png" alt="TRPA" />
     </a>
     <div class="header-text">
-      <div class="header-eyebrow">Tahoe Regional Planning Agency</div>
       <h1>Residential Additions by Source</h1>
       <div class="header-sub">
         Where completed residential units came from each year, 2013&ndash;2025.
@@ -232,12 +226,9 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   </div>
 </div>
 
-<!-- Toggle -->
-<div class="toggle-bar">
-  <span class="toggle-label">View</span>
-  <button class="toggle-btn active" id="btn-facet" onclick="setMode('facet')">Facet (one per source)</button>
-  <button class="toggle-btn"        id="btn-lines" onclick="setMode('lines')">Combined</button>
-</div>
+<!-- (View toggle removed 2026-05-18 - the dashboard always shows the
+     facet view; the "Combined" mode added clutter without informational
+     gain since the 5 sources read more clearly side-by-side than overlaid.) -->
 
 <!-- Main: LEFT column stacks Composition over Banked/Conversion (both at the
      wider 2fr width); RIGHT column carries Major Completed Projects, tall,
@@ -248,7 +239,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   <div class="source-legend">
     <div class="source-legend-header">
       Sources of completed residential units
-      <span class="source-legend-sub">Hover any chip for the plain-language definition.</span>
+      <span class="source-legend-sub">Hover for the plain-language definition.</span>
     </div>
     <div class="source-chips" id="source-chips">
       <!-- populated by renderSourceLegend() once SOURCES is loaded -->
@@ -264,7 +255,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <div class="card">
         <h3>Residential units removed by year</h3>
         <p>To Bank (left) and To Conversion (right) as side-by-side area facets. Both series are negative; shared y-axis keeps the zero line aligned across panels. 2013-2025 totals: -103 To Bank + -7 To Conversion = -110 net removed.</p>
-        <div id="removed-chart" style="height:300px;"></div>
+        <div id="removed-chart" style="height:240px;"></div>
       </div>
     </div>
     <div class="card right-tall">
@@ -284,8 +275,8 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 </div>
 
 <div class="footnote">
-  <strong>Source:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/11" style="color:var(--trpa-blue);">Cumulative_Accounting layer 11</a> ("Development Right Residential Units by Source"). 98 rows = 14 years x 7 source/direction combos. Normalized from the analyst's <code>FINAL RES SUMMARY 2012 to 2025.xlsx</code> via <code>scripts/convert_residential_additions.py</code>.
-  <br><strong>Major Completed Projects</strong> sidebar: live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16" style="color:var(--trpa-blue);">Cumulative_Accounting layer 16</a> ("Development Right Residential Projects"). 26 rows (year x project), normalized from analyst PPTX + xlsx narrative by <code>scripts/convert_residential_projects.py</code>.
+  <strong>Composition + removed-units charts:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/11" style="color:var(--trpa-blue);">Development Right Residential Units by Source</a> (14 years x 7 source/direction combos).
+  <br><strong>Major Completed Projects</strong> sidebar: live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16" style="color:var(--trpa-blue);">Development Right Residential Projects</a> (year x project rows).
 </div>
 
 <script>
@@ -327,12 +318,15 @@ let REMOVED = [];   // [{ key, name, color, data: [year-aligned] }, ...] - 2 Rem
 // values (case-sensitive). Added series + Removed series share key namespaces
 // where the semantics overlap (Banked added vs Banked removed); display names
 // disambiguate.
+// "From X" framing on the bidirectional categories (Conversions, Banked)
+// mirrors the "To X" labels on the removed-units charts below - reads as
+// a clean pair of opposing flows.
 const ADDED_META = {
-  'Allocations': { key: 'allocations', name: 'Allocations', color: TRPA.blue   },
-  'Bonus Units': { key: 'bonus',       name: 'Bonus Units', color: TRPA.forest },
-  'Transfers':   { key: 'transfers',   name: 'Transfers',   color: TRPA.orange },
-  'Conversions': { key: 'conversions', name: 'Conversions', color: TRPA.earth  },
-  'Banked':      { key: 'banked',      name: 'From Banked', color: TRPA.purple },
+  'Allocations': { key: 'allocations', name: 'Allocations',     color: TRPA.blue   },
+  'Bonus Units': { key: 'bonus',       name: 'Bonus Units',     color: TRPA.forest },
+  'Transfers':   { key: 'transfers',   name: 'Transfers',       color: TRPA.orange },
+  'Conversions': { key: 'conversions', name: 'From Conversion', color: TRPA.earth  },
+  'Banked':      { key: 'banked',      name: 'From Bank',       color: TRPA.purple },
 };
 const REMOVED_META = {
   'Banked':    { key: 'to_bank', name: 'To Bank',       color: TRPA.brick },
@@ -398,8 +392,10 @@ async function loadProjects() {
     if (!byYear.has(yr)) byYear.set(yr, []);
     byYear.get(yr).push(r);
   }
+  // Newest year first - current year at the top of the sidebar so the most
+  // recent projects are immediately visible without scrolling.
   PROJECTS = [...byYear.entries()]
-    .sort((a, b) => a[0] - b[0])
+    .sort((a, b) => b[0] - a[0])
     .map(([yr, items]) => ({
       yr,
       items: items
@@ -417,64 +413,12 @@ const plotFont  = { family: '"Open Sans", system-ui, sans-serif', color: TRPA.na
 // tooltip header and each series shows as a row underneath.
 const HOVERLABEL = { bgcolor: '#ffffff', bordercolor: TRPA.ice, font: { color: TRPA.navy, family: '"Open Sans"', size: 12 } };
 
-let mode = 'facet';
-
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
-  const btn = document.querySelector('#btn-' + m);
-  if (btn) btn.classList.add('active');
-  // Use newPlot (not react) when switching between modes so subplot axes are
-  // re-created cleanly. Also wipes prior chart state so undefined-prop edge
-  // cases in Plotly.react can't bite us.
-  Plotly.purge('main-chart');
-  render();
-}
-
-function render() {
-  if (mode === 'facet') return renderFacet();
-  return renderCombined();
-}
-
-// "Combined" - all sources on one chart with markers, year-unified hover
-function renderCombined() {
-  const traces = SOURCES.map(s => ({
-    name: s.name,
-    type: 'scatter',
-    mode: 'lines+markers',
-    x: YEARS,
-    y: s.data,
-    line:   { color: s.color, width: 2.5 },
-    marker: { color: s.color, size: 7, line: { color: '#fff', width: 1 } },
-    hovertemplate: '<b>%{y:,}</b> units<extra>' + s.name + '</extra>',
-  }));
-
-  const layout = {
-    font: plotFont,
-    paper_bgcolor: 'rgba(0,0,0,0)',
-    plot_bgcolor:  'rgba(0,0,0,0)',
-    margin: { t: 16, r: 24, b: 56, l: 56 },
-    hovermode: 'x unified',
-    hoverlabel: HOVERLABEL,
-    xaxis: {
-      title: { text: 'Year', font: { size: 12 } },
-      tickmode: 'linear', dtick: 1,
-      gridcolor: '#e8edf4', linecolor: TRPA.ice, tickfont: { size: 11 },
-    },
-    yaxis: {
-      title: { text: 'Completed residential units', font: { size: 12 } },
-      gridcolor: '#e8edf4', linecolor: TRPA.ice, tickfont: { size: 11 },
-      rangemode: 'tozero',
-    },
-    legend: { orientation: 'h', y: -0.18, font: { size: 11 }, traceorder: 'normal' },
-    annotations: bonusAnnotation(),
-  };
-
-  Plotly.newPlot('main-chart', traces, layout, { responsive: true, displayModeBar: false });
-}
+// (View toggle + Combined mode removed 2026-05-18. The dashboard now always
+// renders the facet view; setMode / render / renderCombined / bonusAnnotation
+// were all eliminated. Git history has the prior implementation.)
 
 // ─────────────────────────────────────────
-// FACET MODE - one small chart per source, 3x2 grid
+// FACET - one small chart per source, 3x2 grid
 // ─────────────────────────────────────────
 function renderFacet() {
   // Five addition sources only. The Net Change panel was removed (per Ken's
@@ -484,7 +428,11 @@ function renderFacet() {
   // card below this grid - renderRemovedArea() handles them.
   const panels = [...SOURCES];
   const maxY = Math.max(...panels.flatMap(s => s.data));
-  const yMax = Math.ceil(maxY / 10) * 10 + 5;
+  // Headroom above the data peak so the per-panel title (positioned at
+  // domain y=0.98) sits clearly above the line, never grazing it. ~25% of
+  // the data peak above maxY mirrors the same headroom treatment used on
+  // the To Bank / To Conversion charts below.
+  const yMax = Math.ceil((maxY * 1.25) / 10) * 10;
 
   // 3 columns x 2 rows = 6 cells; 5 panels = one empty cell in the bottom-right.
   const COLS = 3, ROWS = 2;
@@ -507,7 +455,10 @@ function renderFacet() {
       fill: 'tozeroy',
       fillcolor: hexA(s.color, 0.18),
       showlegend: false,
-      hovertemplate: '<b>%{y:,}</b> units · ' + s.name + '<extra>%{x}</extra>',
+      // x unified is set at the layout level; series name goes in <extra>
+      // so it renders as the per-row label (year is the unified tooltip
+      // header automatically).
+      hovertemplate: '<b>%{y:,}</b> units<extra>' + s.name + '</extra>',
     });
 
     // Panel title with running total - placed inside each subplot
@@ -561,23 +512,12 @@ function renderFacet() {
     plot_bgcolor:  'rgba(0,0,0,0)',
     margin: { t: 16, r: 16, b: 36, l: 40 },
     showlegend: false,
+    hovermode: 'x unified',
+    hoverlabel: HOVERLABEL,
     annotations,
   }, axes);
 
   Plotly.newPlot('main-chart', traces, layout, { responsive: true, displayModeBar: false });
-}
-
-// Highlight the 2024-25 bonus surge inflection in line mode
-function bonusAnnotation() {
-  return [{
-    x: 2024.5, y: 78,
-    text: 'Bonus units overtake<br>allocations as #1 source',
-    showarrow: true, arrowhead: 2, arrowcolor: TRPA.forest, arrowwidth: 1.5,
-    ax: -90, ay: -40,
-    font: { color: TRPA.forest, size: 10.5, family: '"Open Sans"' },
-    bgcolor: 'rgba(255,255,255,0.95)',
-    bordercolor: TRPA.forest, borderwidth: 1, borderpad: 4,
-  }];
 }
 
 // hex + alpha → rgba string for Plotly fillcolor
@@ -643,18 +583,30 @@ function renderRemovedArea() {
   const traces = [];
   const annotations = [];
   const axes = {};
-  const gap = 0.08;
-  const cellW = (1 - gap) / 2;
+
+  // Match the upper facet chart's geometry: 3-column layout with 10% gap
+  // between cells, panels in cells 0 and 1 (cell 2 deliberately left empty).
+  // Same `cellW` math as renderFacet() so each To-Bank / To-Conversion panel
+  // renders at exactly the same width as one upper-facet panel. Chart height
+  // also matches one upper-facet row (~240px after the 480px / 2 rows split).
+  const COLS = 3;
+  const totalGap = 0.10;
+  const cellW = (1 - totalGap * (COLS - 1)) / COLS;
 
   // SHARED y-axis range across both panels so the 0 line aligns horizontally.
+  // yTop reserves headroom ABOVE 0 so the panel titles (positioned at
+  // domain y=0.98) sit clearly above the zero line and never visually
+  // overlap the area fill. ~25% of |yFloor| gives enough breathing room
+  // even when individual years touch 0 (e.g., To Bank 2022 = 0).
   const globalMin = Math.min(...panels.flatMap(p => p.data));
   const yFloor = Math.floor(globalMin / 5) * 5 - 2;
+  const yTop   = Math.max(4, Math.ceil(Math.abs(yFloor) * 0.25));
 
   panels.forEach((s, i) => {
     const xref = i === 0 ? 'x' : 'x' + (i + 1);
     const yref = i === 0 ? 'y' : 'y' + (i + 1);
     const total = s.data.reduce((a, b) => a + b, 0);
-    const x0 = i * (cellW + gap);
+    const x0 = i * (cellW + totalGap);
     const x1 = x0 + cellW;
 
     traces.push({
@@ -665,14 +617,16 @@ function renderRemovedArea() {
       fill: 'tozeroy',
       fillcolor: hexA(s.color, 0.55),
       showlegend: false,
+      // x unified: year in the unified tooltip header, series name as the row label (extra).
       hovertemplate: '<b>%{y}</b> units<extra>' + s.name + '</extra>',
     });
-    // Panel title centered above each panel, in paper coords so it lives
-    // in the top margin (margin.t below) and never overlaps the area fill.
+    // Title INSIDE each panel (top-left) to match the upper-facet convention
+    // - lets us drop the margin.t reservation and gain back another ~36px of
+    // plot height. The area fill goes negative so the top region is empty
+    // and never overlaps the title.
     annotations.push({
-      xref: 'paper', yref: 'paper',
-      x: (x0 + x1) / 2, y: 1.0,
-      xanchor: 'center', yanchor: 'bottom',
+      xref: xref + ' domain', yref: yref + ' domain',
+      x: 0.02, y: 0.98, xanchor: 'left', yanchor: 'top',
       text: '<b>' + s.name + '</b>  <span style="color:#8a9bb2;font-size:10px">· ' + total.toLocaleString() + ' total</span>',
       showarrow: false,
       font: { color: s.color, size: 12, family: '"Open Sans"' },
@@ -680,14 +634,18 @@ function renderRemovedArea() {
     axes['xaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [x0, x1],
       anchor: yref,
-      tickmode: 'array', tickvals: YEARS, ticktext: YEARS.map(String),
-      gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
+      tickmode: 'linear', dtick: 2,
+      gridcolor: '#eef1f6', linecolor: TRPA.ice,
+      tickfont: { size: 9, color: TRPA.navy },
+      showgrid: true,
     };
     axes['yaxis' + (i === 0 ? '' : (i + 1))] = {
       domain: [0, 1],
       anchor: xref,
-      range: [yFloor, 1],
-      gridcolor: '#eef1f6', linecolor: TRPA.ice, tickfont: { size: 9, color: TRPA.navy },
+      range: [yFloor, yTop],
+      gridcolor: '#eef1f6', linecolor: TRPA.ice,
+      tickfont: { size: 9, color: TRPA.navy },
+      showgrid: true,
       zeroline: true, zerolinecolor: '#d8dde6', zerolinewidth: 1.5,
     };
   });
@@ -695,9 +653,9 @@ function renderRemovedArea() {
   Plotly.newPlot('removed-chart', traces, Object.assign({
     font: plotFont,
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
-    margin: { t: 36, r: 18, b: 36, l: 50 },
-    hoverlabel: HOVERLABEL,
+    margin: { t: 16, r: 16, b: 36, l: 40 },   // matches renderFacet margins
     hovermode: 'x unified',
+    hoverlabel: HOVERLABEL,
     annotations,
   }, axes), { responsive: true, displayModeBar: false });
 }
@@ -766,7 +724,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   renderKPIs();
   renderSourceLegend();
-  render();
+  renderFacet();
   renderProjects();
   renderRemovedArea();
   if (bar) bar.style.width = '100%';
