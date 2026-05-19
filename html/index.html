@@ -127,8 +127,20 @@ header h1 span {
   gap: 32px;
   align-items: center;
 }
+/* Context paragraphs: regional plan background. Calmer body treatment so
+   the four-paragraph intro doesn't read as a wall of bold display text. */
+.hero-lead {
+  font-size: 0.98rem;
+  color: var(--text-mid);
+  line-height: 1.6;
+  font-weight: 400;
+}
+.hero-intro + .hero-intro {
+  margin-top: 0.85em;
+}
+/* Call-to-action paragraph: dashboard prompt with bolded key phrases. */
 .hero-intro {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   color: var(--text-dark);
   line-height: 1.5;
   font-weight: 600;
@@ -294,7 +306,8 @@ footer a:hover { text-decoration: underline; }
   .header-content { gap: 14px; }
   .header-logo img { height: 46px; }
   .subtitle { font-size: 0.78rem; }
-  .hero-intro { font-size: 0.94rem; }
+  .hero-intro { font-size: 0.98rem; }
+  .hero-lead { font-size: 0.9rem; }
 }
 </style>
 </head>
@@ -310,7 +323,7 @@ footer a:hover { text-decoration: underline; }
     </a>
     <div class="header-text">
       <h1>Lake Tahoe <span>Regional Plan</span></h1>
-      <div class="subtitle">Managing Growth and Developmentn</div>
+      <div class="subtitle">Managing Growth and Development</div>
     </div>
   </div>
 </header>
@@ -322,9 +335,28 @@ footer a:hover { text-decoration: underline; }
   <div class="hero-inner">
     <div class="hero-text">
       <p class="hero-intro">
-        Explore the dashboards below to see <strong>how much has been built</strong>,
-        <strong>what's left to build</strong>, and <strong>how Tahoe Basin
-        development has changed over time</strong>. 
+        Lake Tahoe has long been a global leader in harmonizing the natural
+        and human-made environments. The Tahoe Regional Planning Agency
+        implements a unique and comprehensive approach to managing new
+        development and redevelopment as outlined in the Lake Tahoe
+        Regional Plan.
+      </p>
+      <p class="hero-intro">
+        Adopted in 1987 and updated in 2012, the Regional Plan limits growth
+        while strategically allowing development that meets environmental
+        standards. Today, 90 percent of the Tahoe Basin is public land,
+        which further reduces development potential and preserves sensitive
+        lands.
+      </p>
+      <p class="hero-intro">
+        Together TRPA's conservation programs and growth management system
+        advance the region's environmental threshold goals and support
+        community resilience.
+      </p>
+      <p class="hero-intro">
+        Explore the dashboards below to see how much has been built, what
+        still has development potential, and how Tahoe Basin development
+        has changed over time.
       </p>
     </div>
     <div class="hero-image">
