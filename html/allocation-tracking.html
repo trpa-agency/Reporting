@@ -110,7 +110,10 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
   padding: 22px 24px 20px; box-shadow: var(--shadow);
   display: flex; flex-direction: column;
-  position: relative; overflow: hidden;
+  position: relative;
+  /* No overflow: hidden - it was clipping the hover popover at the card
+     boundary. The top stripe (::before) gets its own border-radius so
+     the rounded top corners still work without parent clipping. */
 }
 /* Locked commodity colors as a 4px top stripe (consistent with the Tracker's
    .existing-card.res/.cfa/.tau pattern). Residential = forest, Commercial =
@@ -118,6 +121,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .donut-tile::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
   background: var(--tile-accent, var(--trpa-ice));
+  border-radius: 10px 10px 0 0;  /* match the parent .donut-tile border-radius so corners stay rounded */
 }
 .donut-tile[data-commodity="residential"] { --tile-accent: var(--trpa-forest); }
 .donut-tile[data-commodity="rbu"]         { --tile-accent: var(--trpa-olive);  }
@@ -129,11 +133,12 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   display: flex; align-items: center; gap: 8px;
 }
 
-/* "What is this commodity?" hover popover. Tiny ? icon next to the commodity
-   name; on hover reveals a wider card with the markdown explainer rendered
-   from content/explainers/pool-balance-cards/*.md. Sharing those files with
-   the pool-balance-cards dashboard means content the analyst writes once
-   flows to both places automatically. */
+/* "What is this commodity?" hover popover. The "?" icon stays as a visual
+   cue, but the popover triggers on hover of the WHOLE tile (.donut-tile)
+   so users don't have to pixel-hunt the icon. Formatting matches the
+   .btn-info-popover pattern used on Tab 2 (Pool Balances) so the two
+   tabs feel like one dashboard. Content from content/explainers/pool-balance-cards/*.md
+   (shared with the Pool Balances tab - single source). */
 .tile-info {
   position: relative; display: inline-flex; vertical-align: middle;
 }
@@ -145,23 +150,26 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   cursor: help; transition: background 0.12s, color 0.12s;
   letter-spacing: 0; text-transform: none;
 }
-.tile-info-icon:hover { background: var(--trpa-blue); color: #fff; }
+.donut-tile:hover .tile-info-icon { background: var(--trpa-blue); color: #fff; }
 .tile-info-popover {
-  position: absolute; top: calc(100% + 10px); left: -4px;
+  /* Popover is now a direct child of .donut-tile (not inside .tile-info)
+     so absolute positioning anchors to the whole tile. top: calc(100% +
+     10px) drops it 10px below the bottom of the tile, floating over the
+     page as a real tooltip layer. */
+  position: absolute; top: calc(100% + 10px); left: 0;
   width: 380px; max-width: calc(100vw - 80px);
   background: #fff; border: 1px solid var(--trpa-ice); border-radius: 6px;
   padding: 16px 18px;
-  box-shadow: 0 4px 20px rgba(0, 59, 113, 0.15);
-  font-size: 0.82rem; line-height: 1.55; color: var(--text-mid);
-  letter-spacing: 0; text-transform: none;  /* reset the eyebrow's uppercase */
+  box-shadow: 0 6px 24px rgba(0, 59, 113, 0.18);
+  font-size: 0.85rem; line-height: 1.55; color: var(--text-mid);
+  letter-spacing: 0; text-transform: none; font-weight: 400;
+  text-align: left;
   opacity: 0; pointer-events: none;
   transition: opacity 0.15s, transform 0.15s;
   z-index: 100;
 }
-.tile-info-popover h3 {
-  font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px;
-}
-.tile-info-popover p { margin-bottom: 8px; }
+.tile-info-popover h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+.tile-info-popover p  { font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; margin-bottom: 8px; }
 .tile-info-popover p:last-child { margin-bottom: 0; }
 .tile-info-popover a {
   color: var(--trpa-blue);
@@ -169,19 +177,16 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 }
 .tile-info-popover strong { color: var(--text-dark); font-weight: 600; }
 .tile-info-popover em { color: var(--text-light); font-style: italic; }
-.tile-info:hover .tile-info-popover {
-  opacity: 1; pointer-events: auto;  /* lets the user move into the popover without it closing */
+/* Popover triggers on the WHOLE tile hover, not just the icon - matches
+   Pool Balance Cards Tab 2 idiom where the whole button is the trigger. */
+.donut-tile:hover .tile-info-popover {
+  opacity: 1; pointer-events: auto;
   transform: translateY(-2px);
 }
-/* Caret pointing up from the popover to the icon */
-.tile-info::after {
-  content: ''; position: absolute;
-  top: calc(100% + 4px); left: 4px;
-  border: 6px solid transparent; border-bottom-color: var(--trpa-ice);
-  opacity: 0; pointer-events: none; transition: opacity 0.15s;
-  z-index: 101;
-}
-.tile-info:hover::after { opacity: 1; }
+/* (Caret rule removed - the popover now anchors to the bottom of the
+   whole tile, not the small "?" icon, so a caret pointing up from the
+   icon would land in the wrong place. The popover's position below the
+   tile is visual cue enough.) */
 .donut-tile-desc { font-size: 0.78rem; color: var(--text-mid); margin-bottom: 14px; line-height: 1.45; }
 
 /* Hero row: big cap number + sublabel that carries the unit ("sq ft total
@@ -209,9 +214,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
   position: relative;   /* container for the absolute-positioned tooltips below */
 }
 .tile-stack-segment {
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 0.78rem; font-weight: 700;
-  white-space: nowrap; font-variant-numeric: tabular-nums;
+  /* Clean colored block - inline value text was removed (hover tooltip + legend below carry the numbers). */
   transition: filter 0.15s; min-width: 0;
   position: relative;
 }
@@ -308,8 +311,17 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .card p  { font-size: 0.73rem; color: var(--text-light); margin-bottom: 14px; }
 
 /* ── Pool Balances tab (folded in from the former pool-balance-cards.html) ── */
-/* KPI strip */
-.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-bottom: 1px solid var(--border); }
+/* KPI strip. The 12px top margin is the visible gap between the tab nav's
+   active-tab underline (3px blue) and the KPI cards' top accent strip
+   (also 3px). Without it, the two colored 3px lines visually merged into
+   one fat band where they met. */
+/* 3-col default (RBU + TAU); 4-col when the active commodity has an
+   unreleased reserve (RES + CFA). The .has-unreleased class is toggled
+   by updateKPIs() based on getUnreleasedTotal(). */
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 12px; }
+.kpi-row.has-unreleased { grid-template-columns: repeat(4, 1fr); }
+.kpi-card-unreleased { display: none; }
+.kpi-row.has-unreleased .kpi-card-unreleased { display: block; }
 .kpi-card { padding: 22px 28px 18px; border-right: 1px solid var(--border); position: relative; }
 .kpi-card:last-child { border-right: none; }
 .kpi-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
@@ -355,15 +367,40 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .detail-panel h3 { font-size: 1.05rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
 .detail-panel .sub { font-size: 0.75rem; color: var(--text-light); margin-bottom: 16px; }
 .detail-empty { color: var(--text-light); font-size: 0.85rem; padding: 80px 0; text-align: center; }
-/* Commodity-aware explainer (rendered from content/explainers/pool-balance-cards/*.md) */
-.explainer {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-  padding: 22px 28px; margin-top: 28px; box-shadow: var(--shadow);
+/* Commodity-button "?" info popovers - mirrors the tile-info pattern on
+   Tab 1. Each commodity button hosts a small "?" icon; hover renders the
+   matching markdown explainer in a tooltip card. Replaces the old "What's
+   a residential allocation?" full-card explainer that lived under the
+   cards grid (legacy Pool Balance Cards pattern). */
+.btn-info { position: relative; display: inline-flex; align-items: center; margin-left: 6px; vertical-align: middle; }
+.btn-info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--trpa-ice); color: var(--trpa-navy);
+  font-size: 0.6rem; font-weight: 700;
+  cursor: help; transition: background 0.12s, color 0.12s;
+  letter-spacing: 0; text-transform: none;
 }
-.explainer h3 { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
-.explainer p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 10px; }
-.explainer p:last-child { margin-bottom: 0; }
-.explainer a { color: var(--trpa-blue); }
+.btn-info-icon:hover { background: var(--trpa-blue); color: #fff; }
+.btn-info-popover {
+  position: absolute; top: calc(100% + 10px); left: -10px;
+  width: 380px; max-width: calc(100vw - 80px);
+  background: #fff; border: 1px solid var(--trpa-ice); border-radius: 6px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 24px rgba(0, 59, 113, 0.18);
+  font-size: 0.85rem; line-height: 1.55; color: var(--text-mid);
+  letter-spacing: 0; text-transform: none; font-weight: 400;
+  text-align: left;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 100;
+}
+.btn-info-popover h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+.btn-info-popover p { font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; margin-bottom: 8px; }
+.btn-info-popover p:last-child { margin-bottom: 0; }
+.btn-info-popover a { color: var(--trpa-blue); }
+.btn-info-popover strong { color: var(--text-dark); }
+.btn-info:hover .btn-info-popover { opacity: 1; pointer-events: auto; transform: translateY(-2px); }
 @media (max-width: 900px) {
   .kpi-row { grid-template-columns: 1fr 1fr; }
   .kpi-card { border-bottom: 1px solid var(--border); }
@@ -398,6 +435,19 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 @media (max-width: 900px) {
   header .header-content, .section { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Public-facing agency footer (added 2026-05-18 per FOOTER_PATTERN.md).
+   Copyright + trpa.gov + feedback row at the bottom of every dashboard. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -452,8 +502,10 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      the PoolBalancesTab IIFE at the bottom of the page. -->
 <div class="tab-panel" id="tab-pools">
 
-  <!-- KPI strip: Regional Plan max / assigned / not assigned for the
-       selected commodity. -->
+  <!-- KPI strip: Regional Plan max / assigned / not assigned / unreleased
+       for the selected commodity. Unreleased only carries values for RES
+       (770) and CFA (200,000) - TAU and RBU show 0 since the Regional Plan
+       didn't authorize an unreleased reserve for those commodities. -->
   <div class="kpi-row">
     <div class="kpi-card">
       <div class="kpi-accent" style="background:var(--trpa-navy)"></div>
@@ -473,20 +525,28 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <div class="kpi-value" id="pbc-kpi-rem">-</div>
       <div class="kpi-sub" id="pbc-kpi-rem-sub">still available in pools</div>
     </div>
+    <div class="kpi-card kpi-card-unreleased">
+      <div class="kpi-accent" style="background:var(--trpa-orange)"></div>
+      <div class="kpi-label">Unreleased</div>
+      <div class="kpi-value" id="pbc-kpi-unreleased">-</div>
+      <div class="kpi-sub" id="pbc-kpi-unreleased-sub">held centrally, not yet released</div>
+    </div>
   </div>
 
-  <!-- Commodity toggle + sort indicator -->
+  <!-- Commodity toggle + sort indicator. Each button hosts a "?" info icon
+       that hovers to the matching markdown explainer (loaded by the IIFE
+       and stamped into the popovers via updateExplainer()). -->
   <div class="toolbar">
     <span class="tb-label">Commodity</span>
-    <button class="tb-btn comm-btn active" data-comm="residential">Residential Allocations</button>
-    <button class="tb-btn comm-btn"        data-comm="residential_bonus_units">Residential Bonus Units</button>
-    <button class="tb-btn comm-btn"        data-comm="commercial_floor_area">Commercial Floor Area</button>
-    <button class="tb-btn comm-btn"        data-comm="tourist_accommodation_units">Tourist Bonus Units</button>
+    <button class="tb-btn comm-btn active" data-comm="residential">Residential Allocations<span class="btn-info" aria-label="What is a residential allocation?"><span class="btn-info-icon">?</span><div class="btn-info-popover" id="pbc-info-residential"><p><em>Loading explainer&hellip;</em></p></div></span></button>
+    <button class="tb-btn comm-btn"        data-comm="residential_bonus_units">Residential Bonus Units<span class="btn-info" aria-label="What is a residential bonus unit?"><span class="btn-info-icon">?</span><div class="btn-info-popover" id="pbc-info-residential_bonus_units"><p><em>Loading explainer&hellip;</em></p></div></span></button>
+    <button class="tb-btn comm-btn"        data-comm="commercial_floor_area">Commercial Floor Area<span class="btn-info" aria-label="What is commercial floor area?"><span class="btn-info-icon">?</span><div class="btn-info-popover" id="pbc-info-commercial_floor_area"><p><em>Loading explainer&hellip;</em></p></div></span></button>
+    <button class="tb-btn comm-btn"        data-comm="tourist_accommodation_units">Tourist Bonus Units<span class="btn-info" aria-label="What is a tourist accommodation unit?"><span class="btn-info-icon">?</span><div class="btn-info-popover" id="pbc-info-tourist_accommodation_units"><p><em>Loading explainer&hellip;</em></p></div></span></button>
     <span class="tb-divider"></span>
     <span class="sort-count" id="pbc-sort-count">- pools, sorted by % used</span>
   </div>
 
-  <!-- Cards grid + detail drilldown + commodity-aware explainer -->
+  <!-- Cards grid + click-to-drill detail panel -->
   <div class="section">
     <div class="cards-grid" id="pbc-cards-grid"></div>
 
@@ -496,17 +556,13 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <div id="pbc-detail-chart" style="height:340px;"></div>
       <div class="detail-empty" id="pbc-detail-empty" style="display:none;">No pool selected.</div>
     </div>
-
-    <div class="explainer" id="pbc-explainer">
-      <p><em>Loading explainer&hellip;</em></p>
-    </div>
   </div>
 </div>
 
 <!-- Related views: cross-link strip -->
 <div class="related-dashboards">
   <strong>Related views:</strong>
-  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Tracker (executive overview)</a>
+  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Snapshot (executive overview)</a>
   <a href="residential-additions-by-source.html">&rarr; Residential Additions by Source</a>
   <a href="index.html">All dashboards</a>
 </div>
@@ -515,9 +571,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      hrefs can be swapped to tahoeopendata.org download links later without
      also re-writing the visible copy. -->
 <div class="footnote">
-  <strong>Basin overview tab:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10">Development Right Allocation Balances</a> filtered to <code>Source='Grand Total'</code>; analyst snapshot as of <span id="balances-as-of">&hellip;</span>.
-  <br><strong>Pool balances tab:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/12">Development Right Pool Balances</a> (per-commodity per-pool) + <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/13">Pool Balances Metering</a> (per-year residential released vs assigned, drives the click-to-drill chart).
-  <br>Banked development is tracked separately; see the <a href="tahoe-development-tracker.html">Tahoe Development Tracker</a>.
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Data as of <span id="balances-as-of">&hellip;</span>.<br>Banked development is tracked separately; see the <a href="tahoe-development-tracker.html">Tahoe Development Snapshot</a>.
 </div>
 
 <script>
@@ -681,9 +735,6 @@ function renderCommodityRows() {
     +   '<div class="donut-tile-name">' + c.label
     +     '<span class="tile-info" aria-label="What is ' + c.label + '?">'
     +       '<span class="tile-info-icon">?</span>'
-    +       '<div class="tile-info-popover" id="tile-' + c.key + '-popover">'
-    +         (EXPLAINERS[c.key] || '<p><em>Loading explainer&hellip;</em></p>')
-    +       '</div>'
     +     '</span>'
     +   '</div>'
     +   '<div class="donut-tile-desc">' + TYPE_DESC[c.key] + '</div>'
@@ -693,6 +744,13 @@ function renderCommodityRows() {
     +   '</div>'
     +   '<div class="tile-stack" id="tile-' + c.key + '-stack"></div>'
     +   '<div class="tile-legend" id="tile-' + c.key + '-legend"></div>'
+    // Popover is a DIRECT child of .donut-tile (not inside .tile-info)
+    // so its absolute positioning is relative to the whole tile - it
+    // appears BELOW the card, floating on top of the page, instead of
+    // squeezed inside the card body near the "?" icon.
+    +   '<div class="tile-info-popover" id="tile-' + c.key + '-popover">'
+    +     (EXPLAINERS[c.key] || '<p><em>Loading explainer&hellip;</em></p>')
+    +   '</div>'
     + '</div>'
   ).join('');
 
@@ -724,7 +782,7 @@ function renderCommodityStack(c) {
   // Unreleased = orange. Independent of commodity color so residential
   // (forest commodity) doesn't blur with the Allocated segment.
   const segments = [
-    { name: 'Allocated to private', value: row.AllocatedToPrivate || 0, color: TRPA.forest },
+    { name: 'Allocated to private development', value: row.AllocatedToPrivate || 0, color: TRPA.forest },
     { name: 'Jurisdiction pool',    value: row.JurisdictionPool   || 0, color: TRPA.blue   },
     { name: 'TRPA pool',            value: row.TRPAPool           || 0, color: TRPA.ice    },
   ];
@@ -740,21 +798,19 @@ function renderCommodityStack(c) {
     '<strong>' + unit + '</strong> total since-1987 authorized';
 
   // Stacked bar: one segment per state, flex value = raw count so widths
-  // are proportional automatically. Inline number appears only when the
-  // segment is wide enough to hold it cleanly; otherwise the legend below
-  // carries it. Threshold: 14% of total (matches the Tracker pipeline bar).
+  // are proportional automatically. Segments are clean colored blocks -
+  // inline number labels were removed 2026-05-18 since the hover tooltip
+  // and the typed-out legend below already carry the same numbers (the
+  // bar was triple-counting itself).
   document.getElementById('tile-' + c.key + '-stack').innerHTML = segments.map(s => {
     const pct = segTotal ? (s.value / segTotal) * 100 : 0;
-    const showInline = pct >= 14;
     // data-tooltip drives the styled CSS hover tooltip (.tile-stack-segment::after).
     // Format: "<segment name>: <value> <unit> (<pct>%)" so the name reads first,
     // since that's what the user is hovering to identify.
     const tip = s.name + ': ' + s.value.toLocaleString() + ' ' + unit + ' (' + pct.toFixed(1) + '%)';
     return '<div class="tile-stack-segment" style="flex:' + s.value
       + ';background:' + s.color + '"'
-      + ' data-tooltip="' + tip + '">'
-      + (showInline ? s.value.toLocaleString() : '')
-      + '</div>';
+      + ' data-tooltip="' + tip + '"></div>';
   }).join('');
 
   // Legend: 3-column grid (name+swatch | value | %)
@@ -891,6 +947,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     return rows;
   }
 
+  // Layer 12 carries a Group_='Unreleased' row for RES (770) and CFA
+  // (200,000); other commodities have no unreleased reserve, so this
+  // returns 0. The Unreleased KPI uses this; the Not-assigned KPI keeps
+  // its existing math (which already includes unreleased in NotAssigned).
+  function getUnreleasedTotal() {
+    const code = COMM_META[commodity].code;
+    const src  = POOL_BALANCES[code] || [];
+    return src
+      .filter(r => (r.Group || '').toLowerCase() === 'unreleased')
+      .reduce((s, r) => s + (r.NotAssigned || 0), 0);
+  }
+
   function getAllCard() {
     const rows = getCards();
     const sum = (k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
@@ -938,11 +1006,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   function updateKPIs() {
     const s = getSummary();
     const unit = COMM_META[commodity].unit;
+    const unreleased = getUnreleasedTotal();
+    // Toggle the 4th card in/out based on whether the active commodity has
+    // an unreleased reserve. RES + CFA do (770 / 200,000); RBU + TAU don't.
+    // CSS swaps the grid columns 3 <-> 4 on the same toggle so the row
+    // stays evenly distributed.
+    const kpiRow = document.querySelector('#tab-pools .kpi-row');
+    if (kpiRow) kpiRow.classList.toggle('has-unreleased', unreleased > 0);
+
     document.querySelector('#pbc-kpi-max').textContent  = pbcFmt(s.regional_plan_maximum);
     document.querySelector('#pbc-kpi-used').textContent = pbcFmt(s.assigned_to_projects);
     document.querySelector('#pbc-kpi-rem').textContent  = pbcFmt(s.not_assigned);
+    document.querySelector('#pbc-kpi-unreleased').textContent = pbcFmt(unreleased);
+    document.querySelector('#pbc-kpi-unreleased-sub').textContent = unit + ' held centrally, not yet released';
     document.querySelector('#pbc-kpi-max-sub').textContent  = unit + ' of authorized capacity';
-    document.querySelector('#pbc-kpi-used-sub').textContent = unit + ' drawn to a parcel since 1987';
+    document.querySelector('#pbc-kpi-used-sub').textContent = unit + ' drawn to a parcel';
     document.querySelector('#pbc-kpi-rem-sub').textContent  = unit + ' still available in pools';
   }
 
@@ -1097,9 +1175,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     PBC_EXPLAINERS = Object.fromEntries(entries);
   }
 
+  // Stamp the loaded markdown into each commodity button's popover. Called
+  // once after loadPbcExplainers() resolves; static thereafter (no need to
+  // re-stamp on commodity change since each popover stays bound to its
+  // matching commodity key, not the active toggle).
   function updateExplainer() {
-    const el = document.querySelector('#pbc-explainer');
-    if (el && PBC_EXPLAINERS[commodity]) el.innerHTML = PBC_EXPLAINERS[commodity];
+    Object.entries(PBC_EXPLAINERS).forEach(([key, html]) => {
+      const el = document.querySelector('#pbc-info-' + key);
+      if (el && html) el.innerHTML = html;
+    });
   }
 
   function setCommodity(key) {
@@ -1108,7 +1192,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('#tab-pools .comm-btn').forEach(b => b.classList.toggle('active', b.dataset.comm === key));
     document.querySelector('#pbc-detail-panel').style.display = 'none';
     renderCards();
-    updateExplainer();
     selectCard(getAllCard());
   }
 
@@ -1129,5 +1212,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 })();
 </script>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 </body>
 </html>

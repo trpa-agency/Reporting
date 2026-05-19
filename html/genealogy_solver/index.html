@@ -195,13 +195,17 @@
 
 <!-- Footnote -->
 <div class="footnote">
-  <strong>Data:</strong> <code>data/qa_data/apn_genealogy_tahoe.csv</code> + <code>data/processed_data/PDH_2025_OriginalYrBuilt.csv</code> + <code>residential_units_inventory_2025.csv</code>, pre-joined to <code>html/genealogy_solver/data/genealogy_solver.json</code> by <code>parcel_development_history_etl/scripts/build_genealogy_solver_data.py</code>.
-  <strong>ETL filter:</strong> equivalent to <code>is_primary=1 AND in_fc_new=1 AND change_year notna</code> (the same rule applied by <code>s02b_genealogy.py</code>). Toggle off to see the full candidate graph (LTinfo + non-primary speculative pairs).
-  See <a href="../../parcel_development_history_etl/GENEALOGY.md">GENEALOGY.md</a> for the four-source merge methodology.
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Per-APN lineage (parent-to-child splits, merges, and reassignments) drawn from agency parcel records.
 </div>
 
 <!-- Toast for transient messages -->
 <div class="toast" id="toast"></div>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 
 <script src="./app.js"></script>
 </body>

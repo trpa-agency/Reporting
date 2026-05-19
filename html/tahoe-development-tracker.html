@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Tahoe Development Tracker - TRPA</title>
+<title>Tahoe Development Snapshot - TRPA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>  <!-- renders the section-title explainer markdown into hover popovers -->
 <style>
 :root {
   --trpa-blue:    #0072CE;
@@ -60,8 +61,55 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 
 /* Section + cards */
 .section { padding: 24px 40px; }
-.section-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-light); margin-bottom: 14px; }
-.section-title strong { color: var(--text-dark); }
+/* Section title: descriptive label only. Roman numerals + "Section I" tags
+   were dropped 2026-05-18 - the order is already conveyed by top-to-bottom
+   layout, and a public visitor doesn't need the §16.8.2 mapping cue. */
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--trpa-navy);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+.section-title strong { color: var(--text-dark); font-weight: 700; }
+
+/* Per-section info popover: small "?" icon to the right of each section
+   heading; hover reveals a 380px markdown explainer card. Uses the same
+   pattern as the commodity tile-info / btn-info popovers elsewhere in the
+   dashboard set. Content lives in content/explainers/tahoe-development-snapshot/*.md. */
+.section-info {
+  position: relative;
+  display: inline-flex; align-items: center;
+  margin-left: 10px; vertical-align: middle;
+}
+.section-info-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--trpa-ice); color: var(--trpa-navy);
+  font-size: 0.75rem; font-weight: 700;
+  cursor: help; transition: background 0.12s, color 0.12s;
+  letter-spacing: 0; text-transform: none;
+}
+.section-info-icon:hover { background: var(--trpa-blue); color: #fff; }
+.section-info-popover {
+  position: absolute; top: calc(100% + 10px); left: -10px;
+  width: 380px; max-width: calc(100vw - 80px);
+  background: #fff; border: 1px solid var(--trpa-ice); border-radius: 6px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 24px rgba(0, 59, 113, 0.18);
+  font-size: 0.85rem; line-height: 1.55; color: var(--text-mid);
+  letter-spacing: 0; text-transform: none; font-weight: 400; text-align: left;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+  z-index: 100;
+}
+.section-info-popover h3 { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+.section-info-popover p  { font-size: 0.85rem; color: var(--text-mid); line-height: 1.55; margin-bottom: 8px; }
+.section-info-popover p:last-child { margin-bottom: 0; }
+.section-info-popover a { color: var(--trpa-blue); }
+.section-info-popover strong { color: var(--text-dark); }
+.section-info:hover .section-info-popover { opacity: 1; pointer-events: auto; transform: translateY(-2px); }
 
 /* Existing inventory: baseline cards above the Regional Plan caps. Visually
    distinct (ice background, no dial) so a viewer reads it as "the floor,"
@@ -150,6 +198,19 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
 .lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
 #loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
+/* Public-facing agency footer (added 2026-05-18 per FOOTER_PATTERN.md).
+   Copyright + trpa.gov + feedback row at the bottom of every dashboard. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -167,7 +228,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
       <img src="assets/trpa-logo-color.png" alt="TRPA" />
     </a>
     <div class="header-text">
-      <h1>Tahoe Development Tracker</h1>
+      <h1>Tahoe Development Snapshot</h1>
       <div class="header-sub">
         Residential, bonus, tourist, and commercial development assigned to projects across the Tahoe Region.
       </div>
@@ -191,7 +252,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      reserved) per commodity - once the field-mapping confirmation lands,
      renderRemaining() flips to live. -->
 <div class="section">
-  <div class="section-title">i. Existing development <strong>on the ground</strong></div>
+  <div class="section-title">Existing development on the ground<span class="section-info" aria-label="What does this mean?"><span class="section-info-icon">?</span><div class="section-info-popover" id="info-existing"><p><em>Loading explainer&hellip;</em></p></div></span></div>
   <div class="existing-grid">
     <div class="existing-card res">
       <div class="existing-label">Residential</div>
@@ -213,7 +274,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 
 <!-- Banked Development Rights - flat totals, summed from layer 9 by renderBanked() -->
 <div class="section">
-  <div class="section-title">ii. <strong>Banked</strong> development</div>
+  <div class="section-title">Banked development<span class="section-info" aria-label="What is banked development?"><span class="section-info-icon">?</span><div class="section-info-popover" id="info-banked"><p><em>Loading explainer&hellip;</em></p></div></span></div>
   <div class="existing-grid" id="banked-totals">
     <!-- 3 commodity totals populated by renderBanked() -->
   </div>
@@ -225,7 +286,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      equivalent that doesn't yet expose construction status. Updates roll in
      when those land. -->
 <div class="section">
-  <div class="section-title">iii. Remaining Regional Plan allocations - <strong>Reserved, not constructed</strong></div>
+  <div class="section-title">Reserved, not constructed<span class="section-info" aria-label="What does reserved, not constructed mean?"><span class="section-info-icon">?</span><div class="section-info-popover" id="info-reserved"><p><em>Loading explainer&hellip;</em></p></div></span></div>
   <div class="existing-grid">
     <div class="existing-card res">
       <div class="existing-label">Residential</div>
@@ -250,7 +311,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      rows). Residential = RES.TotalBalanceRemaining + RBU.TotalBalanceRemaining
      (Ken's residential framing folds in bonus units). -->
 <div class="section">
-  <div class="section-title">iv. Remaining Regional Plan allocations - <strong>Not reserved and not released</strong></div>
+  <div class="section-title">Not reserved and not released<span class="section-info" aria-label="What does not reserved and not released mean?"><span class="section-info-icon">?</span><div class="section-info-popover" id="info-available"><p><em>Loading explainer&hellip;</em></p></div></span></div>
   <div class="existing-grid">
     <div class="existing-card res">
       <div class="existing-label">Residential</div>
@@ -276,20 +337,14 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 
 <div class="related-dashboards">
   <strong>Related views:</strong>
-  <a href="allocation-tracking.html">&rarr; Allocation Tracking (per-commodity detail)</a>
-  <a href="pool-balance-cards.html">&rarr; Pool Balance Cards (per-pool drilldown)</a>
+  <a href="allocation-tracking.html">&rarr; Allocation Tracking (per-commodity detail and pool balances)</a>
   <a href="residential-additions-by-source.html">&rarr; Residential Additions by Source (where each year's units came from)</a>
   <a href="development_history.html">&rarr; Development History (year-over-year trends)</a>
   <a href="index.html">All dashboards</a>
 </div>
 
 <div class="footnote">
-  <strong>Sources:</strong> Tahoe Regional Planning Agency, May 2026; Lake Tahoe Regional Plan, Policy DP-2.2 and Code Section 50.4.1; <a href="https://parcels.laketahoeinfo.org/DevelopmentRightPool/DevelopmentRightPoolBalanceReport" style="color:var(--trpa-blue)">Development Right Pool Balance Report</a>.<br>
-  <strong>Existing inventory (section i):</strong> live sums from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/0" style="color:var(--trpa-blue)">Cumulative_Accounting layer 0</a> (Parcel Development History). Query pins to the most recent <code>YEAR</code> on the layer and sums <code>Residential_Units</code>, <code>CommercialFloorArea_SqFt</code>, and <code>TouristAccommodation_Units</code> across all parcels.<br>
-  <strong>Banked development (section ii):</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/9" style="color:var(--trpa-blue)">Cumulative_Accounting layer 9</a> ("Development Right Banked By Jurisdiction"). Residential total combines MFRUU + SFRUU per the analyst's reporting framework. The per-APN <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/7" style="color:var(--trpa-blue)">layer 7</a> (banked by parcel) totals can differ; see <code>data/qa_data/banked_reconciliation_summary.md</code>.<br>
-  <strong>Not reserved and not released (section iv):</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10" style="color:var(--trpa-blue)">Cumulative_Accounting layer 10</a> (Development Right Allocation Balances) filtered to <code>Source='Grand Total'</code>; sums <code>TotalBalanceRemaining</code> per commodity (residential includes RBU per the analyst's framing).<br>
-  <strong>Reserved, not constructed (section iii):</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/15" style="color:var(--trpa-blue);">Cumulative_Accounting layer 15</a> ("Development Right Reserved Not Constructed"). 3 rows (per commodity), normalized from analyst tally by <code>scripts/convert_reserved_not_constructed.py</code>. Eventual true derivation: layer 4 Construction_Status (2012 RP RES = 151 of the 698 total) plus a 1987 RP equivalent that isn't published today.
-</div>
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Allocation and pool totals reflect the <a href="https://parcels.laketahoeinfo.org/DevelopmentRightPool/DevelopmentRightPoolBalanceReport">Lake Tahoe Info Pool Balance Report</a> against the maximums established in the <a href="https://www.trpa.gov/regional-plan/">Lake Tahoe Regional Plan</a>.</div>
 
 <script>
 const TRPA = {
@@ -489,6 +544,32 @@ async function renderReservedNotConstructed() {
 }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
+// Per-section markdown explainers. Each section title hosts a "?" icon
+// whose popover renders the matching markdown file via marked.js. Fetched
+// in parallel with the data renderers; failure is non-fatal (popover
+// stays on "Loading explainer..." which is fine if the markdown can't
+// load). Same pattern used by allocation-tracking + pool-balance-cards.
+const SECTION_EXPLAINER_URLS = {
+  'info-existing': '../content/explainers/tahoe-development-snapshot/existing.md',
+  'info-banked':   '../content/explainers/tahoe-development-snapshot/banked.md',
+  'info-reserved': '../content/explainers/tahoe-development-snapshot/reserved.md',
+  'info-available':'../content/explainers/tahoe-development-snapshot/available.md',
+};
+async function loadSectionExplainers() {
+  await Promise.all(Object.entries(SECTION_EXPLAINER_URLS).map(async ([id, url]) => {
+    try {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const md = await r.text();
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = marked.parse(md);
+    } catch (e) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<p><em>Explainer unavailable (' + e.message + ').</em></p>';
+    }
+  }));
+}
+
 // Four flat-totals sections. Live REST: section i = PDH layer 0; section ii
 // = banked layer 9; section iii = reserved-not-constructed staged JSON
 // (layer 14 candidate); section iv = balances layer 10.
@@ -504,6 +585,7 @@ async function main() {
     renderBanked(),
     renderReservedNotConstructed(),
     renderRemaining(),
+    loadSectionExplainers(),
   ]);
   if (bar) bar.style.width = '100%';
   const overlay = document.querySelector('#loading-overlay');
@@ -511,5 +593,11 @@ async function main() {
 }
 document.addEventListener('DOMContentLoaded', main);
 </script>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 </body>
 </html>

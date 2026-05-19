@@ -77,22 +77,19 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .section { padding: 24px 40px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; box-shadow: var(--shadow); }
 
-/* ── Source legend card (top of section) ──
-   A single explainer-card above the main facet chart. Five colored chips, one
-   per addition source. Each chip is a hover target that reveals a tooltip
-   with the plain-language definition of that source. Uses the same data-tooltip
-   + ::after pattern as the rest of the popover library; the card itself anchors
-   the tooltips so they don't get clipped by parent overflow. */
-.source-legend {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 16px 22px 18px; box-shadow: var(--shadow); margin-bottom: 18px;
+/* ── Chart legend (lives at the bottom of each chart card) ──
+   Colored chips with hover-revealed plain-language definitions. Replaces
+   the older standalone .source-legend white-card pattern. Now sits as a
+   row at the bottom of the same card that hosts the chart, with a top
+   divider for visual separation from the chart area. */
+.chart-legend {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
 }
-.source-legend-header {
-  font-size: 0.85rem; font-weight: 700; color: var(--text-dark);
-  margin-bottom: 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-}
-.source-legend-sub { font-weight: 400; color: var(--text-mid); font-size: 0.72rem; }
-.source-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chart-legend-hint { font-size: 0.7rem; color: var(--text-light); font-style: italic; }
+.source-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .source-chip {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 14px; background: var(--bg); border: 1px solid var(--border);
@@ -168,6 +165,19 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 .loading-card h3 { font-size: 1rem; color: var(--trpa-navy); margin-bottom: 20px; }
 .lb-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
 #loading-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--trpa-blue), var(--trpa-forest)); border-radius: 2px; transition: width 0.3s; }
+
+/* Public-facing agency footer (added 2026-05-18 per FOOTER_PATTERN.md).
+   Copyright + trpa.gov + feedback row at the bottom of every dashboard. */
+footer {
+  padding: 18px 32px 26px;
+  font-size: 0.74rem; color: var(--text-light);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+  text-align: center;
+}
+footer a { color: var(--trpa-blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -234,28 +244,34 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
      wider 2fr width); RIGHT column carries Major Completed Projects, tall,
      spanning the full height of the left stack. -->
 <div class="section">
-  <!-- Source legend card: orients users to what each colored series in the
-       Composition facet chart represents. Hover any chip for the definition. -->
-  <div class="source-legend">
-    <div class="source-legend-header">
-      Sources of completed residential units
-      <span class="source-legend-sub">Hover for the plain-language definition.</span>
-    </div>
-    <div class="source-chips" id="source-chips">
-      <!-- populated by renderSourceLegend() once SOURCES is loaded -->
-    </div>
-  </div>
   <div class="split">
     <div class="left-stack">
       <div class="card">
         <h3>Composition of completed residential units by source</h3>
         <p>Gross completed units only; removals (banked or converted) are charted below.</p>
         <div id="main-chart" style="height:480px;"></div>
+        <!-- Legend at the bottom of the card: per-source colored chips with
+             hover-revealed plain-language definitions. Replaces the older
+             standalone "Sources of completed residential units" card that
+             sat above the chart. -->
+        <div class="chart-legend">
+          <div class="source-chips" id="source-chips">
+            <!-- populated by renderSourceLegend() once SOURCES is loaded -->
+          </div>
+          <span class="chart-legend-hint">Hover any chip for the plain-language definition.</span>
+        </div>
       </div>
       <div class="card">
         <h3>Residential units removed by year</h3>
         <p>To Bank (left) and To Conversion (right) as side-by-side area facets. Both series are negative; shared y-axis keeps the zero line aligned across panels. 2013-2025 totals: -103 To Bank + -7 To Conversion = -110 net removed.</p>
         <div id="removed-chart" style="height:240px;"></div>
+        <!-- Legend at the bottom: same pattern as the Composition card above. -->
+        <div class="chart-legend">
+          <div class="source-chips" id="removed-chips">
+            <!-- populated by renderRemovedLegend() once REMOVED is loaded -->
+          </div>
+          <span class="chart-legend-hint">Hover any chip for the plain-language definition.</span>
+        </div>
       </div>
     </div>
     <div class="card right-tall">
@@ -270,14 +286,12 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 <div class="related-dashboards">
   <strong>Related views:</strong>
   <a href="development_history.html">&harr; Development History (year-over-year change per commodity)</a>
-  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Tracker (basin totals)</a>
+  <a href="tahoe-development-tracker.html">&larr; Tahoe Development Snapshot (basin totals)</a>
   <a href="index.html">All dashboards</a>
 </div>
 
 <div class="footnote">
-  <strong>Composition + removed-units charts:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/11" style="color:var(--trpa-blue);">Development Right Residential Units by Source</a> (14 years x 7 source/direction combos).
-  <br><strong>Major Completed Projects</strong> sidebar: live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/16" style="color:var(--trpa-blue);">Development Right Residential Projects</a> (year x project rows).
-</div>
+  <strong>Source:</strong> Tahoe Regional Planning Agency. Residential units completed per year by the type of development right used.</div>
 
 <script>
 // ─────────────────────────────────────────
@@ -533,12 +547,20 @@ function hexA(hex, a) {
 // granularity as Option B's source-strip but appear on demand, freeing the
 // top of the section from always-visible explainer text.
 // ─────────────────────────────────────────
+// Analyst-authored definitions (2026-05-18) - kept verbatim so the
+// content stays editable in one place.
 const SOURCE_BRIEFS = {
-  allocations: 'Annually-released residential allocations drawn from a county or city pool and assigned to a parcel for new construction.',
-  bonus:       'Bonus units awarded above the standard allocation for affordable, achievable, deed-restricted, or workforce residential projects.',
-  transfers:   'Existing residential development rights transferred from one parcel to another (typically from a sending area to a receiving area).',
-  conversions: 'Non-residential development rights (commercial or tourist) converted into residential units.',
-  banked:      'Previously-banked residential rights pulled from the banked reserve and re-attached to a parcel for new construction.',
+  allocations: 'Annually-released residential allocations assigned from a county, city, or TRPA pool and assigned to a parcel for new construction.',
+  bonus:       'Bonus units awarded for deed-restricted affordable-income, moderate-income, achievable housing, multi-residential, or other incentives.',
+  transfers:   'Existing residential development rights transferred from one parcel to another.',
+  banked:      'Previously-existing and banked residential rights used to rebuild on a parcel.',
+  conversions: 'Development rights converted into residential units and constructed on the same site or transferred to a different site.',
+};
+
+// Same idiom for the two removed-direction series (To Bank / To Conversion).
+const REMOVED_BRIEFS = {
+  to_bank: 'Previously existing and verified residential development rights that have been banked following the removal and restoration of the parcel.',
+  to_conv: 'Previously existing and verified residential development rights that have been converted into other development types.',
 };
 
 function renderSourceLegend() {
@@ -546,6 +568,20 @@ function renderSourceLegend() {
   if (!chips) return;
   chips.innerHTML = SOURCES.map(s => {
     const brief = (SOURCE_BRIEFS[s.key] || '').replace(/"/g, '&quot;');
+    return '<div class="source-chip" data-tooltip="' + brief + '">' +
+             '<span class="source-chip-swatch" style="background:' + s.color + '"></span>' +
+             s.name +
+           '</div>';
+  }).join('');
+}
+
+// Same chip pattern for the two removed-direction series (To Bank / To
+// Conversion). Hover any chip for the analyst-authored definition.
+function renderRemovedLegend() {
+  const chips = document.querySelector('#removed-chips');
+  if (!chips) return;
+  chips.innerHTML = REMOVED.map(s => {
+    const brief = (REMOVED_BRIEFS[s.key] || '').replace(/"/g, '&quot;');
     return '<div class="source-chip" data-tooltip="' + brief + '">' +
              '<span class="source-chip-swatch" style="background:' + s.color + '"></span>' +
              s.name +
@@ -727,10 +763,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderFacet();
   renderProjects();
   renderRemovedArea();
+  renderRemovedLegend();
   if (bar) bar.style.width = '100%';
   const overlay = document.querySelector('#loading-overlay');
   if (overlay) setTimeout(() => { overlay.style.display = 'none'; }, 200);
 });
 </script>
+
+<footer>
+  &copy; 2026 Tahoe Regional Planning Agency &middot;
+  <a href="https://www.trpa.gov/">trpa.gov</a> &middot;
+  <a href="mailto:info@trpa.gov?subject=Dashboard%20feedback">Feedback</a>
+</footer>
 </body>
 </html>
