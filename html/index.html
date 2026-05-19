@@ -123,36 +123,27 @@ header h1 span {
   margin: 0 auto;
   padding: 30px 32px;
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 32px;
   align-items: center;
 }
-/* Context paragraphs: regional plan background. Calmer body treatment so
-   the four-paragraph intro doesn't read as a wall of bold display text. */
-.hero-lead {
-  font-size: 0.98rem;
-  color: var(--text-mid);
-  line-height: 1.6;
+/* Intro paragraphs: plain body-text treatment so the four-paragraph
+   regional plan background reads as a calm intro, not a heavy hero. */
+.hero-intro {
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  line-height: 1.65;
   font-weight: 400;
 }
 .hero-intro + .hero-intro {
-  margin-top: 0.85em;
+  margin-top: 0.8em;
 }
-/* Call-to-action paragraph: dashboard prompt with bolded key phrases. */
-.hero-intro {
-  font-size: 1.1rem;
-  color: var(--text-dark);
-  line-height: 1.5;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-}
-.hero-intro strong { color: var(--text-dark); font-weight: 700; }
 .hero-image {
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 59, 113, 0.15);
   aspect-ratio: 3 / 2;
-  max-height: 240px;
+  max-height: 380px;
   background: var(--bg);   /* subtle placeholder color if the image fails to load */
 }
 .hero-image img {
