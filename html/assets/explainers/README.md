@@ -5,10 +5,12 @@ Markdown narrative for the editorial layer of each dashboard. Page content, not 
 ## Convention
 
 ```
-content/explainers/<dashboard-slug>/<commodity-or-section>.md
+html/assets/explainers/<dashboard-slug>/<commodity-or-section>.md
 ```
 
-One subfolder per dashboard. Filename matches the dashboard's internal key for the section the explainer describes (e.g., `residential_bonus_units.md` matches the commodity key `residential_bonus_units` in `pool-balance-cards.html`).
+One subfolder per dashboard. Filename matches the dashboard's internal key for the section the explainer describes (e.g., `residential_bonus_units.md` matches the commodity key `residential_bonus_units` in `allocation-tracking.html`'s Pool Balances tab).
+
+Co-located under `html/assets/` so the `html/` folder is self-contained: every runtime dependency a dashboard fetches lives inside `html/`, which lets the folder be served (or renamed and served) on its own without reaching up to the repo root.
 
 ## Loading
 
@@ -22,4 +24,5 @@ These files are intentionally easy to edit without touching JS. The analyst or a
 
 | Dashboard | Folder | Sections |
 |---|---|---|
-| pool-balance-cards.html | `pool-balance-cards/` | `residential.md` (full) + 3 placeholders (`residential_bonus_units.md`, `commercial_floor_area.md`, `tourist_accommodation_units.md`) awaiting analyst-authored content |
+| allocation-tracking.html | `pool-balance-cards/` | `residential.md`, `residential_bonus_units.md`, `commercial_floor_area.md`, `tourist_accommodation_units.md` (all four carry full analyst-authored content). Consumed by both the Allocation Tracking tab's commodity-tile popovers and the Pool Balances tab's commodity-aware explainer panel. |
+| tahoe-development-tracker.html | `tahoe-development-snapshot/` | `existing.md`, `banked.md`, `reserved.md`, `available.md` (one per section-title popover) |

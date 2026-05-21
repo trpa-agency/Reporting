@@ -37,9 +37,9 @@ variants will land here too.
 
 - **Cross-link prefixes:** Files in this folder use `../` to reach sibling
   dashboards in `html/`. The shared explainer markdown lives at
-  `content/explainers/pool-balance-cards/*.md` from the repo root, so its
-  fetch path is `../../content/explainers/...` from here (one extra level up
-  compared to active dashboards).
+  `html/assets/explainers/pool-balance-cards/*.md`, so its fetch path is
+  `../assets/explainers/...` from here (up one level to `html/`, then into
+  `assets/`).
 - **Eyebrow labeling:** Archived files mark themselves with an italic
   "archived layout" tag in the header eyebrow + link out to the active
   options so a viewer landing here knows it's not the canonical version.
@@ -53,7 +53,7 @@ variants will land here too.
 2. Update the file's relative paths:
    - Eyebrow links to active dashboards: `../<file>.html`
    - Related-views links: `../<file>.html`
-   - Explainer markdown URLs: `../../content/explainers/...`
+   - Explainer markdown URLs: `../assets/explainers/...`
 3. Add an italic "archived layout" tag to the eyebrow.
 4. Add an `archive-card` entry in [review.html](../review.html) so it's
    discoverable from the internal review page (the public `index.html` does

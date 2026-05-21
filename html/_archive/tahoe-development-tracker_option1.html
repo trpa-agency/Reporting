@@ -76,7 +76,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 
 /* "What is this commodity?" hover popover. Tiny ? icon next to the commodity
    name; on hover reveals a wider card with the markdown explainer rendered
-   from content/explainers/pool-balance-cards/*.md (shared with allocation-
+   from assets/explainers/pool-balance-cards/*.md (shared with allocation-
    tracking_option1 + pool-balance-cards). Single canonical source of explainer
    content for the whole dashboard ecosystem. */
 .tile-info {
@@ -555,13 +555,12 @@ function fmtCompact(n) {
 //   res -> residential (Ken folds RES + RBU together; the residential explainer covers both)
 //   cfa -> commercial_floor_area
 //   tau -> tourist_accommodation_units
-// Note: file lives in html/_archive/ so "../../" gets us back up to the
-// repo root where content/explainers/ sits. (Was "../" before the file
-// moved to _archive/.)
+// Note: file lives in html/_archive/ so "../" gets us up one level to
+// html/, then into assets/explainers/ where the shared markdown lives.
 const EXPLAINER_URLS = {
-  res: '../../content/explainers/pool-balance-cards/residential.md',
-  cfa: '../../content/explainers/pool-balance-cards/commercial_floor_area.md',
-  tau: '../../content/explainers/pool-balance-cards/tourist_accommodation_units.md',
+  res: '../assets/explainers/pool-balance-cards/residential.md',
+  cfa: '../assets/explainers/pool-balance-cards/commercial_floor_area.md',
+  tau: '../assets/explainers/pool-balance-cards/tourist_accommodation_units.md',
 };
 let EXPLAINERS = Object.fromEntries(
   Object.keys(EXPLAINER_URLS).map(k => [k, '<p><em>Loading explainer&hellip;</em></p>'])

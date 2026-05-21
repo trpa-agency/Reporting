@@ -46,7 +46,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
    Replaces the bottom .explainer panel - frees a large slab of vertical real
    estate AND makes the explainer contextual to the button you just toggled.
    16px ice circle on the right edge of each active button; markdown content
-   loads into the popover from content/explainers/pool-balance-cards/*.md
+   loads into the popover from assets/explainers/pool-balance-cards/*.md
    (single source shared with allocation-tracking_option1 + the original
    pool-balance-cards). */
 .btn-info { position: relative; display: inline-flex; align-items: center; margin-left: 6px; vertical-align: middle; }
@@ -289,7 +289,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 
   <!-- (Original .explainer panel removed - content moved into per-commodity
        hover popovers on the toggle buttons above. Markdown is still loaded
-       once from content/explainers/pool-balance-cards/*.md and stamped into
+       once from assets/explainers/pool-balance-cards/*.md and stamped into
        each button's btn-info-popover by updateExplainers().) -->
 </div>
 
@@ -306,7 +306,7 @@ header h1 span { color: var(--trpa-ice); }  /* highlight word: ice on navy ~9:1 
 <div class="footnote">
   <strong>Cards + KPIs:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/12" style="color:var(--trpa-blue);">Development Right Pool Balances</a> (per-pool breakdown, 4 commodities x per-pool).
   <br><strong>Residential per-year metering chart</strong> (detail panel): live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/13" style="color:var(--trpa-blue);">Development Right Pool Balances Metering</a> (per-pool x per-year x per-direction).
-  <br><strong>Commodity explainers</strong> (hover the "?" on each commodity button above): <code>content/explainers/pool-balance-cards/*.md</code> rendered at runtime via <a href="https://github.com/markedjs/marked">marked</a>; shared with the allocation-tracking dashboard's per-commodity hover popovers.
+  <br><strong>Commodity explainers</strong> (hover the "?" on each commodity button above): <code>assets/explainers/pool-balance-cards/*.md</code> rendered at runtime via <a href="https://github.com/markedjs/marked">marked</a>; shared with the allocation-tracking dashboard's per-commodity hover popovers.
   <br><strong>Upstream:</strong> <a href="https://parcels.laketahoeinfo.org/DevelopmentRightPool/DevelopmentRightPoolBalanceReport">LT Info Development Right Pool Balance Report</a>; 1987 Plan figures from the 2012 Regional Plan Update Analysis.
 </div>
 
@@ -680,14 +680,14 @@ function renderBreakdown(p, unit) {
 }
 
 // Commodity-aware explainer. Content lives in markdown files under
-// content/explainers/pool-balance-cards/ so the analyst (or any content owner)
+// assets/explainers/pool-balance-cards/ so the analyst (or any content owner)
 // can edit without touching JS. Loaded once on init via loadExplainers();
 // updateExplainer() swaps the rendered HTML on every setCommodity() call.
 const EXPLAINER_URLS = {
-  residential:                 '../../content/explainers/pool-balance-cards/residential.md',
-  residential_bonus_units:     '../../content/explainers/pool-balance-cards/residential_bonus_units.md',
-  commercial_floor_area:       '../../content/explainers/pool-balance-cards/commercial_floor_area.md',
-  tourist_accommodation_units: '../../content/explainers/pool-balance-cards/tourist_accommodation_units.md',
+  residential:                 '../assets/explainers/pool-balance-cards/residential.md',
+  residential_bonus_units:     '../assets/explainers/pool-balance-cards/residential_bonus_units.md',
+  commercial_floor_area:       '../assets/explainers/pool-balance-cards/commercial_floor_area.md',
+  tourist_accommodation_units: '../assets/explainers/pool-balance-cards/tourist_accommodation_units.md',
 };
 
 let EXPLAINERS = {};   // commodity key -> rendered HTML

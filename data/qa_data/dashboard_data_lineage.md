@@ -63,7 +63,7 @@ Quick reference - what each layer carries (state at 2026-05-15):
 |---|---|---|
 | Cards + 3 KPIs (per commodity) | Layer 12 with `Plan_`/`Group_` aliasing | LIVE |
 | Per-pool metering chart (residential only) | Cumulative_Accounting layer 13 | LIVE |
-| Commodity explainer | `content/explainers/pool-balance-cards/*.md` rendered via marked.js | CONTENT |
+| Commodity explainer | `html/assets/explainers/pool-balance-cards/*.md` rendered via marked.js | CONTENT |
 
 **Pool-balance-cards LIVE/total: 2 / 2** (explainer excluded as page content)
 
@@ -131,7 +131,7 @@ Quick reference - what each layer carries (state at 2026-05-15):
 
 **91% LIVE (31 of 34).** The 3 non-LIVE entries are all by-design:
 - **2 STAGED** = genealogy_solver lineage panel + cross-ref tab, pre-baked from live REST layers 0/1/2 by `build_genealogy_solver_data.py`. The 10 MB graph loads once for instant per-APN lookups; live REST per APN would be N roundtrips per BFS step and worse UX.
-- **1 CONTENT** = pool-balance-cards commodity explainer (markdown narrative in `content/explainers/pool-balance-cards/*.md`). Page content, not data; rendered at runtime via marked.js.
+- **1 CONTENT** = pool-balance-cards commodity explainer (markdown narrative in `html/assets/explainers/pool-balance-cards/*.md`). Page content, not data; rendered at runtime via marked.js.
 
 **Five dashboards at 100%:** allocation-tracking, development_history, pool-balance-cards (data only), residential-additions-by-source, tahoe-development-tracker, qa-change-rationale.
 
@@ -141,6 +141,7 @@ History:
 - 2026-05-15 part H: PROJECTS / Tracker iii / metering / QA all staged into normalized JSONs awaiting Layer 13/14/15/16 publish. Explainer reclassified CONTENT.
 - 2026-05-15 part I: Pool-balance-cards explainer externalized to 4 markdown files under `content/explainers/pool-balance-cards/`.
 - **2026-05-15 part J: Layers 13/14/15/16 ALL PUBLISHED. URL constants flipped, QA dashboard gained pagination wrapper. Coverage 91% LIVE, every active dashboard at 100% for data.**
+- 2026-05-20: Explainer markdown relocated from `content/explainers/` to `html/assets/explainers/` so the `html/` folder is self-contained (every runtime fetch resolves inside `html/`). Dashboard fetch paths updated; the empty `content/` directory was removed.
 
 ### By dashboard (current, post-publish)
 

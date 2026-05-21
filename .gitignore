@@ -1,6 +1,12 @@
 # Credentials - never commit these
 .env
 
+# Production staging output - rebuilt on demand by scripts/stage_production.py.
+# The public dashboard subset is assembled here for transfer to the production
+# repo that drives data.trpa.gov/regional-plan-tracking; it is a build artifact,
+# not source, so it stays out of git history.
+dist/
+
 # Python
 __pycache__/
 *.pyc
