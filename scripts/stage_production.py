@@ -6,6 +6,8 @@ data.trpa.gov/regional-plan-tracking is driven by a separate production repo.
 This routine copies just the public-facing files into a gitignored dist/ folder
 and verifies that every internal link and asset resolves, so what you transfer
 to production is exactly what is needed: no dev/audit artifacts, no broken links.
+Self-contained folders listed in SUBTREES (e.g. the coming-soon placeholder) are
+copied wholesale and verified too, so they no longer need a manual re-copy.
 
 Usage:
     python scripts/stage_production.py            # clean rebuild of dist/
@@ -47,6 +49,11 @@ ASSET_EXCLUDES = ["*-original.*", "README.md"]
 # Pages/dirs that deliberately stay internal. Used to sharpen the error message
 # when a staged page links to one of them.
 NON_PROD_PAGES = ["qa-change-rationale.html", "genealogy_solver/"]
+
+# Self-contained subfolders copied wholesale into dist/ (e.g. the pre-launch
+# placeholder). Each must carry its own assets so it can deploy standalone -
+# relative links inside are resolved within the folder during verification.
+SUBTREES = ["coming-soon"]
 
 # Absolute dev-host base that must not appear in production copy (the social
 # card meta tags point here today). Rewritten only when --prod-base is given.
@@ -130,17 +137,36 @@ def staged_assets() -> list[Path]:
     return out
 
 
+def staged_subtree_files() -> list[str]:
+    """POSIX paths (relative to SRC) of every file under each SUBTREES folder."""
+    out = []
+    for sub in SUBTREES:
+        src_dir = SRC / sub
+        if not src_dir.is_dir():
+            continue
+        for p in sorted(src_dir.rglob("*")):
+            if p.is_file():
+                out.append(p.relative_to(SRC).as_posix())
+    return out
+
+
+def subtree_html_pages() -> list[str]:
+    """The .html files inside the SUBTREES folders, verified like prod pages."""
+    return [f for f in staged_subtree_files() if f.lower().endswith(".html")]
+
+
 def staged_path_set() -> set[str]:
-    """POSIX paths that will exist in dist/ (pages + assets). Source of truth
-    for verification, so --check and a real run share identical logic."""
+    """POSIX paths that will exist in dist/ (pages + assets + subtrees). Source
+    of truth for verification, so --check and a real run share identical logic."""
     s = set(PROD_PAGES)
     for rel in staged_assets():
         s.add(posixpath.join("assets", rel.as_posix()))
+    s.update(staged_subtree_files())
     return s
 
 
-def write_dist(prod_base: str | None) -> tuple[int, int, int]:
-    """Clean and populate dist/. Returns (pages, assets, total_bytes)."""
+def write_dist(prod_base: str | None) -> tuple[int, int, int, int]:
+    """Clean and populate dist/. Returns (pages, assets, subtree_files, total_bytes)."""
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
@@ -161,15 +187,24 @@ def write_dist(prod_base: str | None) -> tuple[int, int, int]:
         total += dest.stat().st_size
         n_assets += 1
 
+    n_sub = 0
+    for rel in staged_subtree_files():
+        src = SRC / rel
+        dest = DIST / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+        total += dest.stat().st_size
+        n_sub += 1
+
     if prod_base:
         base = prod_base.rstrip("/") + "/"
-        for page in PROD_PAGES:
+        for page in PROD_PAGES + subtree_html_pages():
             f = DIST / page
             html = f.read_text(encoding="utf-8")
             if DEV_BASE in html:
                 f.write_text(html.replace(DEV_BASE, base), encoding="utf-8")
 
-    return len(PROD_PAGES), n_assets, total
+    return len(PROD_PAGES), n_assets, n_sub, total
 
 
 # ---------------------------------------------------------------------------
@@ -180,7 +215,7 @@ def verify(staged: set[str], prod_base: str | None):
     Reads page CONTENT from SRC (source of truth) but resolves refs against the
     staged set, so links to non-shipped pages are caught. Returns (errors, warnings)."""
     errors, warnings = [], []
-    for page in PROD_PAGES:
+    for page in PROD_PAGES + subtree_html_pages():
         html = (SRC / page).read_text(encoding="utf-8", errors="replace")
 
         # Leftover absolute dev-host URLs (checked on the raw HTML: these live
@@ -268,9 +303,16 @@ def main() -> int:
         print(f"  + assets/{rel.as_posix()}")
     print()
 
+    subtree_files = staged_subtree_files()
+    if subtree_files:
+        print(f"Standalone folders ({len(subtree_files)} files):")
+        for rel in subtree_files:
+            print(f"  + {rel}")
+        print()
+
     if not args.check:
-        pages, n_assets, total = write_dist(args.prod_base)
-        print(f"Staged {pages} pages + {n_assets} assets ({_human(total)}) -> {DIST}")
+        pages, n_assets, n_sub, total = write_dist(args.prod_base)
+        print(f"Staged {pages} pages + {n_assets} assets + {n_sub} standalone file(s) ({_human(total)}) -> {DIST}")
         if args.prod_base:
             print(f"Rewrote dev-host base -> {args.prod_base.rstrip('/')}/")
         print()
