@@ -253,7 +253,7 @@ header h1 { font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spaci
 <div class="footnote">
   <strong>Cards + KPIs:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/12" style="color:var(--trpa-blue);">Cumulative_Accounting layer 12</a> ("Development Right Pool Balances"). 26 rows = 4 commodities x per-pool. Normalized from the analyst's <code>All Regional Plan Allocations Summary.xlsx</code> via <code>scripts/convert_pool_balances.py</code>.
   <br><strong>Residential per-year metering chart:</strong> live from <a href="https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/13" style="color:var(--trpa-blue);">Cumulative_Accounting layer 13</a> ("Development Right Pool Balances Metering"). 853 rows = per-pool x per-year x per-direction, normalized by <code>scripts/convert_pool_balances_metering.py</code>.
-  <br><strong>Explainer text:</strong> <code>content/explainers/pool-balance-cards/*.md</code> (4 commodity files; rendered at runtime via <a href="https://github.com/markedjs/marked">marked</a>).
+  <br><strong>Explainer text:</strong> <code>assets/explainers/pool-balance-cards/*.md</code> (4 commodity files; rendered at runtime via <a href="https://github.com/markedjs/marked">marked</a>).
   <br><strong>Upstream:</strong> <a href="https://parcels.laketahoeinfo.org/DevelopmentRightPool/DevelopmentRightPoolBalanceReport">LT Info Development Right Pool Balance Report</a>; 1987 Plan figures from the 2012 Regional Plan Update Analysis.
 </div>
 
@@ -595,14 +595,14 @@ function renderBreakdown(p, unit) {
 }
 
 // Commodity-aware explainer. Content lives in markdown files under
-// content/explainers/pool-balance-cards/ so the analyst (or any content owner)
+// assets/explainers/pool-balance-cards/ so the analyst (or any content owner)
 // can edit without touching JS. Loaded once on init via loadExplainers();
 // updateExplainer() swaps the rendered HTML on every setCommodity() call.
 const EXPLAINER_URLS = {
-  residential:                 '../../content/explainers/pool-balance-cards/residential.md',
-  residential_bonus_units:     '../../content/explainers/pool-balance-cards/residential_bonus_units.md',
-  commercial_floor_area:       '../../content/explainers/pool-balance-cards/commercial_floor_area.md',
-  tourist_accommodation_units: '../../content/explainers/pool-balance-cards/tourist_accommodation_units.md',
+  residential:                 '../assets/explainers/pool-balance-cards/residential.md',
+  residential_bonus_units:     '../assets/explainers/pool-balance-cards/residential_bonus_units.md',
+  commercial_floor_area:       '../assets/explainers/pool-balance-cards/commercial_floor_area.md',
+  tourist_accommodation_units: '../assets/explainers/pool-balance-cards/tourist_accommodation_units.md',
 };
 
 let EXPLAINERS = {};   // commodity key -> rendered HTML
