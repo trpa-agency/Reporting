@@ -30,6 +30,10 @@ QA_TOPO_OVERLAP         = GDB + r"\QA_Topo_Overlap"
 QA_TOPO_AREA_SHIFT      = GDB + r"\QA_Topo_AreaShift"
 QA_SOURCE_VS_SERVICE      = GDB + r"\QA_Source_vs_Service"
 QA_UNIT_RECONCILIATION    = GDB + r"\QA_Unit_Reconciliation"
+# Same parcel listed under multiple raw APN spellings that canonicalize to one
+# APN AND carry units in the same year (a silent double-count; the El Dorado
+# 2018 leading-zero reformat is the usual trigger, e.g. 036-380-24 + 036-380-024).
+QA_APN_FORMAT_COLLISION   = GDB + r"\QA_APN_Format_Collision"
 
 # ── Input CSV ─────────────────────────────────────────────────────────────────
 CSV_PATH = (
