@@ -90,16 +90,6 @@ header h1 span { color: var(--trpa-orange); }  /* highlight word: orange against
   line-height: 1.6; background: var(--surface); border-top: 1px solid var(--border);
 }
 .footnote code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-size: 0.7rem; }
-/* "Related views" cross-link strip; sits between main content + footnote */
-.related-dashboards {
-  padding: 14px 40px; background: var(--bg); border-top: 1px solid var(--border);
-  font-size: 0.82rem; color: var(--text-mid);
-  display: flex; gap: 18px; flex-wrap: wrap; align-items: center;
-}
-.related-dashboards strong { color: var(--text-dark); font-weight: 700; }
-.related-dashboards a { color: var(--trpa-blue); text-decoration: none; font-weight: 600; }
-.related-dashboards a:hover { text-decoration: underline; }
-
 @media (max-width: 1100px) {
   .split { grid-template-columns: 1fr; }
 }
@@ -214,12 +204,6 @@ footer a:hover { text-decoration: underline; }
       <div id="cat-chart" style="height:480px;"></div>
     </div>
   </div>
-</div>
-
-<div class="related-dashboards">
-  <strong>Related views:</strong>
-  <a href="genealogy_solver/">&harr; Genealogy Solver (per-APN lineage)</a>
-  <a href="index.html">All dashboards</a>
 </div>
 
 <div class="footnote">

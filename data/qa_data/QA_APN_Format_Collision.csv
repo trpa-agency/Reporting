@@ -1,0 +1,2 @@
+Canonical_APN,Raw_APNs,Num_Raw_Forms,Overlap_Years,Excess_Unit_Years,Suggested_Action
+036-380-024,036-380-024 | 036-380-24,2,"2018,2019,2020,2021,2022,2023,2024,2025",8,"Same parcel listed under multiple APN formats with overlapping units (likely the El Dorado leading-zero reformat). The ETL canonicalizes to one parcel, so the extra spelling is silently de-duplicated. Consolidate to a single canonical row in the source CSV (sum the real units) and remove the duplicate spelling."

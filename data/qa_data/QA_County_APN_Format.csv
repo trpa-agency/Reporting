@@ -1,0 +1,6 @@
+COUNTY,Total_APNs,Cnt_3seg_2dig,Cnt_3seg_3dig,Cnt_nv4,Cnt_other,Allowed_Formats,Violations,Padding_Regression,Status,Offending_Samples
+CC,47,47,0,0,0,3seg-2dig,0,no,OK,
+DG,6547,0,0,6547,0,nv4,0,no,OK,
+EL,60679,30414,30265,0,0,"3seg-2dig, 3seg-3dig",0,no,OK,
+PL,16121,0,16121,0,0,"3seg-2dig, 3seg-3dig",0,no,OK,
+WA,9615,9613,0,0,2,3seg-2dig,2,no,FLAG,"other=2 (e.g. 12315208, 12313325)"
