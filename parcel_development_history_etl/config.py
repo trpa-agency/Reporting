@@ -34,6 +34,10 @@ QA_UNIT_RECONCILIATION    = GDB + r"\QA_Unit_Reconciliation"
 # APN AND carry units in the same year (a silent double-count; the El Dorado
 # 2018 leading-zero reformat is the usual trigger, e.g. 036-380-24 + 036-380-024).
 QA_APN_FORMAT_COLLISION   = GDB + r"\QA_APN_Format_Collision"
+# Per-county FC APN-format regression check: WA and CC must remain 2-digit
+# (no 2018 reformat), DG must remain 4-segment Nevada. Any deviation usually
+# means canonical_apn() was applied to a non-EL APN somewhere downstream.
+QA_COUNTY_APN_FORMAT      = GDB + r"\QA_County_APN_Format"
 
 # ── Input CSV ─────────────────────────────────────────────────────────────────
 CSV_PATH = (

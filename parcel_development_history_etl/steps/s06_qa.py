@@ -15,6 +15,10 @@ QA_Unit_Reconciliation  CSV vs FC native units for FC_NATIVE_YEARS
 QA_APN_Format_Collision Parcels listed under multiple raw APN spellings that
                         canonicalize together AND carry units the same year
                         (silent double-count; El Dorado 2018 reformat trigger)
+QA_County_APN_Format    Per-county APN format check (FC); flags Washoe / Carson
+                        City APNs in 3-digit form or Douglas in 3-segment form -
+                        the regression signature of canonical_apn() corrupting a
+                        non-EL parcel.
 """
 import re
 import sys
@@ -33,7 +37,7 @@ from config import (
     QA_UNITS_BY_YEAR, QA_TAU_BY_YEAR, QA_CFA_BY_YEAR, QA_LOST_APNS,
     QA_DUPLICATE_APN_YEAR, QA_SPATIAL_COMPLETENESS,
     QA_GENEALOGY_APPLIED, QA_APN_CROSSWALK, QA_FC_NOT_IN_CSV,
-    QA_UNIT_RECONCILIATION, QA_APN_FORMAT_COLLISION,
+    QA_UNIT_RECONCILIATION, QA_APN_FORMAT_COLLISION, QA_COUNTY_APN_FORMAT,
 )
 from utils import get_logger, write_qa_table, canonical_apn
 
@@ -362,6 +366,119 @@ def _check_apn_format_collisions() -> None:
     log.info("  Written -> %s", QA_APN_FORMAT_COLLISION)
 
 
+# Native APN format per county. CC and WA never had the 2018 leading-zero
+# reformat - their APNs are 3-segment 2-digit-third (e.g. 048-041-03) and
+# stay that way. DG (Nevada side) uses a 4-segment APN (e.g. 1418-10-802-003).
+# Only EL and PL legitimately hold 3-digit-third forms in the FC. Anything
+# else is a regression signature (usually canonical_apn() applied to a
+# non-EL APN somewhere downstream).
+_FMT_2DIG = re.compile(r"^\d{3}-\d{3}-\d{2}$")
+_FMT_3DIG = re.compile(r"^\d{3}-\d{3}-\d{3}$")
+_FMT_NV4  = re.compile(r"^\d{4}-\d{2}-\d{3}-\d{3}$")
+_ALLOWED_APN_FORMATS = {
+    "EL": {"3seg-2dig", "3seg-3dig"},
+    "PL": {"3seg-2dig", "3seg-3dig"},
+    "CC": {"3seg-2dig"},
+    "WA": {"3seg-2dig"},
+    "DG": {"nv4"},
+}
+
+
+def _check_county_apn_format() -> None:
+    """Per-county APN format check. Flags any FC APN whose format is unexpected
+    for its county - the regression signature of canonical_apn() padding a
+    Washoe / Carson City APN (xxx-xxx-NN -> xxx-xxx-0NN) or otherwise corrupting
+    a non-EL parcel identifier. Writes one summary row per county to
+    QA_County_APN_Format with Status OK / FLAG and sample offenders.
+    """
+    rows, seen = [], set()
+    with arcpy.da.SearchCursor(OUTPUT_FC, [FC_APN, FC_COUNTY]) as cur:
+        for apn, county in cur:
+            if not apn:
+                continue
+            a = str(apn).strip()
+            c = (str(county).strip().upper() if county else "NULL") or "NULL"
+            if (a, c) in seen:
+                continue
+            seen.add((a, c))
+            if   _FMT_2DIG.match(a): fmt = "3seg-2dig"
+            elif _FMT_3DIG.match(a): fmt = "3seg-3dig"
+            elif _FMT_NV4.match(a):  fmt = "nv4"
+            else:                     fmt = "other"
+            rows.append((c, fmt, a))
+
+    df = pd.DataFrame(rows, columns=["COUNTY", "Format", "APN"])
+    if df.empty:
+        log.info("  No APNs found.")
+        return
+
+    pivot = (df.groupby(["COUNTY", "Format"]).size().unstack(fill_value=0)
+             .reindex(columns=["3seg-2dig", "3seg-3dig", "nv4", "other"], fill_value=0))
+
+    out_rows = []
+    for c, row in pivot.iterrows():
+        allowed = _ALLOWED_APN_FORMATS.get(c, set())
+        violations, samples = 0, []
+        for fmt in ("3seg-2dig", "3seg-3dig", "nv4", "other"):
+            n = int(row[fmt])
+            if n > 0 and fmt not in allowed:
+                violations += n
+                ex = df[(df["COUNTY"] == c) & (df["Format"] == fmt)]["APN"].head(5).tolist()
+                samples.append(f"{fmt}={n} (e.g. {', '.join(ex)})")
+        # Specific padding-regression signature: WA/CC with any 3-dig third
+        # segment, or DG with any 3-segment APN. Distinguishes the bug we
+        # built this check for from generic "other"-format anomalies.
+        pad_regression = (
+            (c in ("WA", "CC") and int(row["3seg-3dig"]) > 0) or
+            (c == "DG" and (int(row["3seg-2dig"]) + int(row["3seg-3dig"])) > 0)
+        )
+        status = "OK" if violations == 0 else "FLAG"
+        out_rows.append({
+            "COUNTY"             : c,
+            "Total_APNs"         : int(row.sum()),
+            "Cnt_3seg_2dig"      : int(row["3seg-2dig"]),
+            "Cnt_3seg_3dig"      : int(row["3seg-3dig"]),
+            "Cnt_nv4"            : int(row["nv4"]),
+            "Cnt_other"          : int(row["other"]),
+            "Allowed_Formats"    : ", ".join(sorted(allowed)) or "(any)",
+            "Violations"         : violations,
+            "Padding_Regression" : "YES" if pad_regression else "no",
+            "Status"             : status,
+            "Offending_Samples"  : "; ".join(samples),
+        })
+
+    df_out = pd.DataFrame(out_rows).sort_values("COUNTY")
+
+    log.info("  %-6s %-7s %-7s %-7s %-7s %-7s %-7s %-7s %s",
+             "COUNTY", "Total", "2dig", "3dig", "nv4", "other", "Viols", "PadReg", "Status")
+    for _, r in df_out.iterrows():
+        log.info("  %-6s %-7d %-7d %-7d %-7d %-7d %-7d %-7s %s",
+                 r["COUNTY"], r["Total_APNs"], r["Cnt_3seg_2dig"], r["Cnt_3seg_3dig"],
+                 r["Cnt_nv4"], r["Cnt_other"], r["Violations"],
+                 r["Padding_Regression"], r["Status"])
+
+    pad_flagged   = df_out[df_out["Padding_Regression"] == "YES"]
+    other_flagged = df_out[(df_out["Status"] == "FLAG") &
+                           (df_out["Padding_Regression"] == "no")]
+    if not pad_flagged.empty:
+        log.warning("  PADDING REGRESSION DETECTED in %d county/ies - "
+                    "canonical_apn() is corrupting non-EL APN(s). Investigate "
+                    "immediately.", len(pad_flagged))
+        for _, r in pad_flagged.iterrows():
+            log.warning("    %s: %s", r["COUNTY"], r["Offending_Samples"])
+    if not other_flagged.empty:
+        log.info("  Non-regression format anomalies (%d county/ies; review but "
+                 "not the padding bug):", len(other_flagged))
+        for _, r in other_flagged.iterrows():
+            log.info("    %s: %s", r["COUNTY"], r["Offending_Samples"])
+
+    write_qa_table(df_out, QA_COUNTY_APN_FORMAT,
+                   text_lengths={"COUNTY": 10, "Allowed_Formats": 30,
+                                 "Padding_Regression": 5, "Status": 10,
+                                 "Offending_Samples": 500})
+    log.info("  Written -> %s", QA_COUNTY_APN_FORMAT)
+
+
 def run(df_csv: pd.DataFrame) -> None:
     log.info("=== Step 6: QA checks ===")
 
@@ -536,6 +653,10 @@ def run(df_csv: pd.DataFrame) -> None:
     # ── Check 7: APN format-collision double-counts (raw CSV) ─────────────
     log.info("Check 7: APN format-collision double-counts (raw CSV) ...")
     _check_apn_format_collisions()
+
+    # ── Check 8: per-county APN format regression (FC) ────────────────────
+    log.info("Check 8: per-county APN format regression (FC) ...")
+    _check_county_apn_format()
 
     log.info("Step 6 complete.  QA tables written to %s",
              __import__('config').GDB)
