@@ -36,6 +36,9 @@ NAV_LABELS = {
     "raw_data_vs_corral": "raw_data vs Corral",
     "validation_findings": "Validation Findings",
     "corral_tables": "Corral Tables",
+    "accela_index": "Accela: Index",
+    # accela_<schema> labels are auto-generated from filename stem;
+    # they appear in the nav alphabetically after the labeled entries.
 }
 
 # Docs in their preferred nav order.
@@ -50,6 +53,7 @@ NAV_ORDER = [
     "validation_findings",
     "xlsx_decomposition",
     "corral_tables",
+    "accela_index",
 ]
 
 

@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Tables ERD — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html" class="active">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="inventory-tables-residential-units-buildings-pdh-2025">Inventory tables - Residential Units + Buildings + PDH 2025</h1>
+<blockquote>
+<p><strong>Status: analyst-facing artifacts (CSV).</strong>
+<strong>Audience: anyone consuming the per-unit / per-building cumulative-accounting derivations.</strong></p>
+</blockquote>
+<p>Three CSVs produced from the PDH 2025 ETL output, plus the analyst's deliverables and live REST services. These are <strong>derived analyst products</strong> (not yet promoted to SDE tables) that join the per-parcel PDH FC with year-built data, the genealogy chain, the transactions/allocations registry, and the buildings footprint layer.</p>
+<p>For the SDE proposal these would eventually fold into, see <a href="./target_schema.md">target_schema.md</a>.</p>
+<h2 id="pipeline">Pipeline</h2>
+<pre><code>PDH FC (YEAR=2025)  ─┐
+                     ├─► PDH_2025_OriginalYrBuilt.csv  ─┐
+OriginalYrBuilt.csv ─┤                                   ├─► residential_units_inventory_2025.csv
+Parcels FS YEAR_BUILT┘                                   │
+                                                         │
+apn_genealogy_tahoe.csv ─────► Previous_APNs ────────────┤
+Transactions xlsx ───► Era/Source/Pool/Tx/Permit ───────┤
+Buildings_2019 FC (spatial join) ──► Building_IDs ──────┤
+Parcels FS APO_ADDRESS ──────► Address ─────────────────┘
+
+Buildings_2019 FC ──┐
+                    ├─► buildings_inventory_2025.csv (one row per footprint)
+PDH 2025 (LARGEST_OVERLAP) ──► APN + parcel context ─┘
+</code></pre>
+<p>Sources by script - <strong>run in this order</strong> (the buildings ↔ units assignment requires this DAG):
+1. <a href="../parcel_development_history_etl/scripts/build_2025_yrbuilt.py"><code>build_2025_yrbuilt.py</code></a> → <code>PDH_2025_OriginalYrBuilt.csv</code>
+2. <a href="../parcel_development_history_etl/scripts/build_buildings_inventory.py"><code>build_buildings_inventory.py</code></a> → <code>buildings_inventory_2025.csv</code> <em>(first pass - <code>Units_Assigned</code> null)</em>
+3. <a href="../parcel_development_history_etl/scripts/build_buildings_with_units.py"><code>build_buildings_with_units.py</code></a> → <code>buildings_with_units.json</code> <em>(sqft-weighted unit-to-building assignment)</em>
+4. <a href="../parcel_development_history_etl/scripts/build_buildings_inventory.py"><code>build_buildings_inventory.py</code></a> → <code>buildings_inventory_2025.csv</code> <em>(second pass - backfills <code>Units_Assigned</code>)</em>
+5. <a href="../parcel_development_history_etl/scripts/build_residential_units_inventory.py"><code>build_residential_units_inventory.py</code></a> → <code>residential_units_inventory_2025.csv</code>
+6. <a href="../parcel_development_history_etl/scripts/build_unit_transaction_relations.py"><code>build_unit_transaction_relations.py</code></a> → <code>residential_unit_transactions.csv</code> (junction)</p>
+<hr />
+<h2 id="entity-relationship-diagram">Entity-relationship diagram</h2>
+<div class="mermaid">
+erDiagram
+    Parcel2025 ||--o{ ResidentialUnit : &quot;explodes_into_units&quot;
+    Parcel2025 ||--o{ Building        : &quot;contains_footprints&quot;
+    Parcel2025 }o--o{ GenealogyEvent  : &quot;has_predecessors&quot;
+    ResidentialUnit ||--o{ UnitTransaction : &quot;has_chronology&quot;
+    UnitTransaction }o--|| Transaction : &quot;references&quot;
+    Building ||--o{ ResidentialUnit   : &quot;hosts&quot;
+
+    Parcel2025 {
+        string APN_canon PK
+        string APN
+        string COUNTY
+        string JURISDICTION
+        int Residential_Units
+        int TouristAccommodation_Units
+        float CommercialFloorArea_SqFt
+        int OriginalYrBuilt
+        int CountyYearBuilt
+        int COMBINED_YEAR_BUILT
+        string combined_source
+        string match_method
+        float PARCEL_ACRES
+    }
+
+    ResidentialUnit {
+        string Residential_Unit_ID PK
+        string APN_canon FK
+        string APN
+        string Previous_APNs
+        int Original_Year_Built
+        int Year_Redeveloped
+        string Era
+        string Source
+        string Pool
+        string Transaction_ID
+        string Permit_Number
+        int Building_ID FK
+        string Address
+        string COUNTY
+        string JURISDICTION
+    }
+
+    UnitTransaction {
+        string Relation_ID PK
+        string Residential_Unit_ID FK
+        string APN_canon
+        string Transaction_ID FK
+        int Sequence
+        bool Is_Latest
+        string Transaction_Type
+        string Development_Type
+        string Detailed_Development_Type
+        string Allocation_Number
+        int Quantity
+        date Transaction_Created_Date
+        date Transaction_Acknowledged_Date
+        int Year_Built
+        string TRPA_Project_Number
+        string Local_Project_Number
+        string TRPA_Status
+        date TRPA_Status_Date
+        string Local_Status
+        date Local_Status_Date
+        string Status_Jan_2026
+        string Notes
+    }
+
+    Building {
+        int Building_ID PK
+        string APN FK
+        string APN_canon
+        float Square_Feet
+        int Original_Year_Built
+        string Feature
+        string Surface
+        float Parcel_Acres
+        int Residential_Units
+        int Units_Assigned
+        string COUNTY
+        string JURISDICTION
+    }
+
+    GenealogyEvent {
+        string event_id PK
+        string apn_old
+        string apn_new
+        int change_year
+        string event_type
+        int is_primary
+        int in_fc_new
+        string source
+    }
+
+    Transaction {
+        string TransactionID PK
+        string APN
+        string Transaction_Type
+        string Development_Right
+        string Allocation_Number
+        string TRPA_MOU_Project
+        string Local_Jurisdiction_Project
+        int Year_Built
+    }
+</div>
+
+<h3 id="relationship-notes">Relationship notes</h3>
+<ul>
+<li><strong><code>Parcel2025 ‖−o{ ResidentialUnit</code></strong> - one parcel explodes into N units (N = <code>Residential_Units</code> count). A vacant residential parcel yields zero unit rows.</li>
+<li><strong><code>Parcel2025 ‖−o{ Building</code></strong> - one parcel can have 0..N building footprints; a parcel with no detected footprint (1.3% of unit parcels) gets <code>Building_IDs</code> empty.</li>
+<li><strong><code>Parcel2025 }o−o{ GenealogyEvent</code></strong> - many-to-many. A parcel can appear in many genealogy events (as either <code>apn_old</code> or <code>apn_new</code>); a single event can have multiple parents/children. Predecessors are walked up to 5 hops back from each current APN.</li>
+<li><strong><code>Parcel2025 }o−o{ Transaction</code></strong> - many-to-many. A parcel can have multiple transactions (allocation + transfer, banking + conversion, etc.); the <code>Source</code> and <code>Pool</code> fields capture the <strong>highest-priority</strong> transaction per the order Allocation &gt; Bonus Unit &gt; Banked Unit &gt; Transfer &gt; Conversion.</li>
+<li><strong><code>Building ‖−o{ ResidentialUnit</code></strong> - proper one-to-many. Each unit has exactly one <code>Building_ID</code> (foreign key to <code>Building.Building_ID</code>), and a building can host many units. Assignment is <strong>sqft-weighted via Hamilton's largest-remainder method</strong>: on a parcel with N units and M buildings, the units are distributed in proportion to each building's <code>Square_Feet</code>, with leftover units handed to the largest-remainder buildings first. The buildings inventory's <code>Units_Assigned</code> column carries the corresponding count per building (sum equals the parcel's <code>Residential_Units</code>). When a parcel has fewer building footprints than units (post-2019 construction not in <code>Buildings_2019</code>, or no overlapping footprint at all), some units get <code>Building_ID = null</code> - currently 8,830 of 49,018 units (18%).</li>
+<li><strong><code>ResidentialUnit ‖−o{ UnitTransaction }o−‖ Transaction</code></strong> - many-to-many between units and transactions, properly normalized via the <code>UnitTransaction</code> junction. Each row pairs one <code>Residential_Unit_ID</code> with one <code>Transaction_ID</code> and carries the transaction's metadata inline so the table is self-sufficient for analysis. <code>Sequence</code> orders transactions chronologically per unit (by <code>Transaction_Created_Date</code>, falling back to TRPA / Local status dates); <code>Is_Latest=true</code> marks the most recent transaction per unit. The summary <code>Transaction_ID</code> semicolon-string on the inventory is kept as a convenience for human scans; the junction is the queryable source of truth.</li>
+</ul>
+<hr />
+<h2 id="field-dictionary">Field dictionary</h2>
+<h3 id="residential_units_inventory_2025csv-one-row-per-current-2025-residential-unit"><code>residential_units_inventory_2025.csv</code> - one row per current (2025) residential unit</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Residential_Unit_ID</code></td>
+<td>string PK</td>
+<td>synthetic</td>
+<td><code>RU-&lt;APN_canon&gt;-&lt;seq&gt;</code>; sequential 001..N within each APN. Regenerates deterministically.</td>
+</tr>
+<tr>
+<td><code>APN</code></td>
+<td>string</td>
+<td>PDH FC</td>
+<td>Raw APN as stored in <code>Parcel_Development_History.APN</code>. Mixed pre/post-2018 format.</td>
+</tr>
+<tr>
+<td><code>APN_canon</code></td>
+<td>string</td>
+<td><code>utils.canonical_apn()</code></td>
+<td>Padded to NNN-NNN-NNN form for joining. The canonical join key.</td>
+</tr>
+<tr>
+<td><code>Previous_APNs</code></td>
+<td>string</td>
+<td><code>apn_genealogy_tahoe.csv</code></td>
+<td>Semicolon-separated predecessor canonical APNs walked backward up to 5 hops. Empty when no genealogy.</td>
+</tr>
+<tr>
+<td><code>Original_Year_Built</code></td>
+<td>int (nullable)</td>
+<td><code>PDH_2025_OriginalYrBuilt.csv</code></td>
+<td>The parcel's earliest structure year - <code>COMBINED_YEAR_BUILT</code> from the join (the analyst's value primary, county YEAR_BUILT filler). 98.7% coverage.</td>
+</tr>
+<tr>
+<td><code>Year_Redeveloped</code></td>
+<td>int (nullable)</td>
+<td>derived from <code>Final2026_Residential.csv</code></td>
+<td>Year units came back up after a demolition gap (units &gt; 0 → 0 → units &gt; 0). Empty for non-redev units. Currently catches 8 units (strict demolish-rebuild definition).</td>
+</tr>
+<tr>
+<td><code>Era</code></td>
+<td>enum</td>
+<td><code>Original_Year_Built</code></td>
+<td><code>Pre-1987 Plan</code> (≤1987), <code>1987 Plan</code> (1988–2011), <code>2012 Plan</code> (≥2012), <code>Unknown</code> (null). Per the <strong>original</strong> year - redev does not change era because no new allocation is drawn.</td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>enum</td>
+<td>Transactions xlsx</td>
+<td>How the unit was authorized: <code>Existing</code> (pre-2012 default), <code>Allocation</code>, <code>Bonus Unit</code>, <code>Banked Unit</code>, <code>Transfer</code>, <code>Conversion</code>, <code>Unknown</code>. Tie-break priority: Allocation &gt; Bonus Unit &gt; Banked Unit &gt; Transfer &gt; Conversion.</td>
+</tr>
+<tr>
+<td><code>Pool</code></td>
+<td>enum</td>
+<td>Transactions xlsx</td>
+<td>Which account the allocation drew from: <code>TRPA</code>, <code>El Dorado</code>, <code>Placer</code>, <code>Washoe</code>, <code>Douglas</code>, <code>Carson City</code>, <code>CSLT</code>, <code>Banked Inventory</code>, <code>Private</code>, <code>N/A (Pre-Allocation)</code>, <code>Unknown</code>. Derived from <code>Development Right</code> text + <code>Allocation Number</code> prefix (EL/PL/DG/WA/SLT).</td>
+</tr>
+<tr>
+<td><code>Transaction_ID</code></td>
+<td>string</td>
+<td>Transactions xlsx</td>
+<td>Semicolon-separated <code>TransactionID</code> values from <code>2025 Transactions and Allocations Details.xlsx</code> matching this APN (e.g., <code>TRPA-ALLOC-758</code>, <code>WCNV-ALLOC-613</code>).</td>
+</tr>
+<tr>
+<td><code>Permit_Number</code></td>
+<td>string</td>
+<td>Transactions xlsx</td>
+<td>Semicolon-separated permit IDs prefixed <code>TRPA-</code> (from <code>TRPA/MOU Project #</code>) and <code>LOCAL-</code> (from <code>Local Jurisdiction Project #</code>). E.g., <code>TRPA-ERSP2023-0515; LOCAL-WDADAR24-0004</code>.</td>
+</tr>
+<tr>
+<td><code>Building_ID</code></td>
+<td>int FK (nullable)</td>
+<td>sqft-weighted Hamilton assignment from <code>buildings_with_units.json</code></td>
+<td>Single <code>Buildings_2019.OBJECTID</code> this unit is hosted by. Building→Unit is 1:N (a building hosts many units; each unit has exactly one building). Within a parcel, units are sorted into buildings by descending sqft, with leftover units handed to the largest-remainder buildings. Null for ~18% of units (8,830) where the parcel has no overlapping footprint - post-2019 construction or no primary building match.</td>
+</tr>
+<tr>
+<td><code>Address</code></td>
+<td>string</td>
+<td>Parcels FS <code>APO_ADDRESS</code></td>
+<td>Mailing/site address from the public Parcels FeatureService. 100% populated (49,017 of 49,018).</td>
+</tr>
+<tr>
+<td><code>COUNTY</code></td>
+<td>string</td>
+<td>PDH FC</td>
+<td>2-char code: <code>EL</code>, <code>PL</code>, <code>DG</code>, <code>WA</code>, <code>CSLT</code>, <code>CC</code>.</td>
+</tr>
+<tr>
+<td><code>JURISDICTION</code></td>
+<td>string</td>
+<td>PDH FC</td>
+<td>Same as COUNTY in most cases; CSLT may differ from EL.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Row scope</strong>: One row per <strong>currently existing</strong> (2025) unit. A duplex on one parcel = 2 rows sharing APN, year, address, buildings. A parcel with 0 units in 2025 = 0 rows. Demolished units are NOT represented; the redev year is captured separately on the surviving unit rows.</p>
+<h3 id="buildings_inventory_2025csv-one-row-per-buildings_2019-footprint"><code>buildings_inventory_2025.csv</code> - one row per Buildings_2019 footprint</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Building_ID</code></td>
+<td>int PK</td>
+<td><code>Buildings_2019.OBJECTID</code></td>
+<td>Stable identifier from the source GIS layer.</td>
+</tr>
+<tr>
+<td><code>APN</code></td>
+<td>string</td>
+<td><code>LARGEST_OVERLAP</code> spatial join to PDH 2025</td>
+<td>The parcel with the most overlap with this footprint. 99.4% matched.</td>
+</tr>
+<tr>
+<td><code>APN_canon</code></td>
+<td>string</td>
+<td><code>utils.canonical_apn()</code></td>
+<td>Canonical form for joining to other tables.</td>
+</tr>
+<tr>
+<td><code>Square_Feet</code></td>
+<td>float</td>
+<td><code>SHAPE@.getArea("PLANAR","SquareFeetUS")</code></td>
+<td>Computed at script run time, not the source <code>Shape_Area</code> field (which is in projection-dependent units).</td>
+</tr>
+<tr>
+<td><code>Original_Year_Built</code></td>
+<td>int (nullable)</td>
+<td>Parcel's <code>COMBINED_YEAR_BUILT</code></td>
+<td><strong>Parcel-level</strong>, not per-building. Buildings_2019 has no per-building year. Use as best-available approximation. 93.1% populated.</td>
+</tr>
+<tr>
+<td><code>Feature</code></td>
+<td>string</td>
+<td><code>Buildings_2019.Feature</code></td>
+<td>Building type from source. Currently always <code>"Building"</code> - no further subtype data.</td>
+</tr>
+<tr>
+<td><code>Surface</code></td>
+<td>string</td>
+<td><code>Buildings_2019.Surface</code></td>
+<td>Building material/surface - sparsely populated in source.</td>
+</tr>
+<tr>
+<td><code>Parcel_Acres</code></td>
+<td>float</td>
+<td>PDH FC</td>
+<td>Parent parcel acreage (context).</td>
+</tr>
+<tr>
+<td><code>Residential_Units</code></td>
+<td>int</td>
+<td>PDH FC</td>
+<td>Number of residential units on the <strong>parent parcel</strong> (0 for non-residential parcels). Same value for all buildings on the same parcel.</td>
+</tr>
+<tr>
+<td><code>Units_Assigned</code></td>
+<td>int (nullable)</td>
+<td><code>buildings_with_units.json</code></td>
+<td>Number of units hosted by <strong>this specific building</strong> - the sqft-weighted Hamilton split of the parcel's <code>Residential_Units</code> across its building footprints. Sum across a parcel's buildings equals <code>Residential_Units</code>. Null on first build before <code>buildings_with_units.json</code> exists; re-run this script after it's built to backfill.</td>
+</tr>
+<tr>
+<td><code>COUNTY</code>, <code>JURISDICTION</code></td>
+<td>string</td>
+<td>PDH FC</td>
+<td>Same as parent parcel.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Row scope</strong>: One row per Buildings_2019 footprint (44,739 total). 269 footprints (0.6%) don't match a 2025 parcel - usually dock/pier polygons outside the PDH boundary.</p>
+<p><strong>Top multi-unit buildings</strong> (highest <code>Units_Assigned</code>): Building 8122 at parcel <code>032-291-028</code> hosts 91 units (Sugar Pine), Building 39142 at <code>127-040-09</code> hosts 51, Building 2203 at <code>034-270-059</code> hosts 43.</p>
+<h3 id="residential_unit_transactionscsv-junction-one-row-per-unit-transaction-pair"><code>residential_unit_transactions.csv</code> - junction: one row per (unit × transaction) pair</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Relation_ID</code></td>
+<td>string PK</td>
+<td>synthetic</td>
+<td><code>RUT-&lt;APN_canon&gt;-&lt;unit_seq&gt;-&lt;tx_seq&gt;</code>; stable, regenerates deterministically.</td>
+</tr>
+<tr>
+<td><code>Residential_Unit_ID</code></td>
+<td>string FK</td>
+<td>units inventory</td>
+<td><code>RU-&lt;APN_canon&gt;-&lt;seq&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>APN</code></td>
+<td>string</td>
+<td>units inventory</td>
+<td>Raw APN (PDH form).</td>
+</tr>
+<tr>
+<td><code>APN_canon</code></td>
+<td>string</td>
+<td>units inventory</td>
+<td>Canonical join key.</td>
+</tr>
+<tr>
+<td><code>Transaction_ID</code></td>
+<td>string FK</td>
+<td>the analyst's transactions xlsx</td>
+<td>e.g. <code>TRPA-ALLOC-758</code>. Compound IDs (<code>A/B</code>) are preserved as-is - the analyst's batch-allocation format.</td>
+</tr>
+<tr>
+<td><code>Sequence</code></td>
+<td>int</td>
+<td>derived</td>
+<td>Chronological order within the unit (1 = earliest). Tie-breaks by stable input order.</td>
+</tr>
+<tr>
+<td><code>Is_Latest</code></td>
+<td>bool</td>
+<td>derived</td>
+<td><code>true</code> on the most recent transaction per unit; exactly one row per unit has it true.</td>
+</tr>
+<tr>
+<td><code>Transaction_Type</code></td>
+<td>enum</td>
+<td>xlsx</td>
+<td><code>Residential Allocation</code>, <code>Allocation</code>, <code>Allocation Assignment</code>, <code>Transfer</code>, <code>Banking of Existing Development</code>, <code>Conversion</code>, <code>Conversion With Transfer</code>, <code>Residential Bonus Unit (RBU)</code>, <code>Land Bank Transfer</code>, …</td>
+</tr>
+<tr>
+<td><code>Development_Type</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td><code>Allocation</code>, <code>Banked Unit</code>, <code>Transfer</code>, <code>Banking From</code>, <code>Conversion</code>, …</td>
+</tr>
+<tr>
+<td><code>Detailed_Development_Type</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td>the analyst's free-text description (e.g. <code>New Single-Family Residential from Allocation</code>).</td>
+</tr>
+<tr>
+<td><code>Development_Right</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td>The kind of right being moved (e.g. <code>Residential Allocation - El Dorado County</code>, <code>SFRUU</code>, <code>MFRUU</code>, <code>RBU</code>).</td>
+</tr>
+<tr>
+<td><code>Allocation_Number</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td>e.g. <code>EL-21-O-08</code>; prefix encodes the source pool (EL / PL / DG / WA / SLT).</td>
+</tr>
+<tr>
+<td><code>Quantity</code></td>
+<td>int</td>
+<td>xlsx</td>
+<td>Usually 1, occasionally batch (&gt;1).</td>
+</tr>
+<tr>
+<td><code>Transaction_Created_Date</code></td>
+<td>date</td>
+<td>xlsx</td>
+<td>Primary chronology key.</td>
+</tr>
+<tr>
+<td><code>Transaction_Acknowledged_Date</code></td>
+<td>date</td>
+<td>xlsx</td>
+<td>When TRPA acknowledged.</td>
+</tr>
+<tr>
+<td><code>Year_Built</code></td>
+<td>int (nullable)</td>
+<td>xlsx</td>
+<td>The construction year recorded by the analyst on this transaction. Distinct from the parcel's <code>Original_Year_Built</code>.</td>
+</tr>
+<tr>
+<td><code>TRPA_Project_Number</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td><code>TRPA/MOU Project #</code>.</td>
+</tr>
+<tr>
+<td><code>Local_Project_Number</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td><code>Local Jurisdiction Project #</code>.</td>
+</tr>
+<tr>
+<td><code>TRPA_Status</code> / <code>TRPA_Status_Date</code></td>
+<td>string / date</td>
+<td>xlsx</td>
+<td>TRPA permit state and date.</td>
+</tr>
+<tr>
+<td><code>Local_Status</code> / <code>Local_Status_Date</code></td>
+<td>string / date</td>
+<td>xlsx</td>
+<td>Local permit state and date.</td>
+</tr>
+<tr>
+<td><code>Status_Jan_2026</code></td>
+<td>enum</td>
+<td>xlsx</td>
+<td><code>Completed</code> / <code>Not Completed</code> / <code>No Project</code> / <code>TBD</code>. The construction-rolled-up status as of the January 2026 snapshot.</td>
+</tr>
+<tr>
+<td><code>Notes</code></td>
+<td>string</td>
+<td>xlsx</td>
+<td>the analyst's free-text notes (often parcel/project-specific).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Row scope</strong>: 2,220 rows (1,529 units with at least one transaction; 295 units have &gt;1 transaction; max 9 transactions on one unit). 1,135 unique transactions referenced.</p>
+<p><strong>Assignment caveat (v1)</strong>: every transaction on an APN is linked to every unit on that APN. This is over-inclusive when one parcel had transactions of different kinds affecting different sub-sets of units (e.g. an allocation creating Unit 1 + a separate banking event for Unit 2). A future v2 using <code>Quantity</code> + chronology could bind specific transactions to specific units. Until then, expect the relation table to slightly over-count for multi-event parcels - the totals on a per-transaction basis are correct, but the per-unit transaction lists may include transactions that semantically belong to a sibling unit on the same parcel.</p>
+<h3 id="pdh_2025_originalyrbuiltcsv-intermediate-parcel-year-built"><code>PDH_2025_OriginalYrBuilt.csv</code> - intermediate: parcel × year built</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Source</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APN</code></td>
+<td>string</td>
+<td>PDH FC</td>
+<td>Raw 2025 APN.</td>
+</tr>
+<tr>
+<td><code>APN_canon</code></td>
+<td>string</td>
+<td>canonical</td>
+<td>Join key.</td>
+</tr>
+<tr>
+<td><code>YEAR</code></td>
+<td>int</td>
+<td>PDH FC</td>
+<td>Always 2025 in this CSV.</td>
+</tr>
+<tr>
+<td><code>Residential_Units</code>, <code>TouristAccommodation_Units</code>, <code>CommercialFloorArea_SqFt</code></td>
+<td>numeric</td>
+<td>PDH FC</td>
+<td>2025 counts.</td>
+</tr>
+<tr>
+<td><code>COUNTY</code>, <code>JURISDICTION</code>, <code>PARCEL_ACRES</code></td>
+<td>mixed</td>
+<td>PDH FC</td>
+<td>Parcel attributes.</td>
+</tr>
+<tr>
+<td><code>OriginalYrBuilt</code></td>
+<td>int (nullable)</td>
+<td>the analyst's <code>original_year_built.csv</code></td>
+<td>Direct join or genealogy fallback.</td>
+</tr>
+<tr>
+<td><code>OriginalYrBuilt_source_APN</code></td>
+<td>string</td>
+<td>the analyst's file</td>
+<td>The APN actually matched (for genealogy cases, the predecessor APN).</td>
+</tr>
+<tr>
+<td><code>match_method</code></td>
+<td>enum</td>
+<td>join logic</td>
+<td><code>direct</code>, <code>genealogy_old_from_new</code>, <code>genealogy_new_from_old</code>, <code>unmatched</code>.</td>
+</tr>
+<tr>
+<td><code>CountyYearBuilt</code></td>
+<td>int (nullable)</td>
+<td>Parcels FS <code>YEAR_BUILT</code></td>
+<td>County assessor's value - used as filler.</td>
+</tr>
+<tr>
+<td><code>COMBINED_YEAR_BUILT</code></td>
+<td>int (nullable)</td>
+<td>derived</td>
+<td><code>OriginalYrBuilt</code> if present, else <code>CountyYearBuilt</code>. This is what feeds <code>Original_Year_Built</code> in the units inventory.</td>
+</tr>
+<tr>
+<td><code>combined_source</code></td>
+<td>enum</td>
+<td>derived</td>
+<td><code>original</code>, <code>county</code>, or <code>none</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Row scope</strong>: One row per PDH 2025 parcel (61,240 rows). Includes vacant parcels (units = 0).</p>
+<hr />
+<h2 id="coverage-summary-current-run">Coverage summary (current run)</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th style="text-align: right;">Rows</th>
+<th>Notable coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PDH_2025_OriginalYrBuilt.csv</code></td>
+<td style="text-align: right;">61,240</td>
+<td>73.4% have a year-built from any source; 16,023 truly null (mostly vacant land)</td>
+</tr>
+<tr>
+<td><code>residential_units_inventory_2025.csv</code></td>
+<td style="text-align: right;">49,018</td>
+<td>98.7% Original_Year_Built; 82.0% Building_ID assigned (sqft-weighted); 100% Address; 3.3% Permit_Number; 3.0% Era=2012 Plan</td>
+</tr>
+<tr>
+<td><code>buildings_inventory_2025.csv</code></td>
+<td style="text-align: right;">44,739</td>
+<td>99.4% APN-matched; 93.1% Original_Year_Built; 79.1% with <code>Units_Assigned ≥ 1</code> (35,368 buildings host 40,188 units); 86.9M sq ft total footprint</td>
+</tr>
+<tr>
+<td><code>residential_unit_transactions.csv</code></td>
+<td style="text-align: right;">2,220</td>
+<td>1,529 units linked; 1,135 unique transactions; 295 units with &gt;1 transaction; max 9 transactions on a single unit; 1,926 Completed / 249 Not Completed / 44 No Project</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-data-limitations">Known data limitations</h2>
+<ol>
+<li><strong>Pre-2012 allocations are not in the transactions xlsx</strong>. About 5,500 of the 6,731 cumulative residential allocations since 1987 fall before the xlsx coverage. Those units' <code>Source</code> defaults to <code>Existing</code> and <code>Pool</code> defaults to <code>N/A (Pre-Allocation)</code>. A future ingestion of historical allocation records would refine those classifications.</li>
+<li><strong>Bonus Units undercounted</strong>. Only 45 RBU units detected vs the analyst's 736 cumulative. The xlsx tracks BANKING/TRANSFER of RBUs but only 11 rows have <code>Transaction Type = "Residential Bonus Unit (RBU)"</code>. The actual unit-construction events for RBUs appear to be tracked under a different transaction type.</li>
+<li><strong><code>Building_IDs</code> is a concatenated string, not a junction table</strong>. Units on the same parcel share the same string. If a future SDE schema needs per-unit-per-building links, this is the right place to normalize.</li>
+<li><strong><code>Year_Redeveloped</code> uses a strict definition</strong> (units &gt; 0 → 0 → units &gt; 0). Loose redevelopment (replacing a structure without ever zeroing out the unit count) is not flagged.</li>
+</ol>
+<h2 id="future-sde-promotion">Future SDE promotion</h2>
+<p>If these tables get promoted into the SDE proposal in <a href="./target_schema.md">target_schema.md</a>, the cleanest path:</p>
+<ul>
+<li><strong><code>ResidentialUnit</code></strong> becomes a new table in the development-rights schema, with FKs to <code>ParcelExistingDevelopment</code> (provides Era + counts) and <code>vPermitAllocation</code> (provides Source + Pool + Permit_Number).</li>
+<li><strong><code>Building</code></strong> becomes a new spatial table sharing the same SDE instance as the parcel FC; FK to <code>ParcelExistingDevelopment</code> via APN.</li>
+<li><strong><code>UnitBuilding</code></strong> junction table replaces the concatenated <code>Building_IDs</code> string.</li>
+<li><code>Era</code> / <code>Source</code> / <code>Pool</code> become enum lookups (small reference tables), not free-text columns.</li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

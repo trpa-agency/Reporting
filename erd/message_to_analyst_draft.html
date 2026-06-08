@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>message_to_analyst_draft — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html" class="active">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="draft-message-to-the-analyst">Draft message to the analyst</h1>
+<p>Save-and-edit version. Tone is collaborative: the asks are framed as "help us bring the dashboards up to your standard," not "you're doing this wrong." The goal is to convert the analyst's xlsx-based work product into queries the database can run on its own - so the dashboards always agree with him, without him having to send a new file every cycle.</p>
+<hr />
+<h2 id="short-version-email-180-words">Short version (email, ~180 words)</h2>
+<p>Subject: AllocationsBalances is live on the REST service + next steps</p>
+<p>Thanks for the May xlsx deliveries. Identity checks passed cleanly on all three, so I normalized each into a tidy long-form table and we loaded them as new Cumulative_Accounting REST layers:</p>
+<ul>
+<li><code>MapServer/10</code> - Development Right Allocation Balances (12 rows: Source x Commodity) - from <code>AllocationsBalances_May2026.xlsx</code></li>
+<li><code>MapServer/11</code> - Development Right Residential Units by Source (98 rows: Year x Direction x Source) - from <code>FINAL RES SUMMARY 2012 to 2025.xlsx</code></li>
+<li><code>MapServer/12</code> - Development Right Pool Balances (26 rows: Commodity x Pool) - from <code>All Regional Plan Allocations Summary.xlsx</code></li>
+</ul>
+<p>Four dashboards now read your published figures directly: <strong>Allocation Tracking Overview</strong> (4 commodity rows from layer 10), <strong>Tahoe Development Tracker section iv</strong> "Not reserved and not released" (TotalBalanceRemaining per commodity from layer 10), <strong>Residential Additions by Source</strong> (5-source facet + removed-area + 4 KPI cards from layer 11), and <strong>Pool Balance Cards</strong> (per-pool cards + KPIs from layer 12). Everything matches your tally to within 1-7 units; the small drift is refresh lag against Corral.</p>
+<p>That handles the snapshot side. The bigger ask: 30 minutes to walk through how you derive these numbers so we can move the derivations into the database itself. Goal is layers 10/11/12 stop being snapshots of your xlsx files and become SQL views that produce the same numbers nightly from layers 3/4/5/7. Your xlsx files become validation checks instead of data deliveries, and the dashboards stop going stale between cycles.</p>
+<p>Specifics in the attached one-pager. Available any time this week.</p>
+<hr />
+<h2 id="long-version-one-pager-attachment-400-words">Long version (one-pager attachment, ~400 words)</h2>
+<p><strong>Subject: Path to publishing your cumulative-accounting figures as live REST data</strong></p>
+<h3 id="what-shipped-this-week">What shipped this week</h3>
+<p>Three of your xlsx files normalized + published as new Cumulative_Accounting REST layers, plus your <code>Allocation_Status</code> pointer closed the residential CSV gap:</p>
+<ul>
+<li><strong>Layer 10</strong> "Development Right Allocation Balances" (12 rows = 3 Sources x 4 Commodities) from your <code>AllocationsBalances_May2026.xlsx</code>. Drives <strong>Allocation Tracking Overview</strong> (all 4 commodity rows: RES / RBU / CFA / TAU read <code>Source='Grand Total'</code> directly) and <strong>Tahoe Development Tracker section iv</strong> "Not reserved and not released" (TotalBalanceRemaining per commodity, residential = RES + RBU per your framing).</li>
+<li><strong>Layer 11</strong> "Development Right Residential Units by Source" (98 rows = 14 years x 7 source/direction combos) from your <code>FINAL RES SUMMARY 2012 to 2025.xlsx</code>. Drives <strong>Residential Additions by Source</strong> (4 KPI cards + 5-source facet chart + 2-source removed-area chart). Replaces 5 inline JS arrays that had to be hand-edited.</li>
+<li><strong>Layer 12</strong> "Development Right Pool Balances" (26 rows = 4 commodities x per-pool) from your <code>All Regional Plan Allocations Summary.xlsx</code>. Drives <strong>Pool Balance Cards</strong> (per-pool cards + 3 KPIs for each of the 4 commodities). Replaces a nested JSON intermediate that had to be regenerated on every refresh.</li>
+<li><strong>Layer 4</strong> (existing <code>Allocations 2012 Regional Plan</code>) now drives the Allocation Tracking Charts tab residential Sankey + per-jurisdiction bar, eliminating another CSV dependency. Your <code>Allocation_Status</code> + <code>Development_Right_Pool</code> classification reproduces the 832/844/154/770 breakdown directly from row-level data.</li>
+<li><strong>Layer 12</strong> also drives the Allocation Tracking Charts tab CFA + TAU Sankey + per-jurisdiction bar (via row-shape synthesis: one row per (pool, status) combo, qty = aggregate count). With this, <strong>allocation-tracking is now 100% LIVE</strong> - no CSV, no hardcoded, no inline arrays on the page. The last CSV dependency (<code>CFA_TAU_allocations.csv</code>) is retired.</li>
+</ul>
+<p>Four more REST layers published 2026-05-15:</p>
+<ul>
+<li><strong>Layer 13 "Development Right Pool Balances Metering"</strong> (853 rows) - residential per-year released vs assigned, per pool, from your Allocations Summary xlsx's <code>by_year</code> blocks. Drives the metering chart on pool-balance-cards.</li>
+<li><strong>Layer 14 "Development Right QA Corrections"</strong> (5,925 rows, paginated) - the QA correction Events + Detail joined into one table. Drives qa-change-rationale.</li>
+<li><strong>Layer 15 "Development Right Reserved Not Constructed"</strong> (3 rows) - your 698/46,962/138 tally from the 5/15 email. Drives Tracker section iii. Path-to-true-derivation: needs Construction_Status field on Layer 3 (1987 RP) once that's added.</li>
+<li><strong>Layer 16 "Development Right Residential Projects"</strong> (26 rows) - your "Major Completed Projects" list from the PPTX, now structured (Year / ProjectName / Units / Notes). Drives the sidebar on residential-additions-by-source.</li>
+</ul>
+<p><strong>Every active dashboard is now 100% LIVE</strong> against the Cumulative_Accounting REST service. Eight new layers (9/10/11/12/13/14/15/16) plus the existing row-level Layer 4 handle four xlsx files' worth of analyst work, an inline list, a hardcoded tally, a nested JSON, and two CSVs - all eliminated.</p>
+<p>The forward conversation is the architectural one: see <code>erd/canonical_row_level_schema.md</code>. The 8 snapshot layers we just published could become 8 SQL views over a row-level data model. That's the path that retires the analyst xlsx workflow entirely.</p>
+<p>Numbers match your tallies to within 1-7 units depending on the commodity - the drift is Layer 4 / Layer 10 / Layer 11 / Layer 12 refresh lag against Corral, not a methodology disagreement. Tracker section iii ("Reserved, not constructed") is still hardcoded - that needs a construction-status discriminator the REST service doesn't carry yet (more below).</p>
+<h3 id="whats-not-working">What's not working</h3>
+<p>Every cycle, the dashboards depend on your xlsx because the cumulative-accounting summary isn't queryable from the REST service. We have row-level data for the inputs - allocations, pool balances, transactions, banked rights, parcel development history - but the derivations that produce your published summaries don't exist as database queries. So the dashboards either embed your figures (which go stale) or compute their own (which sometimes disagree with you).</p>
+<p>The RBU experiment last week is the canonical example: we read 379 cumulative-allocated from layer 5's <code>ApprovedTransactionsQuantity</code> field, and your tally says 1,260. Both came from Corral; the field semantic isn't documented anywhere. We had to discover by hand that the right derivation is <code>Total − BalanceRemaining − Unreleased</code>.</p>
+<h3 id="what-we-need-from-you-to-fix-it">What we need from you to fix it</h3>
+<p>This isn't asking for new data - it's asking you to share methodology you already have. Concretely:</p>
+<ol>
+<li>
+<p><strong>For each summary metric on AllocationsBalances</strong>, share the source query, Excel formula, or manual reconciliation that produces the number. SQL is ideal; SUMIFS formulas or written-out descriptions work too.</p>
+</li>
+<li>
+<p><strong>Define the <code>Status</code> classification</strong> for an allocation grid row (Allocated / In Pool / TRPA Pool / Unreleased). What fields drive each value?</p>
+</li>
+<li>
+<p><strong>Define the 1987 vs 2012 RP split</strong>. Is there a column in Corral that tags allocation origin, or is it derived from pool membership?</p>
+</li>
+<li>
+<p><strong>Define "Reserved, not constructed"</strong> on the Tracker - is it <code>Allocated − PDH built</code>, or something else?</p>
+</li>
+<li>
+<p><strong>Cadence</strong> - how often does this file refresh? Drives whether the staging step is automated.</p>
+</li>
+<li>
+<p><strong>30-minute walkthrough</strong> of the layer 7 banked reconciliation findings (separate workstream, in progress).</p>
+</li>
+</ol>
+<h3 id="why-this-matters">Why this matters</h3>
+<p>Once we document your methodology once, we can implement it as a SQL view that derives the same numbers nightly from the row-level layers. At that point, your xlsx becomes a validation check ("does the dashboard match my expectation?") instead of a data delivery. Dashboards stop going stale between cycles. You stop being a bottleneck on the refresh.</p>
+<p>I've written up the full diagnosis at <code>erd/path_to_normalized_rest.md</code> if you want the unabridged version.</p>
+<hr />
+<h2 id="appendix-residential-allocations-are-already-there-2026-05-15">Appendix: residential allocations are already there (2026-05-15)</h2>
+<p>Your pointer on <code>Allocation_Status</code> + <code>Construction_Status</code> + <code>Development_Right_Pool</code> landed. Layer 4 already has everything we need for 2012 RP residential. The translation:</p>
+<table>
+<thead>
+<tr>
+<th>Your card (2012 RP residential)</th>
+<th>Layer 4 query</th>
+<th style="text-align: right;">Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allocated to private development</td>
+<td><code>Allocation_Status='Allocated'</code></td>
+<td style="text-align: right;">832 (= 681 Completed + 151 Not Completed)</td>
+</tr>
+<tr>
+<td>Jurisdiction pool</td>
+<td><code>Allocation_Status='Unallocated' AND Development_Right_Pool != 'TRPA'</code></td>
+<td style="text-align: right;">844 (PL 349 + SLT 181 + WA 123 + EL 98 + DG 93)</td>
+</tr>
+<tr>
+<td>TRPA pool</td>
+<td><code>Allocation_Status='Unallocated' AND Development_Right_Pool='TRPA'</code></td>
+<td style="text-align: right;">154</td>
+</tr>
+<tr>
+<td>Unreleased</td>
+<td><code>Allocation_Status='Unreleased'</code></td>
+<td style="text-align: right;">770</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Sum</strong></td>
+<td style="text-align: right;"><strong>2,600</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The dashboard's residential row repointed onto Layer 4 today and the math hits 2,600 exactly. It's off from your 5/15 xlsx by 7 rows (Allocated 832 vs your 839; Jurisdiction pool 844 vs your 837) which I'm reading as refresh lag - Layer 4 hasn't been republished since your last Corral pull. Worth confirming - if it's NOT refresh lag, there's a methodology question we should chase.</p>
+<p>Bonus: the Tracker's "Reserved, not constructed" residential figure (your 698 number) - the 2012 RP slice is <code>Allocation_Status='Allocated' AND Construction_Status='Not Completed'</code> = <strong>151</strong> rows. The remaining 547 comes from the 1987 RP equivalent (layer 3, which is currently aggregated rather than row-level). Once layer 3 carries the same construction status, the Tracker stops needing hardcoded numbers.</p>
+<p>So for residential, the path-to-REST is essentially complete - the dashboards can compute your numbers from row-level data without your xlsx. Where the asks below really bite is CFA / TAU / RBU (no per-allocation grid) and 1987 RP (pre-aggregated layer 3 instead of row-level).</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

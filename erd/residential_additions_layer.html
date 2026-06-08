@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>residential_additions_layer — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html" class="active">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="residentialadditions-new-cumulative_accounting-rest-layer">ResidentialAdditions - new Cumulative_Accounting REST layer</h1>
+<p>Designed 2026-05-15. Normalization of the analyst's <code>FINAL RES SUMMARY 2012 to 2025.xlsx</code>. Path-to-REST for the year-by-source matrix that <code>residential-additions-by-source.html</code> currently embeds as 3 inline JS arrays.</p>
+<h2 id="source">Source</h2>
+<ul>
+<li><strong>File</strong>: <code>data/from_analyst/FINAL RES SUMMARY 2012 to 2025.xlsx</code></li>
+<li><strong>Sheet</strong>: <code>Summary</code></li>
+<li><strong>Shape</strong>: row-by-metric grid (14 metric rows x 14 year columns). Converter extracts the 7 atomic source rows (5 Added + 2 Removed) and pivots to long form.</li>
+<li><strong>Cadence</strong>: snapshot, regenerated by the analyst on the cumulative-accounting cycle. Replace the xlsx and re-run the converter when a refresh arrives.</li>
+<li><strong>As-of date</strong>: 2026-05-15</li>
+</ul>
+<h2 id="identity-preserved">Identity preserved</h2>
+<p>For every year:</p>
+<pre><code>Net Change Residential Units = SUM(Added.Units) + SUM(Removed.Units)
+</code></pre>
+<p>The Removed.Units are stored negative so a simple sum gives the net. Converter validates this identity against the xlsx's Net Change row and reports a warning on mismatch. 2026-05-15 snapshot: passes all 14 years (2012-2025).</p>
+<h2 id="normalized-schema-proposed-sde-table">Normalized schema (proposed SDE table)</h2>
+<pre><code class="language-sql">CREATE TABLE dbo.ResidentialAdditions (
+    ObjectID     INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Year         INT          NOT NULL,
+    Direction    VARCHAR(10)  NOT NULL,   -- 'Added' | 'Removed'
+    Source       VARCHAR(20)  NOT NULL,   -- 'Allocations' | 'Bonus Units' | 'Transfers' | 'Conversions' | 'Banked' | 'Converted'
+    Units        INT          NOT NULL,   -- signed: positive for Added, negative for Removed
+    SourceRow    VARCHAR(80)  NOT NULL,   -- provenance: original xlsx row label
+    AsOfDate     DATE         NOT NULL,
+    LoadedDate   DATE         NOT NULL,
+    SourceFile   VARCHAR(120) NOT NULL,
+    CONSTRAINT UQ_ResidentialAdditions UNIQUE (Year, Direction, Source, AsOfDate)
+);
+</code></pre>
+<h3 id="why-long-instead-of-wide">Why long instead of wide</h3>
+<p>7 source/direction combinations x 14 years x N future cycles = many rows but uniform shape. Long form lets new sources or directions appear without altering schema (e.g., a future "From Density Bonus" addition source becomes a new row, not a new column). The dashboard pivots client-side for the facet charts.</p>
+<h3 id="why-publish-atomics-only-not-net-change-total-built">Why publish atomics only (not Net Change / Total Built)</h3>
+<p>Net Change is <code>SUM(Added) + SUM(Removed)</code>; Total Built is the running cumulative of Net Change starting from the 2012 baseline (47,550). Both are derivable client-side. Publishing them as separate rows risks the layer disagreeing with itself if the underlying atomics shift. Keep the layer normalized; let consumers aggregate.</p>
+<p>If a downstream needs the 2012 baseline + cumulative trajectory, surface it as a constant in the consumer (already done in <code>tahoe-development-tracker.html</code> for PDH-derived totals) or publish a tiny companion <code>ResidentialBuilt_Baseline</code> table (one row: <code>Year=2012, Units=47550</code>).</p>
+<h2 id="publishing-path">Publishing path</h2>
+<ol>
+<li>
+<p><strong>Run converter</strong> (already wired):
+   <code>bash
+   PYTHONIOENCODING=utf-8 \
+     "C:/Program Files/ArcGIS/Pro/bin/Python/envs/arcgispro-py3/python.exe" \
+     parcel_development_history_etl/scripts/convert_residential_additions.py</code>
+   Emits <code>data/processed_data/residential_additions.csv</code> (98 rows) + <code>.json</code>.</p>
+</li>
+<li>
+<p><strong>Load to SDE</strong> (one-time or refresh-as-needed):
+   - Create the empty table per the DDL above on the same Enterprise GDB that backs <code>Cumulative_Accounting</code>
+   - Bulk insert from the CSV
+   - Refresh-load pattern: delete rows matching the new AsOfDate, then re-insert</p>
+</li>
+<li>
+<p><strong>Publish to REST</strong>:
+   - Add the table to the Cumulative_Accounting MapServer source mxd/aprx (no spatial join; standalone table)
+   - Republish the service
+   - Resulting endpoint: <code>https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/11</code> (next free layer id)
+   - Smoke test:
+     <code>/11/query?where=Year%3D2025&amp;outFields=*&amp;f=json</code>
+     Should return 7 rows (5 Added + 2 Removed for 2025).</p>
+</li>
+<li>
+<p><strong>Update <code>index.html</code></strong> Data Sources table - add a row for layer 11.</p>
+</li>
+<li>
+<p><strong>Repoint dashboard</strong>: <code>residential-additions-by-source.html</code> currently has 3 inline arrays (<code>SOURCES</code>, <code>REMOVED</code>, <code>PROJECTS</code>). After this layer lands:
+   - <code>SOURCES</code> + <code>REMOVED</code> collapse into a single fetch from layer 11; reshape client-side into per-source year arrays for the facets
+   - <code>PROJECTS</code> stays inline for now (different source - PPTX + xlsx narrative; could be a separate <code>ResidentialProjects</code> layer later)
+   - KPIs (<code>Added Units This Year</code>, total since 2013) become derivations from the layer 11 query</p>
+</li>
+</ol>
+<h2 id="intermediate-state-this-commit">Intermediate state (this commit)</h2>
+<p>The converter and JSON are in place. The dashboard will be repointed to read from <code>data/processed_data/residential_additions.json</code> (a REST-STAGED snapshot) immediately so the inline arrays are eliminated. When layer 11 is live, the URL constant in the dashboard flips from the local JSON to the REST endpoint - no other dashboard code changes.</p>
+<h2 id="what-this-corrects">What this corrects</h2>
+<p>Today the dashboard's facet charts come from manually-typed JS arrays. Risks:
+- Stale: arrays only refresh when a developer edits the file
+- Drift: array values can be silently different from the xlsx if someone edits one without the other
+- Hidden: no automated check that the dashboard agrees with the analyst's tally</p>
+<p>After layer 11 publishes, the dashboard always agrees with the SDE staging, and the SDE staging always matches the analyst's xlsx (via the converter's identity check). Three steps in the chain, all reproducible.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li>Source: <code>data/from_analyst/FINAL RES SUMMARY 2012 to 2025.xlsx</code></li>
+<li>Converter: <code>parcel_development_history_etl/scripts/convert_residential_additions.py</code></li>
+<li>Tidy CSV: <code>data/processed_data/residential_additions.csv</code></li>
+<li>Dashboard JSON: <code>data/processed_data/residential_additions.json</code></li>
+<li>This memo: <code>erd/residential_additions_layer.md</code></li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

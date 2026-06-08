@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>allocations_balances_layer — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html" class="active">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="allocationsbalances-new-cumulative_accounting-rest-layer">AllocationsBalances - new Cumulative_Accounting REST layer</h1>
+<p>Designed 2026-05-15. Normalization of the analyst's <code>AllocationsBalances_May2026.xlsx</code>. Path-to-REST for the per-source x per-commodity summary that allocation-tracking + the Tracker currently approximate from CSV computation + hardcoded values.</p>
+<h2 id="source">Source</h2>
+<ul>
+<li><strong>File</strong>: <code>data/from_analyst/AllocationsBalances_May2026.xlsx</code></li>
+<li><strong>Shape</strong>: 3 blocks (Grand Total / 1987 RP / 2012 RP) x 4 commodities (RES / RBU / CFA / TAU) = 12 rows</li>
+<li><strong>Cadence</strong>: snapshot, regenerated by the analyst on the cumulative-accounting cycle. Replace the xlsx when a refresh arrives and re-run the converter.</li>
+<li><strong>As-of date</strong>: 2026-05-15 (carried in the row, not implied by load time)</li>
+</ul>
+<h2 id="identity-that-the-data-preserves">Identity that the data preserves</h2>
+<p>For every row:</p>
+<pre><code>AllocatedToPrivate = TotalAuthorized - (JurisdictionPool + TRPAPool + Unreleased)
+TotalBalanceRemaining = JurisdictionPool + TRPAPool + Unreleased
+</code></pre>
+<p>All 12 rows pass at 2026-05-15. The converter checks and warns on mismatch.</p>
+<h2 id="normalized-schema-proposed-sde-table">Normalized schema (proposed SDE table)</h2>
+<pre><code class="language-sql">CREATE TABLE dbo.AllocationsBalances (
+    ObjectID               INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Source                 VARCHAR(50)  NOT NULL,   -- 'Grand Total' | '1987 Regional Plan' | '2012 Regional Plan'
+    Commodity              VARCHAR(50)  NOT NULL,   -- 'Residential allocations' | 'Residential bonus units' | 'Commercial floor area' | 'Tourist accommodation'
+    CommodityCode          VARCHAR(4)   NOT NULL,   -- 'RES' | 'RBU' | 'CFA' | 'TAU'
+    TotalAuthorized        INT          NOT NULL,
+    AllocatedToPrivate     INT          NOT NULL,
+    JurisdictionPool       INT          NOT NULL,
+    TRPAPool               INT          NOT NULL,
+    Unreleased             INT          NOT NULL,
+    TotalBalanceRemaining  INT          NOT NULL,
+    AsOfDate               DATE         NOT NULL,
+    LoadedDate             DATE         NOT NULL,
+    SourceFile             VARCHAR(120) NOT NULL,
+    CONSTRAINT UQ_AllocationsBalances UNIQUE (Source, CommodityCode, AsOfDate)
+);
+</code></pre>
+<h3 id="why-wide-instead-of-long">Why wide instead of long</h3>
+<p>The metric columns are a fixed, well-known set with a stable arithmetic relationship. Wide rows match the analyst's mental model and the dashboard read pattern (one query, one row, four cards). Long form would force every dashboard to pivot back. If we later need a metric the analyst doesn't yet publish, add a column.</p>
+<h3 id="why-include-grand-total">Why include Grand Total</h3>
+<p>Grand Total is <code>1987 + 2012</code> and could be derived. Keeping the analyst's pre-rolled totals as their own rows (a) avoids client-side sums and (b) lets dashboards distinguish "what the analyst published" from "what the dashboard computed." Three sources, four commodities, 12 rows total — cheap to store, easy to query.</p>
+<h2 id="publishing-path">Publishing path</h2>
+<ol>
+<li>
+<p><strong>Run converter</strong> (already wired):
+   <code>bash
+   PYTHONIOENCODING=utf-8 \
+     "C:/Program Files/ArcGIS/Pro/bin/Python/envs/arcgispro-py3/python.exe" \
+     parcel_development_history_etl/scripts/convert_allocations_balances.py</code>
+   Emits <code>data/processed_data/allocations_balances.csv</code> + <code>.json</code>.</p>
+</li>
+<li>
+<p><strong>Load to SDE</strong> (one-time or refresh-as-needed):
+   - Create the empty table per the DDL above on the same Enterprise GDB that backs Cumulative_Accounting
+   - Use <code>arcpy.conversion.ExportTable</code> (or <code>da.InsertCursor</code> for an UPSERT-by-<code>(Source, CommodityCode, AsOfDate)</code> pattern)
+   - First load: bulk insert all 12 rows from the CSV
+   - Refresh load: delete rows matching the new AsOfDate first, then re-insert</p>
+</li>
+<li>
+<p><strong>Publish to REST</strong>:
+   - In ArcGIS Pro, add the table to the Cumulative_Accounting MapServer source mxd/aprx (no spatial join needed; it's a standalone table)
+   - Republish the service
+   - Resulting endpoint: <code>https://maps.trpa.org/server/rest/services/Cumulative_Accounting/MapServer/10</code> (next free layer id)
+   - Smoke test:
+     <code>/10/query?where=Source%3D%27Grand+Total%27&amp;outFields=*&amp;f=json</code></p>
+</li>
+<li>
+<p><strong>Update <code>index.html</code></strong> Data Sources table - add a row for layer 10 with "Used by" pointing at the dashboards repointed in step 5.</p>
+</li>
+<li>
+<p><strong>Repoint dashboards</strong>:
+   - <strong>tahoe-development-tracker</strong> sections iii + iv: replace hardcoded values with layer 10 reads where <code>Source='Grand Total'</code>. Section iii's "Reserved, not constructed" is the difference between <code>AllocatedToPrivate</code> and the PDH-counted "built" - which is actually a different concept; needs analyst confirmation that sections iii + iv are derivable from this table.
+   - <strong>allocation-tracking</strong> commodity rows: replace per-status CSV computation with layer 10 reads where <code>Source='2012 Regional Plan'</code> (per current view) or <code>Source='Grand Total'</code> (per Ken's preferred view). RBU row already lives - swap from layer 5 derivation to layer 10 direct read for consistency with the other three commodities, and to use the validated <code>AllocatedToPrivate = 1,260</code> figure rather than the layer-5-derived <code>ApprovedTransactionsQuantity = 379</code> which is NOT cumulative-allocated.</p>
+</li>
+</ol>
+<h2 id="what-this-corrects-on-existing-dashboards">What this corrects on existing dashboards</h2>
+<table>
+<thead>
+<tr>
+<th>Dashboard</th>
+<th>Field</th>
+<th style="text-align: right;">Current</th>
+<th style="text-align: right;">Corrected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>allocation-tracking (RBU)</td>
+<td>Allocated to private</td>
+<td style="text-align: right;">379 (layer 5 ApprovedTransactionsQuantity)</td>
+<td style="text-align: right;"><strong>1,260</strong> (Total − BalanceRemaining)</td>
+</tr>
+<tr>
+<td>allocation-tracking (residential, 2012 RP)</td>
+<td>Allocated</td>
+<td style="text-align: right;">832 (CSV)</td>
+<td style="text-align: right;"><strong>839</strong> (Ken's tally)</td>
+</tr>
+<tr>
+<td>allocation-tracking (residential, 2012 RP)</td>
+<td>Jurisdiction pool</td>
+<td style="text-align: right;">844 (CSV)</td>
+<td style="text-align: right;"><strong>837</strong> (Ken's tally)</td>
+</tr>
+<tr>
+<td>allocation-tracking (CFA, 2012 RP)</td>
+<td>Allocated</td>
+<td style="text-align: right;">52,117 sqft (CSV)</td>
+<td style="text-align: right;"><strong>0</strong> (no 2012 CFA released yet)</td>
+</tr>
+<tr>
+<td>allocation-tracking (CFA, all)</td>
+<td>Allocated total</td>
+<td style="text-align: right;">n/a per-source split</td>
+<td style="text-align: right;"><strong>511,106 sqft</strong> Grand Total</td>
+</tr>
+<tr>
+<td>tahoe-development-tracker iii (RES)</td>
+<td>Reserved, not constructed</td>
+<td style="text-align: right;">698 (hardcoded)</td>
+<td style="text-align: right;">analyst to confirm derivation from this table</td>
+</tr>
+<tr>
+<td>tahoe-development-tracker iv (RES)</td>
+<td>Not reserved, not released</td>
+<td style="text-align: right;">2,519 (hardcoded)</td>
+<td style="text-align: right;">analyst to confirm derivation</td>
+</tr>
+</tbody>
+</table>
+<p>The RBU correction is the most significant. Layer 5's <code>ApprovedTransactionsQuantity</code> is a partial count (recent transactions, not cumulative).</p>
+<h2 id="open-questions-for-the-analyst">Open questions for the analyst</h2>
+<ol>
+<li><strong>Cadence</strong>: is <code>AllocationsBalances</code> regenerated monthly, quarterly, or only at year-end? Drives whether we automate the load or do it on receipt.</li>
+<li><strong>2012 RP RBU <code>1400</code> 1987 share</strong>: Block 2 (1987 RP) shows TotalAuthorized = 1,400 for RBU. The 1987 RP RBU cap I've been using elsewhere is 2,000. Resolution: 1,400 is 1987-RP-issued, 600 is 2012-RP-issued, summing to 2,000 = the Grand Total. So 2,000 = 1987+2012 combined cap, not 1987-only. Update the constant comment in <code>allocation-tracking.html</code> accordingly.</li>
+<li><strong>Section iii (Reserved, not constructed)</strong>: which fields combine to produce this? Is it <code>AllocatedToPrivate − PDH on-the-ground</code>? Confirm before repointing the Tracker.</li>
+<li><strong>TRPA pool 154</strong>: in Block 1 residential = 154; matches layer 5 BalanceRemaining for residential TRPA pool. Independently validated.</li>
+</ol>
+<h2 id="files">Files</h2>
+<ul>
+<li>Source: <code>data/from_analyst/AllocationsBalances_May2026.xlsx</code></li>
+<li>Converter: <code>parcel_development_history_etl/scripts/convert_allocations_balances.py</code></li>
+<li>Tidy CSV: <code>data/processed_data/allocations_balances.csv</code></li>
+<li>Dashboard JSON: <code>data/processed_data/allocations_balances.json</code></li>
+<li>This memo: <code>erd/allocations_balances_layer.md</code></li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

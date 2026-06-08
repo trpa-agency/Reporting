@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>canonical_row_level_schema — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html" class="active">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="canonical-row-level-schema-for-cumulative-accounting">Canonical row-level schema for cumulative accounting</h1>
+<p>Designed 2026-05-15. The case for redesigning the cumulative accounting backend as a database-first system, plus the row-level schema that would let every current REST layer become a SQL view.</p>
+<h2 id="the-problem-this-fixes">The problem this fixes</h2>
+<p>Every layer in the <code>Cumulative_Accounting</code> REST service today is one of three shapes:</p>
+<ol>
+<li><strong>Live row-level</strong>: Layer 0 (PDH), Layer 1 (genealogy), Layer 4 (residential allocations grid), Layer 6 (transactions), Layer 7 (banked). These work because the underlying source is row-level: one row per allocation, one row per transaction, etc.</li>
+<li><strong>Live aggregate from REST</strong>: Layer 9 (banked by jurisdiction) - normalized from the analyst's pasted tally. Layer 3 (1987 RP). Already aggregated at the source.</li>
+<li><strong>Snapshot of an analyst xlsx</strong>: Layers 10-12 we just published, plus Layers 13-16 staged. The "data" is the analyst's hand-tally of what the numbers should be. There is no source table that produces them.</li>
+</ol>
+<p>The third category is fragile. Every cumulative-accounting cycle, the analyst regenerates the xlsx, we re-run the converters, the snapshots refresh. The numbers are right, but the system that produces them is one person's spreadsheet workflow. When the workflow changes or the person changes, the numbers move and nobody can trace why.</p>
+<p>Corral has the same problem at a deeper layer. It was built to support the visualizations and grids that the LT Info website needed - the <code>ResidentialAllocation/Manage</code> grid, the <code>DevelopmentRightPoolBalanceReport</code>, the <code>BankedDevelopmentRight/Index</code> page. Each of those was a UX requirement; the tables behind them grew to satisfy the UX, not as a coherent data model. The result: residential allocations are tracked at row level (because the grid required it), but CFA / TAU / RBU were only ever pool-aggregates because that's how the pool report displayed them. Pre-Accela history lives in spreadsheets, agency archives, and the analyst's head because there was no system yet to record it in.</p>
+<p><strong>This document proposes the canonical row-level data model that would let every current snapshot layer become a database view.</strong> Once the source tables exist, the analyst's xlsx becomes a validation check, not a data delivery. Once the views exist, the REST service publishes them with no per-cycle re-staging.</p>
+<h2 id="the-8-canonical-entities">The 8 canonical entities</h2>
+<h3 id="1-parcel-already-exists">1. <code>Parcel</code> (already exists)</h3>
+<p>The spatial unit. The current TRPA Parcels FeatureServer or Corral's <code>Parcel</code> table both already serve this role.</p>
+<p>Key fields:
+- APN (canonical form)
+- Jurisdiction (FK)
+- CurrentOwnerNotes (optional)
+- Geometry (polygon)</p>
+<h3 id="2-jurisdiction-already-exists">2. <code>Jurisdiction</code> (already exists)</h3>
+<p>Small lookup table.</p>
+<p>Key fields:
+- JurisdictionCode ('PL', 'SLT', 'WA', 'DG', 'EL', 'TRPA')
+- JurisdictionName
+- IsTrpaManaged (boolean)</p>
+<h3 id="3-developmentrightpool-already-partially-exists-as-corral-commoditypool">3. <code>DevelopmentRightPool</code> (already partially exists as Corral <code>CommodityPool</code>)</h3>
+<p>Defines where allocations / commodities can sit when not assigned to a parcel.</p>
+<p>Key fields:
+- PoolID
+- CommodityType (RES / RBU / CFA / TAU)
+- PoolName ('Residential Allocation - Placer County', 'TRPA Bonus Unit Pool - Affordable', etc.)
+- Jurisdiction (FK; nullable for TRPA pools)
+- PoolType ('Jurisdiction' | 'TRPA Managed' | 'Unreleased Reserve' | 'Bonus Subset')
+- PlanEra ('1987' | '2012' | 'Both')</p>
+<h3 id="4-allocationright-new-the-missing-primary-entity">4. <code>AllocationRight</code> (new - the missing primary entity)</h3>
+<p><strong>One row per atomic allocation.</strong> Residential = 1 row per residential unit. CFA = 1 row per sqft (or 1 row per "block" of sqft if individual sqft is impractical - more on this below). TAU = 1 row per tourist accommodation unit. RBU = 1 row per bonus unit.</p>
+<p>This is the table that <strong>doesn't exist today</strong> for CFA / TAU / RBU. It exists for residential via Corral's <code>ResidentialAllocation</code> table (2,112 rows) and the new Layer 4 (2,600 rows including the 770 unreleased placeholders).</p>
+<p>Key fields:
+- AllocationRightID (PK)
+- CommodityType (RES / RBU / CFA / TAU)
+- Quantity (1 for RES/RBU/TAU; for CFA either 1 sqft per row OR a Quantity field on aggregated blocks)
+- PlanEra ('1987' | '2012')
+- IssuanceYear (when TRPA released it to a pool)
+- CurrentPoolID (FK; nullable when assigned to a parcel)
+- CurrentParcelID (FK; nullable when in a pool)
+- CurrentStatus ('Allocated' | 'InPool' | 'TRPAPool' | 'Unreleased' | 'Banked' | 'Converted' | 'Retired')
+- ConstructionStatus ('NotApplicable' | 'NotStarted' | 'InProgress' | 'Completed') - for Allocated rows
+- AllocationNumber (human-readable ID like "Res-CSLT-1247")
+- OriginatingEventID (FK to first event in its lifecycle)</p>
+<p><strong>Granularity for CFA</strong>: 1,000,000 sqft is a lot of rows. Two pragmatic options:
+- <strong>Option A (block-grained)</strong>: one row per allocation event, with a Quantity field. Events: "El Dorado County released 50,400 sqft to TRPA Special Projects Pool in 2014". Resulting row in AllocationRight: Quantity=50,400, CurrentPool=TRPA Special Projects Pool, CommodityType=CFA. Splits via events ("Issuance, then 5,000 sqft assigned to Parcel X, then 1,500 sqft converted to TAU" generates child rows).
+- <strong>Option B (true atomic)</strong>: 1 sqft per row. Pure data model but 1M rows for CFA alone. Probably overkill.</p>
+<p><strong>Recommendation</strong>: Option A. The lineage tracking is preserved through AllocationEvent splits; the row count stays manageable (thousands, not millions).</p>
+<h3 id="5-allocationevent-new-the-missing-temporal-entity">5. <code>AllocationEvent</code> (new - the missing temporal entity)</h3>
+<p><strong>One row per state change</strong> of an AllocationRight. The lifecycle of every allocation, from issuance to retirement.</p>
+<p>Key fields:
+- AllocationEventID (PK)
+- AllocationRightID (FK)
+- EventType ('Issuance' | 'Release' | 'Assignment' | 'Transfer' | 'Conversion' | 'Bank' | 'Withdraw' | 'ConstructionPermit' | 'ConstructionComplete' | 'Retirement')
+- EventDate
+- FromStatus (varchar; nullable for issuance)
+- FromPoolID (FK; nullable)
+- FromParcelID (FK; nullable)
+- ToStatus (varchar)
+- ToPoolID (FK; nullable)
+- ToParcelID (FK; nullable)
+- QuantityAffected (default = the right's Quantity; only differs for splits)
+- ApprovingAgency
+- TransactionRef (LT Info / Accela transaction number, when available)
+- Comments
+- SourceSystemRecord (provenance: 'Corral_TdrTransaction_12345' etc.)</p>
+<p>This is the table that lets <code>Layer 11 ResidentialAdditionsBySource</code> and <code>Layer 15 PoolBalancesMetering</code> become simple GROUP BY queries.</p>
+<h3 id="6-bankeddevelopmentright-already-exists-corral-pcibankedquantity">6. <code>BankedDevelopmentRight</code> (already exists; Corral pci.BankedQuantity)</h3>
+<p>Conceptually distinct from AllocationRight. Banked rights are not allocations - they're development rights that came from somewhere else (typically retirement of an existing development right elsewhere) and live on a parcel as a credit.</p>
+<p>Key fields:
+- BankedRightID (PK)
+- ParcelID (FK)
+- CommodityType
+- Quantity
+- BankedDate
+- SourceTransactionID (FK to AllocationEvent that created the bank)
+- Status ('Active' | 'Used' | 'Withdrawn' | 'Expired')
+- UsedInTransactionID (FK; nullable until used)
+- LandCapability, IPESScore (when relevant)</p>
+<p>This already exists in Corral as <code>pci.BankedQuantity</code>. Known to be drift-prone (the 71% disagreement finding in <code>banked_data_quality.md</code>). Fixing it = making BankedQuantity a derived value from the transaction log instead of a stored field.</p>
+<h3 id="7-residentialproject-new-small-but-useful">7. <code>ResidentialProject</code> (new - small but useful)</h3>
+<p>The "Major Completed Projects" rollup currently in Layer 13.</p>
+<p>Key fields:
+- ProjectID (PK)
+- ProjectName ('Aspens', 'Sugar Pine', 'LTCC Dorms')
+- YearCompleted
+- PrimaryParcelID (FK)
+- TotalUnits
+- AffordableUnits
+- ModerateUnits
+- AchievableUnits
+- Jurisdiction (FK)
+- LinkedAllocationRightIDs (M:N junction)</p>
+<p>The M:N junction lets you answer "which allocations were used for Aspens?" - reverse-lookup that's impossible today.</p>
+<h3 id="8-qacorrectionevent-already-row-level-layer-16">8. <code>QaCorrectionEvent</code> (already row-level; Layer 16)</h3>
+<p>Already designed correctly. Just needs to live in the canonical DB rather than a notebook output CSV.</p>
+<hr />
+<h2 id="derivation-of-every-current-rest-layer-as-a-view">Derivation of every current REST layer as a view</h2>
+<p>With those 8 entities in place, every snapshot layer becomes a SQL view:</p>
+<h3 id="layer-10-allocationsbalances-12-rows">Layer 10 <code>AllocationsBalances</code> (12 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_AllocationsBalances AS
+SELECT
+    src.SourceLabel    AS Source,
+    c.Commodity        AS Commodity,
+    c.CommodityCode    AS CommodityCode,
+    SUM(ar.Quantity)   AS TotalAuthorized,
+    SUM(CASE WHEN ar.CurrentStatus = 'Allocated'  THEN ar.Quantity ELSE 0 END) AS AllocatedToPrivate,
+    SUM(CASE WHEN ar.CurrentStatus = 'InPool'     THEN ar.Quantity ELSE 0 END) AS JurisdictionPool,
+    SUM(CASE WHEN ar.CurrentStatus = 'TRPAPool'   THEN ar.Quantity ELSE 0 END) AS TRPAPool,
+    SUM(CASE WHEN ar.CurrentStatus = 'Unreleased' THEN ar.Quantity ELSE 0 END) AS Unreleased,
+    SUM(CASE WHEN ar.CurrentStatus IN ('InPool','TRPAPool','Unreleased') THEN ar.Quantity ELSE 0 END) AS TotalBalanceRemaining,
+    CURRENT_DATE       AS AsOfDate
+FROM AllocationRight ar
+JOIN Commodity c ON ar.CommodityType = c.CommodityType
+CROSS APPLY (
+    VALUES
+      ('Grand Total',         NULL),
+      ('1987 Regional Plan',  '1987'),
+      ('2012 Regional Plan',  '2012')
+) src(SourceLabel, FilterEra)
+WHERE src.FilterEra IS NULL OR ar.PlanEra = src.FilterEra
+GROUP BY src.SourceLabel, c.Commodity, c.CommodityCode;
+</code></pre>
+<h3 id="layer-11-residentialadditionsbysource-98-rows">Layer 11 <code>ResidentialAdditionsBySource</code> (98 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_ResidentialAdditionsBySource AS
+SELECT
+    YEAR(ae.EventDate) AS Year,
+    'Added' AS Direction,
+    CASE ae.EventType
+        WHEN 'Assignment'   THEN 'Allocations'
+        WHEN 'Issuance'     THEN 'Allocations'  -- if RES, the bonus unit lookup distinguishes RBU
+        WHEN 'Transfer'     THEN 'Transfers'
+        WHEN 'Conversion'   THEN 'Conversions'
+        WHEN 'Withdraw'     THEN 'Banked'       -- pulled from bank
+    END AS Source,
+    SUM(ae.QuantityAffected) AS Units
+FROM AllocationEvent ae
+JOIN AllocationRight ar ON ae.AllocationRightID = ar.AllocationRightID
+WHERE ar.CommodityType = 'RES'
+  AND ae.EventType IN ('Assignment','Transfer','Conversion','Withdraw')
+  AND ae.ToStatus = 'Allocated'
+GROUP BY YEAR(ae.EventDate), Source
+
+UNION ALL
+
+SELECT
+    YEAR(ae.EventDate) AS Year,
+    'Removed' AS Direction,
+    CASE ae.EventType
+        WHEN 'Bank'       THEN 'Banked'
+        WHEN 'Conversion' THEN 'Converted'
+    END AS Source,
+    -SUM(ae.QuantityAffected) AS Units   -- negative for removal
+FROM AllocationEvent ae
+JOIN AllocationRight ar ON ae.AllocationRightID = ar.AllocationRightID
+WHERE ar.CommodityType = 'RES'
+  AND ae.EventType IN ('Bank','Conversion')
+  AND ae.FromStatus = 'Allocated';
+</code></pre>
+<h3 id="layer-12-poolbalances-26-rows">Layer 12 <code>PoolBalances</code> (26 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_PoolBalances AS
+SELECT
+    c.Commodity,
+    c.CommodityCode,
+    'Combined' AS PlanEra,
+    p.PoolName AS Pool,
+    p.PoolType AS [Group],
+    SUM(ar.Quantity) AS RegionalPlanMaximum,
+    SUM(CASE WHEN ar.CurrentStatus = 'Allocated' THEN ar.Quantity ELSE 0 END) AS AssignedToProjects,
+    SUM(CASE WHEN ar.CurrentStatus IN ('InPool','TRPAPool','Unreleased') THEN ar.Quantity ELSE 0 END) AS NotAssigned,
+    CURRENT_DATE AS AsOfDate
+FROM AllocationRight ar
+JOIN DevelopmentRightPool p ON ar.CurrentPoolID = p.PoolID
+JOIN Commodity c ON ar.CommodityType = c.CommodityType
+GROUP BY c.Commodity, c.CommodityCode, p.PoolName, p.PoolType;
+</code></pre>
+<h3 id="layer-13-residentialprojects-26-rows">Layer 13 <code>ResidentialProjects</code> (26 rows)</h3>
+<p>Direct table - already row-level.</p>
+<h3 id="layer-14-reservednotconstructed-3-rows">Layer 14 <code>ReservedNotConstructed</code> (3 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_ReservedNotConstructed AS
+SELECT
+    c.Commodity,
+    c.CommodityCode,
+    SUM(ar.Quantity) AS Units,
+    CURRENT_DATE AS AsOfDate
+FROM AllocationRight ar
+JOIN Commodity c ON ar.CommodityType = c.CommodityType
+WHERE ar.CurrentStatus = 'Allocated'
+  AND ar.ConstructionStatus IN ('NotStarted','InProgress')
+GROUP BY c.Commodity, c.CommodityCode;
+</code></pre>
+<p>Trivial query - once <code>ConstructionStatus</code> exists on every AllocationRight.</p>
+<h3 id="layer-15-poolbalancesmetering-853-rows">Layer 15 <code>PoolBalancesMetering</code> (853 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_PoolBalancesMetering AS
+SELECT
+    c.Commodity,
+    c.CommodityCode,
+    COALESCE(pf.PoolName, pt.PoolName) AS Pool,
+    YEAR(ae.EventDate) AS Year,
+    CASE
+        WHEN ae.ToStatus = 'InPool' AND ae.FromStatus IS NULL          THEN 'Released'      -- initial issuance to pool
+        WHEN ae.ToStatus = 'Allocated' AND ae.FromStatus = 'InPool'    THEN 'Assigned'      -- pool -&gt; parcel
+    END AS Direction,
+    SUM(ae.QuantityAffected) AS Units,
+    CURRENT_DATE AS AsOfDate
+FROM AllocationEvent ae
+JOIN AllocationRight ar ON ae.AllocationRightID = ar.AllocationRightID
+LEFT JOIN DevelopmentRightPool pf ON ae.FromPoolID = pf.PoolID
+LEFT JOIN DevelopmentRightPool pt ON ae.ToPoolID   = pt.PoolID
+JOIN Commodity c ON ar.CommodityType = c.CommodityType
+WHERE c.CommodityCode = 'RES'   -- (extend to RBU/CFA/TAU once their event log exists)
+GROUP BY c.Commodity, c.CommodityCode, COALESCE(pf.PoolName, pt.PoolName), YEAR(ae.EventDate), CASE...;
+</code></pre>
+<h3 id="layer-16-qacorrections-5925-rows">Layer 16 <code>QaCorrections</code> (5,925 rows)</h3>
+<p>Direct table - already row-level.</p>
+<h3 id="layer-9-bankedbyjurisdiction-24-rows">Layer 9 <code>BankedByJurisdiction</code> (24 rows)</h3>
+<pre><code class="language-sql">CREATE VIEW v_BankedByJurisdiction AS
+SELECT
+    j.JurisdictionName AS Jurisdiction,
+    c.CommodityType    AS Commodity,
+    SUM(br.Quantity)   AS Value
+FROM BankedDevelopmentRight br
+JOIN Parcel p ON br.ParcelID = p.ParcelID
+JOIN Jurisdiction j ON p.JurisdictionID = j.JurisdictionID
+JOIN Commodity c ON br.CommodityType = c.CommodityType
+WHERE br.Status = 'Active'
+GROUP BY j.JurisdictionName, c.CommodityType;
+</code></pre>
+<hr />
+<h2 id="gap-analysis-whats-missing-today">Gap analysis: what's missing today</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Required upstream</th>
+<th>What exists in Corral today</th>
+<th>Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer 4 (RES grid)</td>
+<td><code>AllocationRight</code> for RES</td>
+<td><code>ResidentialAllocation</code> (2,112 + 770 placeholders)</td>
+<td>None (already row-level)</td>
+</tr>
+<tr>
+<td>Layer 10 (AllocationsBalances)</td>
+<td><code>AllocationRight</code> for all 4 commodities</td>
+<td>Only RES is row-level</td>
+<td><strong>Major: need to backfill RBU + CFA + TAU as AllocationRight rows</strong></td>
+</tr>
+<tr>
+<td>Layer 11 (AdditionsBySource)</td>
+<td><code>AllocationEvent</code> per RES unit per year</td>
+<td><code>TdrTransaction</code> covers ~2014-onward, post-Accela</td>
+<td><strong>Major: pre-Accela RES events (1987-2013) don't exist as records; need to backfill from PDH year-over-year diffs + analyst attribution</strong></td>
+</tr>
+<tr>
+<td>Layer 12 (PoolBalances)</td>
+<td><code>AllocationRight</code> for all 4 commodities</td>
+<td>Same as Layer 10</td>
+<td>Same gap</td>
+</tr>
+<tr>
+<td>Layer 13 (Projects)</td>
+<td><code>ResidentialProject</code> + junction to AllocationRight</td>
+<td>Doesn't exist</td>
+<td><strong>Medium: easy to add, but the junction-to-allocation backfill requires analyst attribution</strong></td>
+</tr>
+<tr>
+<td>Layer 14 (ReservedNotConstructed)</td>
+<td><code>ConstructionStatus</code> on every AllocationRight</td>
+<td>Exists for 2012 RP RES on Layer 4; not for 1987 RP RES, not for any non-RES</td>
+<td><strong>Major: need to add ConstructionStatus to 1987 RP RES + all CFA/TAU/RBU rows</strong></td>
+</tr>
+<tr>
+<td>Layer 15 (Metering)</td>
+<td><code>AllocationEvent</code> for RES with EventDate</td>
+<td>Partial - Corral's TdrTransaction covers 2014+; analyst has 1986-2013 in xlsx</td>
+<td><strong>Major: pre-2014 events are the per-year-released numbers in the analyst's xlsx; backfill from there</strong></td>
+</tr>
+<tr>
+<td>Layer 16 (QaCorrections)</td>
+<td><code>QaCorrectionEvent</code> table</td>
+<td>Lives in notebook output CSV</td>
+<td><strong>Low: just create the table and load</strong></td>
+</tr>
+<tr>
+<td>Layer 7 (Banked)</td>
+<td><code>BankedDevelopmentRight</code> derived from transaction log</td>
+<td><code>pci.BankedQuantity</code> is stored not derived</td>
+<td><strong>Medium: rewrite as a view over <code>vTransactedAndBankedCommodities</code></strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-fundamental-finding">The fundamental finding</h3>
+<p><strong>Three of the gaps are unrecoverable from any existing system</strong>: the historical row-level CFA + TAU + RBU allocations (1987-2013), and the per-year pre-Accela residential event log (1986-2013). These were never digitized; they live only in agency archives, plan documents, and the analyst's spreadsheets.</p>
+<p>For these, the backfill has to be <strong>synthetic</strong>: derive from the totals + plausible-distribution assumptions, document the synthesis methodology, and tag those rows as synthetic so future analysts know they're an interpretation, not a record. The going-forward data (post-2026) lands in the new schema natively.</p>
+<hr />
+<h2 id="migration-path">Migration path</h2>
+<h3 id="phase-0-done-2026-05">Phase 0 (DONE 2026-05)</h3>
+<p>All current dashboards live on REST. Snapshot layers (10/11/12/13/14/15/16) exist. Analyst delivers no more xlsx files. Eight months of muscle built up around the path-to-REST work, including the discovery that Corral has the same problem at a deeper layer.</p>
+<h3 id="phase-1-schema-buy-in-months-1-2">Phase 1: Schema + buy-in (months 1-2)</h3>
+<ul>
+<li>This document gets reviewed by TRPA leadership + IT</li>
+<li>The 8-entity schema gets refined based on actual Corral constraints</li>
+<li>A new database is provisioned (recommendation: new schema in the same Enterprise GDB so REST publishing stays seamless; could be <code>dbo_canonical</code> or similar)</li>
+<li>DDL is written and reviewed</li>
+<li>A formal proposal goes to whoever owns Corral / LT Info engineering, with the goal of either (a) backfilling Corral to match this schema, or (b) standing up the new schema as the source of truth and having Corral consume IT</li>
+</ul>
+<h3 id="phase-2-forward-build-months-2-6">Phase 2: Forward-build (months 2-6)</h3>
+<ul>
+<li>The schema is created</li>
+<li>Every NEW allocation event (post-go-live) gets recorded in <code>AllocationRight</code> + <code>AllocationEvent</code></li>
+<li>Dual-write: Corral's existing tables get updated as today, AND the new tables get updated. This is the migration period where both stay in sync.</li>
+<li>Views are built and shipped as new REST layers (e.g., <code>Cumulative_Accounting/MapServer/17</code>, <code>/18</code>, ...) shadowing the snapshot layers</li>
+<li>Dashboards are NOT yet repointed - they keep reading the snapshot layers</li>
+</ul>
+<h3 id="phase-3-backfill-months-4-9-overlapping-with-phase-2">Phase 3: Backfill (months 4-9, overlapping with Phase 2)</h3>
+<p>The hardest, longest phase. Working backward by commodity:</p>
+<p><strong>RES backfill</strong> (cleanest):
+- Layer 4 has the 2,600 row-level rights already - load as 2,600 <code>AllocationRight</code> rows
+- 1987 RP residential: 6,087 allocations exist as per-jurisdiction aggregates in Layer 3; synthesize 6,087 rows distributed per the jurisdiction breakdowns with Plan=1987
+- TdrTransaction (2014+): load as <code>AllocationEvent</code> rows
+- Pre-2014 events: use the analyst's <code>regional_plan_allocations.json</code> per-year released + assigned blocks as the source of truth; synthesize one event per (year, pool, action) combination</p>
+<p><strong>RBU backfill</strong> (medium):
+- Layer 5 gives current pool state for the 12 RBU pools; sum = 1,119 active
+- Cap is 2,000; gap of 881 is presumed-allocated-pre-Accela
+- Synthesize 2,000 <code>AllocationRight</code> rows distributed across pools per the current balance + the assumption that the gap was allocated to known projects (cross-ref Layer 13 ResidentialProjects for affordable-bonus projects)</p>
+<p><strong>CFA + TAU backfill</strong> (hardest):
+- No row-level history exists pre-Accela
+- Use Layer 12 pool aggregates (<code>RegionalPlanMaximum</code>, <code>AssignedToProjects</code>, <code>NotAssigned</code>) per pool as the row-count discipline
+- Synthesize one block-grained row per pool with <code>Quantity</code> = the aggregate (Option A from §4)
+- For post-Accela transactions, use the 45 CFA + 4 TAU events in Layer 6 as the seed
+- Tag all synthetic rows with a <code>SourceSystemRecord = 'SYNTHESIZED:2026-05-backfill'</code> so they're recognizable</p>
+<h3 id="phase-4-cutover-months-9-12">Phase 4: Cutover (months 9-12)</h3>
+<ul>
+<li>Validate: run the views and compare against the analyst's most recent snapshot. Reconcile drift.</li>
+<li>Repoint dashboards from snapshot layers (10/11/12/etc.) to view layers (17/18/19/etc.)</li>
+<li>Snapshot layers stay published for one full cumulative-accounting cycle as a fallback</li>
+<li>Once verified at year-end, snapshot layers are retired</li>
+<li>The analyst's role permanently shifts from "produce snapshots" to "validate views"</li>
+</ul>
+<h3 id="phase-5-corral-disposition-month-12">Phase 5: Corral disposition (month 12+)</h3>
+<p>Two paths forward, both viable:</p>
+<ul>
+<li><strong>Path A (Corral stays, dual-write continues)</strong>: The new schema is treated as a derived warehouse; Corral remains the operational system. LT Info webservices keep going.</li>
+<li><strong>Path B (Corral migrates)</strong>: The new schema becomes the operational system. Corral's UX layer (the grids, the reports) is reimplemented against the new schema. This is the long-term answer if TRPA wants Corral and the dashboards to share one canonical source.</li>
+</ul>
+<p>Path A is faster. Path B is the right end-state. Most realistic: Path A for 1-2 years to prove the schema works at scale; Path B as the planned-deprecation arc.</p>
+<hr />
+<h2 id="what-this-enables-the-benefits">What this enables (the benefits)</h2>
+<ul>
+<li><strong>Every layer is a query</strong>: no more snapshots, no more analyst xlsx, no more converter scripts. Dashboards always agree with the database.</li>
+<li><strong>Lineage is traceable</strong>: "where did this unit come from?" becomes a SELECT walking <code>AllocationEvent</code> history.</li>
+<li><strong>Project rollups are answerable</strong>: "which allocations were used at Sugar Pine?" returns rows.</li>
+<li><strong>Construction tracking is uniform</strong>: <code>ConstructionStatus</code> on every AllocationRight means Tracker section iii becomes a query, not a tally.</li>
+<li><strong>Banked is derived</strong>: <code>BankedDevelopmentRight</code> becomes a view over the transaction log; the 71% drift problem disappears structurally.</li>
+<li><strong>New commodities are additive</strong>: adding a new commodity (e.g., a future Stormwater Credit) is a new row in <code>Commodity</code> + new rows in <code>AllocationRight</code>/<code>AllocationEvent</code>, not a new xlsx schema.</li>
+<li><strong>Audit is built in</strong>: every row in <code>AllocationEvent</code> carries <code>SourceSystemRecord</code> so you can always trace back to the originating Corral record (or "SYNTHESIZED" tag).</li>
+</ul>
+<h2 id="what-this-costs">What this costs</h2>
+<ul>
+<li><strong>Database design + DDL</strong>: 1-2 months of design work + review.</li>
+<li><strong>Forward-build engineering</strong>: 3-4 months to wire the dual-write into whatever ETL feeds Corral today.</li>
+<li><strong>Backfill</strong>: 3-6 months of analyst + engineer pair-work, especially for the CFA/TAU/RBU synthesis. The most painful and judgment-laden piece.</li>
+<li><strong>Dashboard repoint</strong>: trivial (we've done it five times now; each swap is a one-line URL change).</li>
+<li><strong>Corral re-architecture (optional Path B)</strong>: a multi-year project, separate funding.</li>
+</ul>
+<h2 id="what-this-document-does-not-do">What this document does NOT do</h2>
+<ul>
+<li>Solve the <strong>organizational</strong> question of who owns the new schema. Corral has an owner; LT Info has an owner; this would need a clear assignment.</li>
+<li>Solve the <strong>funding</strong> question. Phase 1 alone is multiple staff-weeks.</li>
+<li>Solve the <strong>timing</strong> question. Cumulative accounting cycles continue; the migration can't be a hard cutover.</li>
+</ul>
+<p>But the architectural answer is straightforward once it's written down. <strong>Every reporting question is a query over 8 tables.</strong> Everything else - the snapshots, the spreadsheets, the per-cycle scrambles - is what happens when you don't have the tables.</p>
+<h2 id="recommendation">Recommendation</h2>
+<ol>
+<li><strong>Circulate this document</strong> for review by the analyst, the cumulative-accounting program lead, the IT/Corral owner, and TRPA leadership.</li>
+<li><strong>Spec the schema formally</strong> as DDL in this repo (<code>erd/canonical_schema_ddl.sql</code>), based on feedback from step 1.</li>
+<li><strong>Stand up a sandbox database</strong> with the schema and load Layer 4's 2,600 rows as a proof-of-concept. Build one view (<code>v_AllocationsBalances</code> is the smallest) and confirm it reproduces Layer 10 exactly.</li>
+<li><strong>From there, the migration is incremental.</strong> Each backfill phase delivers one more layer as a view; each cutover retires one more snapshot.</li>
+</ol>
+<p>The unblock is committing to the schema. The work that follows is mechanical.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

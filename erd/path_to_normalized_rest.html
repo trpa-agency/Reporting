@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>path_to_normalized_rest — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html" class="active">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="path-to-normalized-rest-data-diagnosis-asks">Path to normalized REST data - diagnosis + asks</h1>
+<p>Written 2026-05-15 after receiving the analyst's <code>AllocationsBalances_May2026.xlsx</code>. Captures why the dashboards keep depending on snapshot spreadsheets, what would have to change to fix it, and the specific asks of the analyst + TRPA Engineering / IT to get there.</p>
+<h2 id="the-pattern-were-stuck-in">The pattern we're stuck in</h2>
+<p>Every cumulative-accounting cycle, the analyst sends a fresh xlsx (or several). The xlsx contains pre-aggregated summary numbers - the "right" answers for residential allocated, RBU jurisdiction pool, CFA unreleased, etc. The dashboards then either (a) embed those numbers as constants in the HTML or (b) approximate them by computing against the row-level data the REST service does publish.</p>
+<p>Both modes are wrong. Mode (a) means the dashboards go stale the moment the xlsx is out of date. Mode (b) means the dashboards disagree with the analyst's published figures - sometimes by a lot. The RBU discovery on 2026-05-15 is the canonical example: dashboard read 379 allocated from layer 5; analyst's xlsx says 1,260. Both came from the same Corral data; the difference is which field you trust and how you derive cumulative-allocated.</p>
+<p>The pattern is structural, not a personal failing. The analyst is doing the right thing by sending the data in the form he produces it. The fix is moving the derivation out of his Excel and into the database, where it can be queried instead of refreshed.</p>
+<h2 id="why-this-hasnt-happened-yet">Why this hasn't happened yet</h2>
+<p>Three blockers, in priority order.</p>
+<h3 id="1-critical-fields-arent-on-the-rest-surface">1. Critical fields aren't on the REST surface</h3>
+<p>The cumulative-accounting summary needs a per-allocation <code>Status</code> (Allocated / In Pool / TRPA Pool / Unreleased) and a per-row source attribution (1987 RP / 2012 RP). Neither is on layer 4 today. The grid (2,600 rows) is published but without the classification that makes the summary computable. Without <code>Status</code>, the dashboard has no way to count "how many are still in the jurisdiction pool" - so it either reads a CSV the analyst built outside the REST service or it embeds a hardcoded count.</p>
+<p>Similarly for <code>AllocationsBalances</code> layer 10 (the one this cycle's xlsx normalizes into): the row-level inputs to those numbers live across layers 3, 4, 5, 6, and 7, but the joins + filters that produce the analyst's totals aren't documented or implemented anywhere queryable. Layer 10 itself is just a snapshot of the answer, not a derivation.</p>
+<h3 id="2-field-semantics-are-undocumented">2. Field semantics are undocumented</h3>
+<p>Layer 5 (<code>Cumulative_Accounting/MapServer/5</code>, pool balance report) exposes two count-like fields per pool: <code>BalanceRemaining</code> and <code>ApprovedTransactionsQuantity</code>. The 2026-05-15 RBU experiment confirms <code>BalanceRemaining</code> means "still in pool, unassigned" (it sums correctly with the analyst's jurisdiction-pool + TRPA-pool tallies). But <code>ApprovedTransactionsQuantity</code> does <strong>not</strong> mean cumulative-allocated - the dashboard read it as 379 for RBU, vs the analyst's 1,260. It evidently means something narrower (recent transactions? active reservations?). No documentation accompanies the layer, so every consumer has to reverse-engineer it.</p>
+<p>This is a problem because consumers will get it wrong silently. The right derivation (<code>Total − BalanceRemaining − Unreleased = AllocatedToPrivate</code>) works for now but depends on knowing the field semantics; the moment a new consumer comes along and trusts the field name, they get a wrong number.</p>
+<h3 id="3-the-analysts-derivations-live-in-excel-not-sql">3. The analyst's derivations live in Excel, not SQL</h3>
+<p>The analyst is reconciling across Accela, Corral (the cumulative-accounting source-of-record database), the LT Info webservices, and parcel registry data. He's the abstraction layer. His Excel files encode logic like "sum these pools but exclude these statuses" or "subtract banked from issued before computing allocated" - logic that doesn't exist in any single database view today.</p>
+<p>Until that logic is migrated into a queryable artifact (a database view, a stored procedure, an ETL output), every dashboard refresh requires him to regenerate the xlsx by hand. That's the bottleneck.</p>
+<h2 id="what-normalized-rest-actually-means">What "normalized REST" actually means</h2>
+<p>The goal is: every dashboard reads row-level data from the REST service and computes its own summaries client-side. No xlsx in the loop. The analyst's role shifts from "produce the summary numbers" to "validate that the dashboards' computed summaries match expectations." When they don't match, the database (not the Excel file) gets fixed.</p>
+<p>Concretely, the end-state schema:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Today</th>
+<th>What it would carry in the end-state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 PDH</td>
+<td>LIVE row-level</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>3 Allocations 1987</td>
+<td>row-level, ~6,087 rows</td>
+<td>add <code>Status</code> field</td>
+</tr>
+<tr>
+<td>4 Allocations 2012</td>
+<td>row-level, 2,600 rows</td>
+<td>add <code>Status</code> field; add <code>SourcePlanYear</code> tagging the 488 unreleased reserve vs the 2,112 issued</td>
+</tr>
+<tr>
+<td>5 Pool Balance Report</td>
+<td>aggregated per-pool</td>
+<td>add formal field documentation; tag pools by SourcePlanYear (1987 / 2012); rename <code>ApprovedTransactionsQuantity</code> or add a CumulativeAllocated companion field</td>
+</tr>
+<tr>
+<td>6 Transactions</td>
+<td>row-level</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>7 Banked Rights</td>
+<td>row-level but disagrees with Corral 71% of the time</td>
+<td>reconcile + document the discrepancy</td>
+</tr>
+<tr>
+<td><strong>10 AllocationsBalances</strong></td>
+<td>proposed (snapshot of the xlsx)</td>
+<td>downgrade to a database VIEW that derives the same numbers from layers 3/4/5/7, removing the snapshot dependency entirely</td>
+</tr>
+</tbody>
+</table>
+<p>Layer 10 as a view (not a snapshot) is the eventual target. The snapshot is a stepping-stone: ship it now to unblock dashboards, but build the view in parallel so we can swap it out without changing the API contract.</p>
+<h2 id="asks-of-the-analyst">Asks of the analyst</h2>
+<p>The analyst's job for the next two weeks is to share enough of his methodology that we can replicate it in SQL or Python. Specific asks:</p>
+<ol>
+<li>
+<p><strong>For each metric on <code>AllocationsBalances_May2026.xlsx</code></strong>, share the source query, Excel formula, or manual calculation that produced it. Example: "AllocatedToPrivate (RES, 2012 RP) = 839" - what data did you sum, with what filters, from what database/view? If it's a Corral SQL query, share the SQL. If it's an Excel SUMIFS, share the formula. If it's reconciled by hand, describe the reconciliation.</p>
+</li>
+<li>
+<p><strong>Define <code>Status</code> for an allocation row.</strong> When you classify an allocation grid row as Allocated / In Pool / TRPA Pool / Unreleased, what fields drive that classification? Is it a single column in Corral, or is it derived from multiple fields (e.g., presence of an APN, assignment date, etc.)?</p>
+</li>
+<li>
+<p><strong>Define <code>Source</code> for the 1987 vs 2012 split.</strong> Is there a field in Corral that says "this allocation came from the 1987 RP authorization" vs "the 2012 RP authorization"? Or is it derived from pool membership / year-issued / something else?</p>
+</li>
+<li>
+<p><strong>Define "Reserved, not constructed"</strong> on the Tracker (section iii). Is this <code>AllocatedToPrivate − PDH on-the-ground built</code>? Some other derivation?</p>
+</li>
+<li>
+<p><strong>Cadence of the xlsx.</strong> Monthly, quarterly, year-end? Drives whether the staging-into-SDE step is automated or done by hand on receipt.</p>
+</li>
+<li>
+<p><strong>Layer 7 <code>BankedQuantity</code> discrepancy.</strong> 71% of (APN, commodity) pairs in layer 7 disagree with the Corral <code>pci.BankedQuantity</code> table. Walkthrough scheduled - need ~30 min to triage the flag taxonomy in <code>data/qa_data/banked_reconciliation_findings.csv</code>.</p>
+</li>
+</ol>
+<p>None of these are asks for new data. Every one is "what's already in your head or Excel file - help us write it down so the database can reproduce it."</p>
+<h2 id="asks-of-trpa-engineering-it">Asks of TRPA Engineering / IT</h2>
+<p>These are the database / publishing changes that have to happen for the analyst's hand-work to become automatable. Roughly priority-ordered.</p>
+<ol>
+<li>
+<p><strong>Add <code>Status</code> field to layer 4</strong> (the 2012 allocation grid). Allowed values: <code>Allocated</code>, <code>In Pool</code>, <code>TRPA Pool</code>, <code>Unreleased</code>. The classification rules come from the analyst (ask #2 above). Without this field, allocation-tracking has to read a CSV.</p>
+</li>
+<li>
+<p><strong>Add <code>Status</code> field to layer 3</strong> (the 1987 allocations). Same idea, derived from whatever Corral uses. May be simpler since most are <code>Allocated</code> by definition.</p>
+</li>
+<li>
+<p><strong>Document layer 5 field semantics formally.</strong> A field-level README on the layer itself or in the GIS metadata. Minimum: a one-sentence definition of <code>BalanceRemaining</code>, <code>ApprovedTransactionsQuantity</code>, <code>PreviousReleases</code>, <code>Carryover</code>, <code>OneTimeReleases</code> per the LT Info webservice schema. If <code>ApprovedTransactionsQuantity</code> is not cumulative-allocated, say what it is.</p>
+</li>
+<li>
+<p><strong>Build the <code>AllocationsBalances</code> view as a database view</strong> (not a snapshot table). Once the analyst documents his derivation (ask #1 above), translate it to a SQL view in the Enterprise GDB that derives the same 12 rows from layers 3/4/5/7 in real time. Replaces layer 10 snapshot with layer 10 view; no change to the REST API contract for consumers.</p>
+</li>
+<li>
+<p><strong>Tag layer 5 pools by <code>SourcePlanYear</code></strong> (1987 / 2012). Currently inferable from pool name (e.g., "TRPA 2012 Regional Plan Allocation"), but fragile. Adding a field makes the per-source split queryable.</p>
+</li>
+<li>
+<p><strong>Reconcile layer 7 with Corral pci</strong>. Per the 2026-05-13 reconciliation, the stored <code>pci.BankedQuantity</code> field is the root cause of drift between layer 7 and the analyst's tally. Either fix the stored field or replace it with a derived computation in the layer 7 ETL.</p>
+</li>
+</ol>
+<h2 id="the-intermediate-move-what-were-doing-this-cycle">The intermediate move (what we're doing this cycle)</h2>
+<p>Until the asks above land, we're shipping the snapshot path:</p>
+<ol>
+<li>The analyst's xlsx normalizes into 12 rows (<code>data/processed_data/allocations_balances.csv</code>).</li>
+<li>Those 12 rows load into SDE as <code>dbo.AllocationsBalances</code> and publish as layer 10.</li>
+<li>Dashboards repoint from their current CSV/hardcoded values to layer 10.</li>
+<li>When the analyst sends a refreshed xlsx, we re-run the converter, re-load SDE, dashboards pick up the new figures automatically.</li>
+</ol>
+<p>This is a Band-Aid. It removes the per-dashboard hardcoded values and replaces "the analyst said 1,260 in an email" with "layer 10 returns 1,260 because the analyst's xlsx says so." Better than today; not the goal. The goal is layer 10 becomes a view derived from layers 3/4/5/7, and the xlsx stops being part of the pipeline.</p>
+<h2 id="files-referenced">Files referenced</h2>
+<ul>
+<li><code>data/from_analyst/AllocationsBalances_May2026.xlsx</code> - the snapshot</li>
+<li><code>data/processed_data/allocations_balances.csv</code> + <code>.json</code> - normalized form</li>
+<li><code>parcel_development_history_etl/scripts/convert_allocations_balances.py</code> - converter</li>
+<li><code>erd/allocations_balances_layer.md</code> - schema + publishing plan for the snapshot layer</li>
+<li><code>data/qa_data/dashboard_data_lineage.md</code> - per-dashboard data source audit</li>
+<li><code>data/qa_data/banked_reconciliation_summary.md</code> - layer 7 vs Corral findings</li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>
