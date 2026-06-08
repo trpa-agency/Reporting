@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>system_of_record_roadmap — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html" class="active">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="roadmap-retire-the-hand-crafted-xlsx">Roadmap: retire the hand-crafted xlsx</h1>
+<blockquote>
+<p><strong>Status: the architecture - decided, and partly built.</strong> The
+<code>Cumulative_Accounting</code> REST service is live on maps.trpa.org with four
+populated layers. Companions: <a href="./questions_for_analyst.html"><code>questions_for_analyst.md</code></a>
+(open questions) and <a href="./regional_plan_allocations_service.html"><code>regional_plan_allocations_service.md</code></a>
+(the 1987-baseline / pool-balance service spec). The earlier <code>target_schema.md</code>
+proposal - new tables resident inside Corral - is superseded; see <a href="./_archive/"><code>_archive/</code></a>.</p>
+</blockquote>
+<h2 id="the-goal">The goal</h2>
+<p>Every data element the dashboards show traces to a <strong>system of record</strong>. The
+analyst stops hand-assembling spreadsheets each accounting cycle. "By hand" is
+acceptable only where a human genuinely <em>is</em> the system of record - and even
+then, into a structured, validated, versioned store, not a free-form xlsx.</p>
+<h2 id="why-it-matters-the-fragility-chain">Why it matters - the fragility chain</h2>
+<p>Today every cumulative-accounting dashboard sits on top of this chain:</p>
+<pre><code>analyst hand-assembles xlsx  -&gt;  converter script  -&gt;  static JSON/CSV  -&gt;  dashboard fetch
+        ^^^^^^^^^^^^^^^^^^^                                                              
+        the fragile root
+</code></pre>
+<p>The converter -&gt; JSON -&gt; dashboard half is reproducible and reasonably robust.
+The first step is not: it is a person, once per cycle, copying numbers out of
+LT Info reports and historical files into a spreadsheet by hand. Until that step
+is gone, nothing downstream is truly robust - a typo, a stale pull, or a skipped
+cycle silently propagates to every dashboard.</p>
+<h2 id="three-kinds-of-hand-crafted-artifact">Three kinds of hand-crafted artifact</h2>
+<p>Not everything can be "automated away." Sorting the inputs into three types is
+what makes the roadmap tractable:</p>
+<ul>
+<li><strong>Type A - a system already has it; the analyst is a manual courier.</strong>
+  The data lives in LT Info or Corral. The analyst manually pulls a report or
+  runs an export and drops the file in a folder. <strong>Fix = plumbing:</strong> a scheduled
+  fetch of the live source.</li>
+<li><strong>Type B - Corral has the raw events, not the shape the dashboards need.</strong>
+  Corral holds <code>TdrTransaction</code> and friends, but not a materialized
+  "X assigned / Y remaining, by year, by jurisdiction" view. <strong>Fix = build the
+  views/tables</strong> in the TRPA Enterprise GDB.</li>
+<li><strong>Type C - a human genuinely is the system of record.</strong>
+  QA-correction rationale; the 1987 Plan baseline (predates the tracking
+  system). No upstream system can generate these. <strong>Fix is not automation</strong> -
+  it is giving the analyst a structured, validated, versioned data-entry
+  surface (a reference table + a form) instead of a free-form spreadsheet. Still
+  "by hand," but <em>into a system</em>.</li>
+</ul>
+<h2 id="inventory-every-analyst-delivered-input-today">Inventory - every analyst-delivered input today</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Feeds</th>
+<th>What it really is</th>
+<th>System of record</th>
+<th>Type</th>
+<th>Migration path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>All Regional Plan Allocations Summary.xlsx</code></td>
+<td>tahoe-development-tracker, pool-balance-cards (via <code>convert_regional_plan_allocations.py</code>)</td>
+<td>hand-compiled: 2012-era pulled from the LT Info pool balance report, 1987-era hard-coded from the 2012 RP Update Analysis</td>
+<td>LT Info pool balance report (2012) + the 1987 baseline reference (Type C)</td>
+<td>A + C</td>
+<td>1987 half is the <code>Allocations 1987 Regional Plan</code> layer 3 (live); 2012 half is interim-loaded as <code>Development Right Pool Balance Report</code> layer 5 (live); the staging ETL refreshes layer 5 from <code>GetDevelopmentRightPoolBalanceReport</code></td>
+</tr>
+<tr>
+<td><code>Additional Development as of April2026.xlsx</code></td>
+<td>(retired with public-allocation-availability)</td>
+<td>a pull of the LT Info pool balance report</td>
+<td>LT Info <code>GetDevelopmentRightPoolBalanceReport</code></td>
+<td>A</td>
+<td>folded into layer 5 (above); no separate consumer remains</td>
+</tr>
+<tr>
+<td><code>residentialAllocationGridExport_fromAnalyst.xlsx</code></td>
+<td>allocation-tracking (via <code>convert_allocation_grid.py</code>)</td>
+<td>an <strong>export</strong> from the LT Info allocation grid; the analyst exports + drops it manually</td>
+<td>LT Info <code>ResidentialAllocation</code> / the allocation grid</td>
+<td>A</td>
+<td>interim done: the CSV is live as <code>Cumulative_Accounting</code> layer 4, "Residential Allocations 2012 Regional Plan"; target: the nightly staging ETL refreshes that layer from a new LT Info allocation-grid endpoint</td>
+</tr>
+<tr>
+<td><code>CFA_TAU_allocations.csv</code></td>
+<td>allocation-tracking Commercial/Tourist tabs (fetched off a GitHub branch URL)</td>
+<td>CFA + TAU allocation transactions</td>
+<td>LT Info / Corral CFA + TAU allocations</td>
+<td>A</td>
+<td>same live source as the allocation grid, via the LT Info staging ETL</td>
+</tr>
+<tr>
+<td><code>2025 Transactions and Allocations Details.xlsx</code></td>
+<td>residential_units_inventory (PDH ETL)</td>
+<td>per-APN TDR transaction detail</td>
+<td>Corral <code>TdrTransaction</code> family</td>
+<td>A / B</td>
+<td>the existing <code>Development_Rights_Transacted_and_Banked</code> service / LT Info transaction web services</td>
+</tr>
+<tr>
+<td><code>FINAL RES SUMMARY 2012 to 2025.xlsx</code></td>
+<td>residential-additions-by-source (inlined; provenance only)</td>
+<td>Summary sheet hand-rolled; Residential sheet is per-APN year-by-year</td>
+<td>Corral transactions + the PDH feature class</td>
+<td>B</td>
+<td>derived from the PDH layer + the transaction services</td>
+</tr>
+<tr>
+<td><code>Final CFA Tracking 2025.xlsx</code>, <code>Final TAU Tracking 2025.xlsx</code>, <code>Final2026_*.csv</code></td>
+<td>the PDH ETL (<code>config.py</code> CSV inputs)</td>
+<td>per-APN year-by-year commodity tracking</td>
+<td>Corral + county assessor, reconciled by the analyst</td>
+<td>B</td>
+<td>the PDH pipeline reading the <code>Parcel_Development_History</code> store directly</td>
+</tr>
+<tr>
+<td><code>OriginalYrBuilt.xlsx</code> / <code>original_year_built.csv</code></td>
+<td><code>build_2025_yrbuilt.py</code> -&gt; genealogy_solver</td>
+<td>APN -&gt; original year built lookup</td>
+<td>county assessor records</td>
+<td>A</td>
+<td>a recurring county-assessor extract; folded into PDH + Residential Unit Inventory as <code>ORIGINAL_YEAR_BUILT</code></td>
+</tr>
+<tr>
+<td><code>CA Changes breakdown.xlsx</code></td>
+<td>qa-change-rationale (via <code>notebooks/04_load_ca_changes.ipynb</code>)</td>
+<td>the analyst's master log of QA correction decisions + rationale</td>
+<td><strong>the analyst</strong> - no system generates QA judgment</td>
+<td>C</td>
+<td>a structured <code>QaCorrectionDetail</code> table + a data-entry form (intake surface still an open decision)</td>
+</tr>
+<tr>
+<td><code>Cumulative Accounting 2026 Report.pptx</code></td>
+<td>the report deliverable itself</td>
+<td>output, not input</td>
+<td>n/a</td>
+<td>(output)</td>
+<td>eventually generate report figures from the dashboards; out of immediate scope</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-target-architecture">The target architecture</h2>
+<p>The end state is <strong>layered</strong>, and every arrow points one way. Upstream systems of
+record feed a nightly ETL; the ETL materializes the <code>Cumulative_Accounting</code> layers
+in the TRPA Enterprise GDB; those publish as ESRI REST services on maps.trpa.org;
+the dashboards read only from there. No dashboard calls LT Info directly, and no
+dashboard ever reads a hand-assembled file.</p>
+<div class="mermaid">
+flowchart TD
+    subgraph inputs[&quot;Inputs - upstream systems of record&quot;]
+        ltinfo[&quot;LT Info web services&lt;br/&gt;Type A - allocation grid,&lt;br/&gt;pool balance report&quot;]
+        corral[&quot;Corral&lt;br/&gt;Type B - TdrTransaction family,&lt;br/&gt;the raw events&quot;]
+        assessor[&quot;County assessor extract&lt;br/&gt;Type A - original year built&quot;]
+        refseed[&quot;RegionalPlanCapacity&lt;br/&gt;Type C seed - 1987 baseline, frozen&quot;]
+        qaform[&quot;QA-correction intake form&lt;br/&gt;Type C - the analyst&#x27;s QA judgment&quot;]
+    end
+
+    etl[&quot;Nightly ETL&lt;br/&gt;materialize views, reconcile,&lt;br/&gt;fail loudly on drift&quot;]
+
+    subgraph sql[&quot;TRPA Enterprise GDB - published as the Cumulative_Accounting service&quot;]
+        ledger[&quot;Parcel Development History&quot;]
+        drawdown[&quot;Tahoe APN Genealogy&quot;]
+        snapshot[&quot;Residential Unit Inventory&quot;]
+        changeevent[&quot;Allocations 1987 Regional Plan&lt;br/&gt;+ LTInfo_ staged tables (ahead)&quot;]
+    end
+
+    rest[&quot;ESRI REST services&lt;br/&gt;single dashboard-facing source&quot;]
+    dashboards[&quot;Cumulative-accounting dashboards&quot;]
+
+    ltinfo --&gt; etl
+    corral --&gt; etl
+    assessor --&gt; etl
+    refseed --&gt; etl
+    qaform --&gt; etl
+    etl --&gt; ledger
+    etl --&gt; drawdown
+    etl --&gt; snapshot
+    etl --&gt; changeevent
+    ledger --&gt; rest
+    drawdown --&gt; rest
+    snapshot --&gt; rest
+    changeevent --&gt; rest
+    rest --&gt; dashboards
+</div>
+
+<p>Read against the fragility chain above, the hand-assembled xlsx is simply <em>gone</em> -
+nothing in this picture is a person copying numbers into a spreadsheet. The analyst
+still appears, but only as the QA-correction intake form: a structured surface, the
+Type C case. Phase 1 (done) stood up the TRPA-owned layer; Phase 2 (underway) builds
+the LT Info staging side and repoints the consumers - see the phases below.</p>
+<h2 id="the-migration-phased">The migration, phased</h2>
+<p><strong>Phase 0 - done.</strong> The converter pattern: hand xlsx -&gt; tidy JSON/CSV -&gt;
+dashboard fetch. An interim state - reproducible from the xlsx onward, but the
+hand-assembly step stayed.</p>
+<p><strong>Phase 1 - done.</strong> The architecture is decided and the TRPA-owned layer is
+built. Two valid sources: the <strong>TRPA Enterprise Geodatabase</strong> (published as REST
+on maps.trpa.org) and <strong>LT Info web services</strong> (the only path for Corral-origin
+data). The <code>Cumulative_Accounting</code> REST service is <strong>live</strong> with four populated
+layers - Parcel Development History, Tahoe APN Genealogy, Residential Unit
+Inventory, and Allocations 1987 Regional Plan (the old
+<code>regional_plan_1987_baseline.csv</code> is now a real table). The tables live in the
+TRPA Enterprise GDB - <strong>no Corral write access needed</strong>; the ETL reads Corral
+via LT Info and writes to the TRPA SDE.</p>
+<p><strong>Phase 2 - underway.</strong> Repoint consumers off local files onto the service, and
+build the LT Info side. Done: the genealogy converter
+(<code>build_genealogy_solver_data.py</code>) reads the live service; the Buildings
+Inventory FC build (<code>build_buildings_inventory_fc.py</code>) is written, pending upload
+to the service; the analyst's allocation-grid CSV is interim-loaded as
+<code>Cumulative_Accounting</code> layer 4, "Residential Allocations 2012 Regional Plan";
+the pool balance report is interim-loaded as layer 5, "Development Right Pool
+Balance Report"; the 3 transaction/banking layers (6 Development Right
+Transactions, 7 Banked Development Rights, 8 Transacted and Banked
+Development Rights) are live; the nightly LT Info staging ETL
+(<code>scripts/stage_ltinfo_allocations.py</code>) is a generic 4-pipeline runner
+refreshing layers 5/6/7/8 (layer 4 stub awaits the LT Info grid endpoint).
+The older <code>Development_Rights_Transacted_and_Banked</code> REST service is being
+deprecated (it was a tagged copy of the same data). The Banked column has
+been added to the dashboards per the UX review (Tracker gauge sub-lines and
+allocation-tracking row annotations, both live from layer 7).
+<code>Cumulative_Accounting/MapServer/0</code> is now established as the on-the-ground
+system of record: the Tahoe Development Tracker (renamed from
+regional-capacity-dial) reads basin-wide existing inventory (Residential
+Units / Commercial Floor Area / Tourist Accommodation Units) by chained
+<code>MAX(YEAR)</code> then sum-by-commodity, giving 49,018 / 6,583,769 sq ft / 10,761
+at YEAR=2025. The <code>GetDevelopmentRightPoolBalanceReport</code> field semantics
+question (Phase-2 blocker) is now partially resolved empirically via
+<code>validate_layer5_mapping.py</code>: <code>BalanceRemaining == json.not_assigned</code> exact
+for RBU/CFA/TAU at the commodity-total level, residential off by exactly
+770 (the unreleased allocations not in the pool balance report). Ahead:
+build the SDE combine view that UNIONs layers 3 + 5 into the dashboards'
+shape, repoint the remaining converters and dashboards, walk the analyst
+through <code>banked_reconciliation_findings.csv</code> to triage LT Info data-quality
+issues in the bank, and a structured QA-correction intake surface.</p>
+<p><strong>Phase 3 - ahead.</strong> Automation and hardening: scheduled refresh, freshness
+monitoring, reconciliation that fails loudly, schema-contract tests (below).</p>
+<h2 id="what-is-still-missing-for-robustness">What is still missing for robustness</h2>
+<p>Beyond "wire up a source," a robust portfolio needs:</p>
+<ol>
+<li>~~A live connection at all.~~ <strong>Addressed.</strong> The <code>Cumulative_Accounting</code>
+   service is live - dashboards can fetch the TRPA-owned data directly.</li>
+<li>~~The SQL tables.~~ <strong>Addressed.</strong> Four layers exist in the TRPA Enterprise
+   GDB and are published.</li>
+<li><strong>Validated reference tables.</strong> The 1987 baseline is now a real table; the
+   QA-correction intake is still a free-form file with no real home.</li>
+<li><strong>Confirmed field semantics.</strong> <em>Partially resolved empirically</em>
+   (<code>validate_layer5_mapping.py</code>, output in
+   <code>data/qa_data/layer5_mapping_validation.md</code>). <code>BalanceRemaining ==
+   json.not_assigned</code> is exact for RBU/CFA/TAU at the commodity-total level;
+   residential is off by exactly 770 (the unreleased allocations that live
+   in layer 4, not the pool balance report). <code>TotalDisbursements</code> is the
+   2012-era cumulative disbursed (Approved + Pending + Balance), NOT the
+   Regional Plan cap. Remaining open piece for the LT Info owner: how to
+   derive the 2012-era cap per RBU/CFA/TAU pool (residential is known: 2,600
+   = 1,830 issued + 770 unreleased). See <code>questions_for_analyst.md</code>.</li>
+<li><strong>Refresh automation + freshness monitoring.</strong> The converters and the staging
+   ETL run by hand. Robust = scheduled refresh + a "this source is N days stale" check.</li>
+<li><strong>Reconciliation that fails loudly.</strong> A real discrepancy already surfaced
+   (TAU pool rows summing to 395 vs a stated 400). That class of thing should
+   block a refresh / page someone, not pass silently.</li>
+<li><strong>Schema-contract tests.</strong> If LT Info or Corral renames or drops a column,
+   the pipeline should fail an integration test, not silently emit wrong data.
+   The <code>area</code>-field publish quirk on the 1987-baseline table (since fixed by a
+   rename to <code>jurisdiction</code>) was a real example of the class.</li>
+<li>~~Auth / CORS for a public page.~~ <strong>Addressed for the TRPA-owned data.</strong> The
+   <code>Cumulative_Accounting</code> REST service is the TRPA-owned endpoint; the residual
+   concern is the LT Info-direct feed, which the staging ETL removes.</li>
+</ol>
+<h2 id="dependencies-the-asks">Dependencies - the asks</h2>
+<p>Retiring the hand xlsx is not purely an internal repo task. Still needed:</p>
+<ul>
+<li><strong>The LT Info team</strong> to confirm the <code>GetDevelopmentRightPoolBalanceReport</code>
+  field semantics and to expose a residential allocation grid endpoint - the
+  reverse-engineered SQL spec is ready to hand them.</li>
+<li><strong>A decision on the QA-correction intake surface</strong> - a form over a table vs
+  a maintained reference table - so <code>CA Changes breakdown.xlsx</code> has a real home.</li>
+<li><strong>A recurring county-assessor extract</strong> for original-year-built data.</li>
+<li><strong>A scheduled-job host</strong> for the nightly staging ETL, freshness monitoring,
+  and reconciliation alerting.</li>
+<li><strong>SDE field fixes</strong> on the live service - the <code>area</code>-field rename is done
+  (now <code>jurisdiction</code>); the minor type quirks remain; see <code>questions_for_analyst.md</code>.</li>
+</ul>
+<p>"Corral write access" is no longer on this list: the new tables live in the TRPA
+Enterprise GDB, which TRPA controls end to end.</p>
+<h2 id="bottom-line">Bottom line</h2>
+<p>The end state is <strong>layered</strong>, and it is now partly real: a TRPA-owned layer (the
+<code>Cumulative_Accounting</code> service, live) is the dashboard-facing source; LT Info
+web services are <em>inputs</em> to the nightly ETL that will populate the staged side.
+The analyst's role shrinks from "assemble the spreadsheets" to "maintain the
+genuinely-human inputs (QA judgment) through a structured form" - the realistic,
+correct reading of "stop doing things by hand."</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

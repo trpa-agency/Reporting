@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>regional_plan_allocations_service — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html" class="active">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="future-state-spec-regional-plan-allocations-web-service">Future-state spec: Regional Plan Allocations web service</h1>
+<blockquote>
+<p><strong>Status: Active - the pool-balance sibling to
+<a href="./residential_allocation_grid_service.html"><code>residential_allocation_grid_service.md</code></a>.</strong>
+Companion to <a href="./system_of_record_roadmap.html"><code>system_of_record_roadmap.md</code></a>
+(the portfolio plan). A recommendation, not DDL - a starting point for the LT
+Info owner to validate against the live service.</p>
+</blockquote>
+<h2 id="why-this-doc-exists">Why this doc exists</h2>
+<p>The cumulative-accounting dashboards (<code>tahoe-development-tracker</code>,
+<code>allocation-tracking</code>, <code>pool-balance-cards</code>, <code>public-allocation-availability</code>)
+need allocation data split by <strong>plan era</strong> (1987 / 2012 / combined) with
+<strong>assigned vs not-assigned</strong> status, by jurisdiction, for all four commodities
+(RES / RBU / CFA / TAU).</p>
+<p>Today that data path is fully manual:</p>
+<ol>
+<li>The analyst hand-assembles <code>data/from_analyst/All Regional Plan Allocations Summary.xlsx</code>
+   from the LT Info pool balance report <strong>plus hard-coded 1987 Plan figures</strong>.</li>
+<li><code>parcel_development_history_etl/scripts/convert_regional_plan_allocations.py</code>
+   converts that xlsx to <code>data/processed_data/regional_plan_allocations.json</code>.</li>
+<li>The dashboards fetch the JSON.</li>
+</ol>
+<p>Every accounting cycle repeats step 1 by hand. This doc defines what replaces
+steps 1-2 so the dashboards self-refresh from the <code>Cumulative_Accounting</code>
+service.</p>
+<h2 id="what-the-service-must-return">What the service must return</h2>
+<p>The shape is pinned down by <code>regional_plan_allocations.json</code> (see the converter
+for the exact JSON structure). In tabular terms:</p>
+<table>
+<thead>
+<tr>
+<th>Grain</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>commodity x pool/jurisdiction x plan-era</td>
+<td><code>RegionalPlanMaximum</code>, <code>NotAssigned</code>, <code>AssignedToProjects</code></td>
+</tr>
+<tr>
+<td>residential x jurisdiction x year (1986-2026)</td>
+<td><code>Released</code>, <code>Assigned</code>, <code>NotAssigned</code>, <code>Unreleased</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>plan-era</code> is one of <code>1987</code>, <code>2012</code>, <code>combined</code> (combined = 1987 + 2012).</p>
+<h2 id="the-fundamental-split-2012-era-is-live-1987-era-is-frozen">The fundamental split: 2012-era is live, 1987-era is frozen</h2>
+<p>The data comes from two places, and only one of them is live. Phase 1 already
+stood up the frozen half as a published table.</p>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2012-era pool balances - assigned / not-assigned, by pool x commodity x jurisdiction</td>
+<td>LT Info <code>GetDevelopmentRightPoolBalanceReport</code> web service</td>
+<td>live service; consume via the staging ETL</td>
+</tr>
+<tr>
+<td>2012-era residential by-year (2013-2026)</td>
+<td><code>Cumulative_Accounting</code> layer 4 "Residential Allocations 2012 Regional Plan" - carries <code>IssuanceYear</code> per allocation</td>
+<td>live (the allocation-grid interim load; the grid ETL keeps it fresh)</td>
+</tr>
+<tr>
+<td><strong>1987 Plan per-jurisdiction maxima + status</strong></td>
+<td><code>Cumulative_Accounting</code> layer 3 "Allocations 1987 Regional Plan" - already a published table</td>
+<td>live (Type C frozen reference - the analyst's 1987 baseline, no upstream system)</td>
+</tr>
+<tr>
+<td><strong>1987-era residential by-year (1986-2012)</strong></td>
+<td>the same 1987 frozen reference</td>
+<td>confirm it is in layer 3 or needs a sibling reference table</td>
+</tr>
+<tr>
+<td><strong>Per-era Regional Plan Maximum (the policy caps)</strong></td>
+<td>TRPA Code + the regional plan documents (8,687 RES / 2,000 RBU / 400 TAU / 1,000,000 CFA)</td>
+<td>frozen reference values</td>
+</tr>
+</tbody>
+</table>
+<p>The analyst's note in the source xlsx says it directly: the 1987 Plan figures,
+"especially pre-2012 allocations, are not currently in LT Info." No Corral query
+can produce the 1987 half. So the service is always <strong>live 2012-era data UNION a
+frozen 1987-era reference</strong> - and the frozen half (layer 3) already exists. The
+<code>RegionalPlanCapacity</code> seed-table idea from the earlier draft of this doc is
+realized: layer 3 <em>is</em> that seed table, published.</p>
+<h2 id="the-existing-lt-info-service-reuse-do-not-rebuild">The existing LT Info service - reuse, do not rebuild</h2>
+<p><code>https://www.laketahoeinfo.org/WebServices/GetDevelopmentRightPoolBalanceReport/JSON/&lt;token&gt;</code>
+already returns a clean 54-record JSON array of <strong>2012-era</strong> pool balances:</p>
+<pre><code class="language-jsonc">{ &quot;DevelopmentRightPoolName&quot;: &quot;Residential Allocation - Placer County&quot;,
+  &quot;DevelopmentRight&quot;: &quot;Residential Allocation&quot;,
+  &quot;Jurisdiction&quot;: &quot;Placer County, CA (PLCO)&quot;,
+  &quot;TotalDisbursements&quot;: 558, &quot;ApprovedTransactionsQuantity&quot;: 100,
+  &quot;PendingTransactionQuantity&quot;: 116, &quot;BalanceRemaining&quot;: 342 }
+</code></pre>
+<p>It covers pool x commodity x jurisdiction for RES / RBU / CFA / TAU. <strong>What it
+does not have:</strong> the 1987-vs-2012 split, the per-era Regional Plan Maximum, or
+the residential by-year series - those are the frozen-reference gaps above. The
+new service does not recompute 2012-era balances from raw Corral; it leans on
+this existing service.</p>
+<h2 id="how-it-gets-to-the-dashboards">How it gets to the dashboards</h2>
+<p>Same pattern as the residential allocation grid: the nightly LT Info staging ETL
+does the pull, a SQL view does the combine.</p>
+<ol>
+<li><strong>Stage.</strong> <code>stage_ltinfo_allocations.py</code> pulls <code>GetDevelopmentRightPoolBalanceReport</code>,
+   normalizes the 54 records, and truncate+inserts an <code>LTInfo_PoolBalance</code> table
+   in the TRPA Enterprise GDB, stamped with a refresh timestamp.</li>
+<li><strong>Combine.</strong> A SQL view in the GDB UNIONs the three eras: <code>2012</code> from
+   <code>LTInfo_PoolBalance</code>, <code>1987</code> from the layer 3 table, <code>combined</code> =
+   <code>1987 + 2012</code> summed per commodity x jurisdiction.</li>
+<li><strong>Publish.</strong> The view publishes through the <code>Cumulative_Accounting</code> service,
+   alongside the existing layers.</li>
+<li><strong>Repoint.</strong> <code>convert_regional_plan_allocations.py</code> and the four dashboards
+   read the service instead of the hand-converted JSON; the manual xlsx step is
+   retired. <code>Additional Development as of April2026.xlsx</code> folds in here too - it
+   is the same pool balance report.</li>
+</ol>
+<pre><code class="language-sql">-- the combine view (sketch). LTInfo_PoolBalance = the staged 2012 data;
+-- Allocations_1987_Regional_Plan = layer 3, the frozen 1987 reference.
+SELECT Commodity, Jurisdiction, '2012' AS PlanEra,
+       RegionalPlanMaximum, NotAssigned, AssignedToProjects
+FROM   LTInfo_PoolBalance
+UNION ALL
+SELECT Commodity, Jurisdiction, '1987' AS PlanEra,
+       RegionalPlanMaximum, NotAssigned, AssignedToProjects
+FROM   Allocations_1987_Regional_Plan
+UNION ALL
+SELECT Commodity, Jurisdiction, 'combined' AS PlanEra,
+       SUM(RegionalPlanMaximum), SUM(NotAssigned), SUM(AssignedToProjects)
+FROM   ( /* the 1987 + 2012 rows above */ ) eras
+GROUP BY Commodity, Jurisdiction;
+</code></pre>
+<p>Mapping the web service's fields onto <code>RegionalPlanMaximum</code> / <code>NotAssigned</code> /
+<code>AssignedToProjects</code> is the <strong>one unconfirmed piece</strong> - see the open questions.
+The ETL must not ship until the LT Info owner confirms it.</p>
+<h2 id="the-residential-by-year-series">The residential by-year series</h2>
+<p>The earlier draft of this doc punted the by-year residential grain to a
+hypothetical Corral-resident table. It no longer needs one: layer 4 carries
+<code>IssuanceYear</code> per allocation, so the 2012-era by-year released series is
+<code>layer 4 GROUP BY jurisdiction, IssuanceYear</code>. The 1987-era by-year block
+(1986-2012) is part of the frozen reference. This is also what unblocks the
+per-year "metering" visualization deferred on the dashboards.</p>
+<h2 id="open-questions-for-the-lt-info-owner">Open questions for the LT Info owner</h2>
+<p>These gate the combine view - the ETL refresh itself ships without them.</p>
+<ol>
+<li><strong><code>GetDevelopmentRightPoolBalanceReport</code> field semantics.</strong> <em>Partially
+   resolved empirically</em> via <code>validate_layer5_mapping.py</code> (output in
+   <code>data/qa_data/layer5_mapping_validation.md</code>). Findings:<ul>
+<li><code>BalanceRemaining == json.not_assigned</code> is <strong>exact</strong> for RBU, CFA,
+  and TAU at the commodity-total level. <strong>Confirmed.</strong></li>
+<li>Residential is off by exactly <strong>770</strong> - the unreleased allocations
+  tracked in the residential allocation grid (layer 4), not in the pool
+  balance report. The combine view must add these back in for
+  residential.</li>
+<li><code>TotalDisbursements</code> is the 2012-era cumulative disbursed (Approved +
+  Pending + Balance), <strong>not</strong> the Regional Plan cap. The cap has to
+  come from layer 3 (1987 baseline) + a separate 2012-era reference.</li>
+<li><code>ApprovedTransactionsQuantity</code> is <strong>not</strong> equal to
+  <code>assigned_to_projects</code> because the latter rolls in 1987-era
+  assignments that live in layer 3.
+   <strong>Remaining open piece</strong>: how to derive the <strong>2012-era cap per
+   RBU/CFA/TAU pool</strong>? Empirical guess: 2012-era cap = <code>TotalDisbursements +
+   BalanceRemaining</code>. For residential the cap is known (2,600 = 1,830 issued
+   per layer 4 + 770 unreleased). For non-residential it needs LT Info
+   owner confirmation before the combine view publishes.</li>
+</ul>
+</li>
+<li><strong>"Assigned" definition.</strong> In the xlsx, "Assigned to Projects" - is that an
+   <code>ALLOCASSGN</code> transaction (allocation drawn to a parcel), or built-through-
+   permit-completion? The dashboards need the former; confirm.</li>
+<li><strong>1987 Plan source stability.</strong> Layer 3 is seeded from the "2012 Regional
+   Plan Update Analysis" file. Confirm that file is authoritative and stable
+   enough that layer 3 needs no per-cycle revision (the 1987 Plan is effectively
+   frozen).</li>
+<li><strong>Pool to plan-era mapping.</strong> The LT Info pools are the 2012-era pools.
+   Confirm no pool in the pool balance report represents 1987-era capacity (the
+   assumption: 1987 is entirely in layer 3, 2012 entirely in the LT Info
+   service).</li>
+<li><strong>TAU internal discrepancy.</strong> The current xlsx has a known gap: the TAU
+   status table jurisdiction rows sum to 395 but the summary says 400 (the
+   missing 5 is an "Unassigned to CPs" row that only appears in TAU's plan-era
+   table). The staging ETL should reconcile this and fail loud, not inherit it.</li>
+</ol>
+<h2 id="the-ask">The ask</h2>
+<p>Two parts, mirroring the residential allocation grid:</p>
+<ul>
+<li><strong>Interim - done.</strong> The pool balance report is loaded into the
+  <code>Cumulative_Accounting</code> REST service as <strong>layer 5, "Development Right Pool
+  Balance Report"</strong> (<code>Cumulative_Accounting/MapServer/5</code>) - the same seven
+  fields the LT Info service returns (<code>BalanceRemaining</code>,
+  <code>ApprovedTransactionsQuantity</code>, <code>TotalDisbursements</code>,
+  <code>PendingTransactionQuantity</code>, <code>Jurisdiction</code>, <code>DevelopmentRight</code>,
+  <code>DevelopmentRightPoolName</code>). The 1987 baseline already lives as layer 3.
+  The dashboards still consume <code>regional_plan_allocations.json</code> for the era
+  splits and the residential by-year metering (both derived from layers 3 + 4</li>
+<li>5); repoint when the combine view is published.</li>
+<li><strong>ETL - done.</strong> <code>parcel_development_history_etl/scripts/stage_ltinfo_allocations.py</code>
+  refreshes layer 5 from <code>GetDevelopmentRightPoolBalanceReport</code> nightly: fetch,
+  schema-verify, truncate+insert, stamp a refresh-log row. The script just
+  stages the 7 raw LT Info fields verbatim - field-semantics interpretation is
+  a downstream concern (the combine view + dashboards), not the ETL's. Default
+  write target is <code>STAGING_GDB</code>; repoint at an SDE path once direct SDE write
+  is wired in.</li>
+<li><strong>Target - combine view + dashboard repoint.</strong> Build the SDE combine view
+  that UNIONs layer 5 (2012-era) + layer 3 (1987-era) into the era-split shape
+  the dashboards consume, publish it through <code>Cumulative_Accounting</code>, then
+  repoint the converter and the dashboards. <strong>Gated on the field-semantics
+  confirmation above</strong> (this is where <code>BalanceRemaining</code> /
+  <code>ApprovedTransactionsQuantity</code> / <code>TotalDisbursements</code> get mapped to
+  <code>not_assigned</code> / <code>assigned_to_projects</code> / <code>regional_plan_maximum</code>; the wrong
+  mapping silently produces wrong numbers).</li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

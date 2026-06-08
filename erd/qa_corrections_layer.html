@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qa_corrections_layer — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html" class="active">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="qacorrections-new-cumulative_accounting-rest-layer">QaCorrections - new Cumulative_Accounting REST layer</h1>
+<p>Designed 2026-05-15. Pre-joined Events + Detail for the QA correction campaigns (2023 + 2026 + future rolling corrections). Closes 2 <code>REPO-CSV</code> data sources on the qa-change-rationale dashboard.</p>
+<h2 id="source">Source</h2>
+<ul>
+<li><strong>Inputs</strong>:</li>
+<li><code>data/qa_data/qa_change_events.csv</code> (5,925 rows, 13 fields)</li>
+<li><code>data/qa_data/qa_correction_detail.csv</code> (5,925 rows, 10 fields)</li>
+<li>Both are outputs of <code>notebooks/04_load_ca_changes.ipynb</code> (the upstream loader from the analyst's <code>CA Changes breakdown.xlsx</code>)</li>
+<li><strong>Converter</strong>: <code>scripts/convert_qa_corrections.py</code> joins on <code>ChangeEventID</code> (1:1) and emits a single flat table.</li>
+<li><strong>Cadence</strong>: irregular - new sweep campaigns add rows; rolling corrections add events outside the sweep cycles.</li>
+</ul>
+<h2 id="schema-joined">Schema (joined)</h2>
+<pre><code class="language-sql">CREATE TABLE dbo.QaCorrections (
+    ObjectID                       INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    ChangeEventID                  INT          NOT NULL,
+    RawAPN                         VARCHAR(15)  NOT NULL,
+    CanonicalAPN                   VARCHAR(15)  NOT NULL,
+    CommodityShortName             VARCHAR(40)  NOT NULL,
+    Year                           INT          NULL,
+    PreviousQuantity               FLOAT        NULL,
+    NewQuantity                    FLOAT        NULL,
+    Quantity_Delta                 INT          NULL,
+    ChangeSource                   VARCHAR(40)  NULL,
+    Rationale                      VARCHAR(500) NULL,
+    EvidenceURL                    VARCHAR(500) NULL,
+    RecordedBy                     VARCHAR(50)  NULL,
+    RecordedAt                     VARCHAR(40)  NOT NULL,
+    ReportingYear                  INT          NULL,
+    SweepCampaign                  VARCHAR(40)  NULL,
+    CorrectionCategory             VARCHAR(200) NULL,
+    CorrectionCategoryCanonical    BIT          NULL,
+    SummaryReason                  VARCHAR(500) NULL,
+    SourceFileSnapshot             VARCHAR(120) NULL,
+    LoadedDate                     DATE         NOT NULL,
+    CONSTRAINT UQ_QaCorrections UNIQUE (ChangeEventID)
+);
+</code></pre>
+<p>5,925 rows at 2026-05-15.</p>
+<h2 id="publishing-path">Publishing path</h2>
+<ol>
+<li>Run converter</li>
+<li>Load CSV into SDE</li>
+<li>Publish as <code>Cumulative_Accounting/MapServer/16</code>. <strong>Pagination required</strong> - 5,925 rows exceeds the 2,000 maxRecordCount; the dashboard loader will need to handle paginated fetches (see Layer 4 / Layer 7 patterns).</li>
+<li>Dashboard URL swap: change <code>QA_CORRECTIONS_URL</code> constant from local JSON to layer 16 REST endpoint. The current loader accepts both ESRI features and local <code>{rows: [...]}</code> shapes.</li>
+</ol>
+<h2 id="pagination-implementation-note">Pagination implementation note</h2>
+<p>When repointing to layer 16 REST, replace the single-shot <code>loadQaCorrections()</code> with a paginated loop:</p>
+<pre><code class="language-javascript">async function loadQaCorrections() {
+  const all = [];
+  let offset = 0;
+  while (true) {
+    const r = await fetch(QA_CORRECTIONS_URL + '&amp;resultOffset=' + offset + '&amp;resultRecordCount=2000', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const js = await r.json();
+    const feats = js.features || [];
+    if (!feats.length) break;
+    all.push(...feats.map(f =&gt; f.attributes));
+    offset += feats.length;
+    if (feats.length &lt; 2000) break;
+  }
+  allRows = all.map(...);
+}
+</code></pre>
+<h2 id="files">Files</h2>
+<ul>
+<li>Converter: <code>parcel_development_history_etl/scripts/convert_qa_corrections.py</code></li>
+<li>Tidy CSV: <code>data/processed_data/qa_corrections.csv</code></li>
+<li>Dashboard JSON: <code>data/processed_data/qa_corrections.json</code> (~3 MB)</li>
+<li>This memo: <code>erd/qa_corrections_layer.md</code></li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>residential_allocation_grid_service — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html" class="active">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="web-service-spec-the-residential-allocation-grid">Web service spec: the residential allocation grid</h1>
+<blockquote>
+<p><strong>Status: Active - SQL reverse-engineered and tested against Corral. The LT
+Info team already has the real query (they built the Manage grid); this SQL is
+a reference artifact, and the ask is a JSON endpoint over the existing grid.</strong>
+Companion to
+<a href="./system_of_record_roadmap.html"><code>system_of_record_roadmap.md</code></a> (the portfolio
+plan) and <a href="./regional_plan_allocations_service.html"><code>regional_plan_allocations_service.md</code></a>
+(the sibling spec, for pool balances).</p>
+</blockquote>
+<h2 id="the-problem">The problem</h2>
+<p><code>allocation-tracking.html</code> runs on <code>residentialAllocationGridExport_fromAnalyst.xlsx</code> -
+a manual export the analyst takes from the in-app grid at
+<code>parcels.laketahoeinfo.org/ResidentialAllocation/Manage</code>. That page is not
+public, non-analyst staff cannot reach it, and "export and drop the file" is
+exactly the hand-assembly step the roadmap is retiring.</p>
+<p>The grid is Corral-origin data, so per the two-source rule it has to come out
+through an LT Info web service. <strong>No such endpoint exists yet.</strong> This doc is the
+spec to stand one up - working name <code>GetResidentialAllocationGrid</code>, same JSON
+pattern as <code>GetDevelopmentRightPoolBalanceReport</code>.</p>
+<h2 id="the-grid-11-columns-one-row-per-residential-allocation">The grid: 11 columns, one row per residential allocation</h2>
+<p><code>Residential Allocation Number</code>, <code>Development Right Pool</code>, <code>Issuance Year</code>,
+<code>Type</code>, <code>Sequence</code>, <code>Allocation Status</code>, <code>Transaction</code>, <code>Pool</code>,
+<code>Previous Transaction(s)</code>, <code>Receiving Parcel APN</code>, <code>Construction Status</code>.</p>
+<h2 id="the-sql">The SQL</h2>
+<p>Reverse-engineered against the Corral schema dump (<code>corral_schema.json</code>) and
+<strong>tested against <code>Corral_2026</code></strong> via <code>probe_corral_2026.py</code> (SQL Server, <code>dbo</code>
+schema). Two bugs the test caught are fixed below: the <code>Transaction</code> CONCAT/NULL
+handling and the <code>AllocationStatus</code> derivation.</p>
+<pre><code class="language-sql">SELECT
+    -- Residential Allocation Number  e.g. &quot;DG-13-R-01&quot;  (computed - not stored)
+    CONCAT(j.ResidentialAllocationAbbreviation, '-',
+           RIGHT(CAST(ra.IssuanceYear AS varchar(4)), 2), '-',
+           rat.ResidentialAllocationTypeCode, '-',
+           FORMAT(ra.AllocationSequence, 'D2'))        AS ResidentialAllocationNumber,
+
+    j.ResidentialAllocationAbbreviation                AS DevelopmentRightPool,
+    ra.IssuanceYear                                    AS IssuanceYear,
+    rat.ResidentialAllocationTypeCode                  AS [Type],
+    ra.AllocationSequence                              AS [Sequence],
+    cp.CommodityPoolName                               AS Pool,
+    rp.ParcelNumber                                    AS ReceivingParcelAPN,
+
+    -- Transaction - FIXED: CONCAT converts NULLs to '' and returns '--' rather
+    -- than NULL, so the no-transaction case needs an explicit CASE.
+    CASE
+        WHEN tx.TdrTransactionID IS NULL THEN 'Start Transaction'
+        ELSE CONCAT(tx.LeadAgencyAbbreviation, '-',
+                    tx.TransactionTypeAbbreviation, '-',
+                    CAST(tx.TdrTransactionID AS varchar(10)))
+    END                                                AS [Transaction],
+
+    -- Allocation Status - CORRECTED to the validated 2-state derivation. The
+    -- earlier &quot;AssignedToJurisdictionID IS NULL -&gt; Unreleased&quot; rule was wrong
+    -- (2,092 of 2,112 rows have it null). Validated: Unallocated count = 998,
+    -- an exact match to the analyst's grid.
+    CASE
+        WHEN ra.TdrTransactionID IS NOT NULL
+          OR ra.IsAllocatedButNoTransactionRecord = 1 THEN 'Allocated'
+        ELSE 'Unallocated'
+    END                                                AS AllocationStatus,
+
+    -- Previous Transaction(s) - LT Info app logic; source not found in Corral
+    CAST(NULL AS varchar(100))                         AS PreviousTransactions,
+
+    -- Construction Status - needs the ParcelPermit / workflow tables; LT Info to supply
+    CASE WHEN tta.ReceivingParcelID IS NULL THEN 'Unallocated'
+         ELSE NULL  /* 'Completed' / 'Not Completed' from permit completion state */
+    END                                                AS ConstructionStatus
+
+FROM       dbo.ResidentialAllocation      ra
+JOIN       dbo.Jurisdiction               j   ON j.JurisdictionID  = ra.JurisdictionID
+JOIN       dbo.ResidentialAllocationType  rat ON rat.ResidentialAllocationTypeID = ra.ResidentialAllocationTypeID
+JOIN       dbo.CommodityPool              cp  ON cp.CommodityPoolID = ra.CommodityPoolID
+LEFT JOIN  dbo.TdrTransaction             tx  ON tx.TdrTransactionID = ra.TdrTransactionID
+LEFT JOIN  dbo.TdrTransactionAllocation   tta ON tta.TdrTransactionID = ra.TdrTransactionID
+LEFT JOIN  dbo.Parcel                     rp  ON rp.ParcelID = tta.ReceivingParcelID
+WHERE      ra.IssuanceYear &gt; 2012   -- scope to the 2012-Plan era (matches the analyst's grid)
+ORDER BY   j.ResidentialAllocationAbbreviation, ra.IssuanceYear, ra.AllocationSequence;
+</code></pre>
+<h2 id="column-mapping-and-confidence">Column mapping and confidence</h2>
+<table>
+<thead>
+<tr>
+<th>Grid column</th>
+<th>Corral source</th>
+<th>Confidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Residential Allocation Number</td>
+<td>computed: <code>Jurisdiction.ResidentialAllocationAbbreviation</code> + <code>IssuanceYear</code> + <code>ResidentialAllocationType.ResidentialAllocationTypeCode</code> + <code>AllocationSequence</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Development Right Pool</td>
+<td><code>Jurisdiction.ResidentialAllocationAbbreviation</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Issuance Year / Type / Sequence</td>
+<td><code>ResidentialAllocation</code> + <code>ResidentialAllocationType</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Pool</td>
+<td><code>CommodityPool.CommodityPoolName</code></td>
+<td>high</td>
+</tr>
+<tr>
+<td>Receiving Parcel APN</td>
+<td><code>Parcel.ParcelNumber</code> via <code>TdrTransactionAllocation.ReceivingParcelID</code></td>
+<td>high - join cardinality verified clean</td>
+</tr>
+<tr>
+<td>Transaction</td>
+<td>computed from <code>TdrTransaction</code> (no stored <code>TransactionNumber</code> column)</td>
+<td>medium - confirm the number-suffix rule</td>
+</tr>
+<tr>
+<td>Allocation Status</td>
+<td>derived 2-state CASE (no status column in Corral)</td>
+<td>high - validated against the grid</td>
+</tr>
+<tr>
+<td>Previous Transaction(s)</td>
+<td>not found in the Corral schema</td>
+<td>low - LT Info app logic</td>
+</tr>
+<tr>
+<td>Construction Status</td>
+<td>needs <code>ParcelPermit</code> / workflow tables</td>
+<td>low - LT Info app logic</td>
+</tr>
+</tbody>
+</table>
+<h2 id="verified-against-corral_2026">Verified against Corral_2026</h2>
+<ul>
+<li>The query runs clean - every joined table and column exists.</li>
+<li>Unfiltered it returns <strong>2,112 rows</strong> = exactly the <code>ResidentialAllocation</code> row
+  count (no fan-out from the <code>TdrTransactionAllocation</code> LEFT JOIN). With the
+  <code>IssuanceYear &gt; 2012</code> filter it returns <strong>1,820</strong> - the 2012-Plan scope - and
+  <code>1,820 + 770 = 2,590</code>, within ~10 of the 2,600 authorization.</li>
+<li><code>AllocationStatus</code>: the corrected 2-state CASE produced <strong>Unallocated = 998</strong>
+  on the full-table run, matching the analyst's grid's Unallocated count -
+  re-confirm against the filtered set at build time.</li>
+<li>The <code>Transaction</code> fix works: no-transaction rows read <code>'Start Transaction'</code>,
+  not <code>'--'</code>.</li>
+</ul>
+<h2 id="open-questions-for-the-lt-info-team">Open questions for the LT Info team</h2>
+<ol>
+<li><strong>RESOLVED - the 770 are a regional-plan reference number, not records.</strong> The
+   ~770 "Unreleased" / "TBD"-pool rows in the analyst's grid are blank
+   placeholder padding - <code>TBD</code> in every field - representing a <em>count</em>, not
+   allocation records. That count is the unreleased remainder of the 2012-Plan's
+   <strong>2,600</strong> residential authorization (a regional-plan-document figure). The
+   grid is a union: this query (now filtered <code>IssuanceYear &gt; 2012</code>) gives the
+   instantiated 2012-Plan allocations, plus the unreleased count. Tested against
+   <code>Corral_2026</code>: 1,820 rows have <code>IssuanceYear &gt; 2012</code>, and <code>1,820 + 770 = 2,590</code>
+   - within ~10 of the 2,600 authorization (a snapshot-timing reconciliation, not
+   a structural gap). The unreleased count is supplied as a scalar reference
+   value, never as rows. See <code>questions_for_analyst.md</code> Q1.</li>
+<li><strong><code>Previous Transaction(s)</code></strong> - the source is not in the Corral schema dump.
+   What populates this column in the app?</li>
+<li><strong><code>Construction Status</code></strong> (<code>Completed</code> / <code>Not Completed</code>) - which permit or
+   workflow table drives this? <code>ParcelPermit</code> is the likely candidate.</li>
+<li><strong>The transaction-number format.</strong> <code>TdrTransaction</code> has no stored
+   <code>TransactionNumber</code>; the grid shows e.g. <code>DCNV-ALLOC-170</code>. The query computes
+   <code>LeadAgencyAbbreviation</code> + <code>TransactionTypeAbbreviation</code> + <code>TdrTransactionID</code> -
+   confirm the numeric suffix is <code>TdrTransactionID</code> and not a per-agency sequence.</li>
+</ol>
+<h2 id="the-ask">The ask</h2>
+<p>The LT Info team built the <code>ResidentialAllocation/Manage</code> grid, so they already
+have the query that backs it - this doc does <strong>not</strong> ask them to implement the
+SQL above. That SQL is a <strong>reference artifact</strong>: it documents the 11 columns,
+their Corral sources, and the derivations (the <code>AllocationStatus</code> and
+<code>Transaction</code> logic), and it confirms - tested against <code>Corral_2026</code> - that the
+data is all there. The ask is just: <strong>expose the existing grid as a JSON web
+service endpoint</strong>, same pattern as <code>GetDevelopmentRightPoolBalanceReport</code>
+(working name <code>GetResidentialAllocationGrid</code>).</p>
+<p><strong>Interim - done.</strong> The analyst's <code>residentialAllocationGridExport_fromAnalyst.xlsx</code>
+(the CSV the repo already has) is loaded into the <code>Cumulative_Accounting</code> REST
+service as <strong>layer 4, "Residential Allocations 2012 Regional Plan"</strong>
+(<code>Cumulative_Accounting/MapServer/4</code>) - parallel to layer 3, the 1987 table - so
+the dashboards can repoint onto the service now. When the LT Info endpoint is
+live, the nightly staging ETL (<code>stage_ltinfo_allocations.py</code>) truncate+inserts
+into that <strong>same layer</strong>, so no dashboard repoint is needed - the manual load is
+just the first refresh.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

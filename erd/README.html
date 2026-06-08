@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html" class="active">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="erd-data-model-for-trpa-development-rights-tracking">erd/ - data model for TRPA development-rights tracking</h1>
+<blockquote>
+<p><strong>Status: architecture decided; the <code>Cumulative_Accounting</code> service is live on maps.trpa.org.</strong>
+<strong>Audience: TRPA dev team, TRPA leadership, partner jurisdictions, anyone working on the cumulative-accounting data layer.</strong></p>
+</blockquote>
+<p>This folder holds the data-model work behind the annual TRPA cumulative
+accounting cycle (TRPA Code §16.8.2). The architecture is no longer a
+proposal under review - it has been decided and partly built:</p>
+<ul>
+<li><strong>Two valid data sources.</strong> The TRPA Enterprise Geodatabase (published
+  as REST services on <code>maps.trpa.org</code>) and the LT Info web services (for
+  Corral-origin data).</li>
+<li><strong>The <code>Cumulative_Accounting</code> REST service is live</strong> on <code>maps.trpa.org</code>
+  with nine populated layers/tables (Parcel Development History, Tahoe APN
+  Genealogy, Residential Unit Inventory, Allocations 1987 Regional Plan,
+  Residential Allocations 2012 Regional Plan, Development Right Pool
+  Balance Report, Development Right Transactions, Banked Development
+  Rights, and Transacted and Banked Development Rights). The LT Info
+  transaction/banking trio (layers 6/7/8) is refreshed nightly via the
+  staging ETL; the older <code>Development_Rights_Transacted_and_Banked</code> REST
+  service is being deprecated as a tagged copy of the same Corral data.</li>
+<li><strong>Layer 0 (Parcel Development History) is the on-the-ground system of
+  record.</strong> Summing <code>Residential_Units</code> / <code>CommercialFloorArea_SqFt</code> /
+  <code>TouristAccommodation_Units</code> across parcels at <code>MAX(YEAR)</code> gives the
+  basin-wide existing inventory the Tahoe Development Tracker consumes.</li>
+</ul>
+<p>The vocabulary for the accounting framework is documented in the
+<code>trpa-cumulative-accounting</code> Claude skill (a plain-markdown copy is kept at
+<a href="./_archive/cumulative_accounting_reference.md"><code>_archive/cumulative_accounting_reference.md</code></a>
+for team members who don't use Claude).</p>
+<p>An earlier round of design work proposed a different shape - a set of new
+tables resident inside Corral with foreign keys into it. That approach was
+<strong>superseded</strong>: the real tables live in the TRPA Enterprise GDB and the
+service is already live with a different design. Those proposal docs have
+been moved to <a href="./_archive/"><code>_archive/</code></a> so the folder reflects current
+reality. See "Archived / superseded" below.</p>
+<hr />
+<h2 id="start-here">Start here</h2>
+<p><strong><a href="./system_of_record_roadmap.html">system_of_record_roadmap.md</a></strong> - the
+architecture. Why the hand-assembled spreadsheets are the fragile root, the
+three kinds of hand-crafted artifact (a system already has it / Corral has
+the raw events / a human genuinely is the system of record), the target
+layered architecture, and the phased path to a system of record for every
+data element.</p>
+<p><strong><a href="./questions_for_analyst.html">questions_for_analyst.md</a></strong> - the open
+questions only the analyst can answer: data provenance, domain judgment,
+which numbers are tracked in a system versus carried by hand. Collected as
+they surface during the system-of-record work.</p>
+<hr />
+<h2 id="reading-order-by-role">Reading order by role</h2>
+<p><strong>If you want the architecture and the plan:</strong>
+1. <a href="./system_of_record_roadmap.html">system_of_record_roadmap.md</a> - the portfolio-level plan
+2. The <code>trpa-cumulative-accounting</code> skill for vocabulary
+3. <a href="./questions_for_analyst.html">questions_for_analyst.md</a> - what's still open</p>
+<p><strong>If you want to know why the data layer is shaped this way (technical reviewers):</strong>
+1. <a href="./raw_data_vs_corral.html">raw_data_vs_corral.md</a> - what's in the spreadsheets that Corral doesn't hold
+2. <a href="./validation_findings.html">validation_findings.md</a> - empirical gap analysis between Corral and the XLSX
+3. <a href="./xlsx_decomposition.html">xlsx_decomposition.md</a> - column-by-column map of the analyst's transactions XLSX</p>
+<p><strong>If you're responsible for Corral, LT Info, or the GIS systems:</strong>
+1. <a href="./development_rights_erd.md">development_rights_erd.md</a> - existing-systems inventory (Corral + LT Info + spreadsheets)
+2. <a href="./inventory_tables_erd.html">inventory_tables_erd.md</a> - the analyst-facing inventory tables built in the 2026 cycle</p>
+<hr />
+<h2 id="what-each-file-in-this-folder-is">What each file in this folder is</h2>
+<h3 id="current">Current</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Status</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./system_of_record_roadmap.html">system_of_record_roadmap.md</a></td>
+<td>Current</td>
+<td><strong>The architecture.</strong> Portfolio-level plan for retiring every hand-assembled xlsx so each data element traces to a system of record. Sorts the analyst-delivered inputs into three types and lays out a phased migration.</td>
+</tr>
+<tr>
+<td><a href="./questions_for_analyst.html">questions_for_analyst.md</a></td>
+<td>Current</td>
+<td><strong>Open questions only the analyst can answer</strong> - data provenance, domain judgment, which numbers are tracked in a system versus carried by hand. Collected as they surface during the system-of-record work.</td>
+</tr>
+<tr>
+<td><a href="./regional_plan_allocations_service.html">regional_plan_allocations_service.md</a></td>
+<td>Active</td>
+<td>Pool-balance sibling to the residential allocation grid spec. How the hand-assembled <code>All Regional Plan Allocations Summary.xlsx</code> gets retired: stage <code>GetDevelopmentRightPoolBalanceReport</code> into <code>LTInfo_PoolBalance</code>, UNION the live layer 3 (1987 reference), publish through <code>Cumulative_Accounting</code>.</td>
+</tr>
+<tr>
+<td><a href="./residential_allocation_grid_service.html">residential_allocation_grid_service.md</a></td>
+<td>Active</td>
+<td>Web-service spec for the residential allocation grid - the SQL (reverse-engineered, tested against <code>Corral_2026</code>) to replace the hand-exported <code>residentialAllocationGridExport_fromAnalyst.xlsx</code>. Ready to hand to the LT Info team.</td>
+</tr>
+<tr>
+<td><a href="./inventory_tables_erd.html">inventory_tables_erd.md</a></td>
+<td>Current</td>
+<td>Analyst-facing inventory tables (Residential Units / Buildings / PDH 2025 join) with field dictionaries. Built in the 2026 cycle; feeds the live Residential Unit Inventory layer.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="supporting-analysis-the-evidence-base">Supporting analysis (the evidence base)</h3>
+<p>Still-valid analysis and inventory. This is the evidence the architecture
+rests on, not superseded thinking - leave it in place.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Status</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./development_rights_erd.md">development_rights_erd.md</a></td>
+<td>Done</td>
+<td>Inventory of the existing upstream systems (Corral + LT Info + spreadsheets).</td>
+</tr>
+<tr>
+<td><a href="./development_rights_erd.html">development_rights_erd.html</a></td>
+<td>Done</td>
+<td>Browser viewer for the existing-systems ERDs.</td>
+</tr>
+<tr>
+<td><a href="./raw_data_vs_corral.html">raw_data_vs_corral.md</a></td>
+<td>Done</td>
+<td>Gap analysis - what's in the transactions spreadsheet that Corral doesn't hold.</td>
+</tr>
+<tr>
+<td><a href="./validation_findings.html">validation_findings.md</a></td>
+<td>Done</td>
+<td>Empirical tests against the Feb-2024 Corral snapshot; quantifies what the spreadsheet covers beyond Corral views.</td>
+</tr>
+<tr>
+<td><a href="./xlsx_decomposition.html">xlsx_decomposition.md</a></td>
+<td>Done</td>
+<td>Column-by-column map from <code>2025 Transactions and Allocations Details.xlsx</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="machine-readable-data-regenerable">Machine-readable data (regenerable)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./corral_schema.json">corral_schema.json</a></td>
+<td>Full Corral schema dump (573 tables, 1,041 FKs)</td>
+</tr>
+<tr>
+<td><a href="./corral_tables.html">corral_tables.md</a></td>
+<td>Human-readable Corral table list with row counts</td>
+</tr>
+<tr>
+<td><a href="./ltinfo_services.json">ltinfo_services.json</a></td>
+<td>Probed LT Info JSON endpoint responses</td>
+</tr>
+<tr>
+<td><a href="./raw_data_inventory.json">raw_data_inventory.json</a></td>
+<td><code>data/raw_data/</code> file catalog</td>
+</tr>
+<tr>
+<td><a href="./validate_auditlog_replay.json">validate_auditlog_replay.json</a></td>
+<td>AuditLog-replay validation results</td>
+</tr>
+<tr>
+<td><a href="./validate_transactions_view.json">validate_transactions_view.json</a></td>
+<td>Transactions-view validation results</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scripts-read-only-select-only">Scripts (read-only, SELECT only)</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./probe_corral_2026.py">probe_corral_2026.py</a></td>
+<td>Read-only investigation against the current <code>Corral_2026</code> copy - explains the allocation-grid row-count gap</td>
+</tr>
+<tr>
+<td><a href="./db_corral.py">db_corral.py</a></td>
+<td>SQLAlchemy read-only engine (Windows Auth + <code>ApplicationIntent=ReadOnly</code>)</td>
+</tr>
+<tr>
+<td><a href="./dump_corral_schema.py">dump_corral_schema.py</a></td>
+<td>Refresh Corral schema dump</td>
+</tr>
+<tr>
+<td><a href="./inventory_ltinfo_services.py">inventory_ltinfo_services.py</a></td>
+<td>Probe LT Info endpoints</td>
+</tr>
+<tr>
+<td><a href="./compare_raw_data_to_corral.py">compare_raw_data_to_corral.py</a></td>
+<td>Catalog <code>data/raw_data/</code></td>
+</tr>
+<tr>
+<td><a href="./validate_auditlog_replay.py">validate_auditlog_replay.py</a></td>
+<td>Test AuditLog-replay claim</td>
+</tr>
+<tr>
+<td><a href="./validate_transactions_view.py">validate_transactions_view.py</a></td>
+<td>Test transactions-view claim</td>
+</tr>
+<tr>
+<td><a href="./build_erd.py">build_erd.py</a></td>
+<td>Assemble <code>development_rights_erd.md</code></td>
+</tr>
+<tr>
+<td><a href="./build_erd_html.py">build_erd_html.py</a></td>
+<td>Render <code>development_rights_erd.html</code></td>
+</tr>
+<tr>
+<td><a href="./build_md_pages.py">build_md_pages.py</a></td>
+<td>Render the <code>.md</code> docs in this folder to standalone <code>.html</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="archived-superseded">Archived / superseded</h3>
+<p>These proposed an earlier architecture - a set of new tables resident
+inside Corral with foreign keys into it. That approach was superseded; the
+real tables live in the TRPA Enterprise GDB and the <code>Cumulative_Accounting</code>
+service is already live with a different design. Kept in
+<a href="./_archive/"><code>_archive/</code></a> for history. Each carries a <code>SUPERSEDED</code> banner
+at the top pointing back to the current source of truth.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Why archived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./_archive/target_schema.md">_archive/target_schema.md</a></td>
+<td>The superseded proposal itself - new Corral-resident tables, ERDs, loading strategy, open questions.</td>
+</tr>
+<tr>
+<td><a href="./_archive/dashboards_to_schema_trace.md">_archive/dashboards_to_schema_trace.md</a></td>
+<td>Traced built dashboards back through view contracts to <code>target_schema.md</code> columns; entirely anchored on the superseded schema.</td>
+</tr>
+<tr>
+<td><a href="./_archive/next_steps.md">_archive/next_steps.md</a></td>
+<td>5-minute working-session brief built around the superseded "cut DDL into Corral" plan.</td>
+</tr>
+<tr>
+<td><a href="./_archive/tracks_status.md">_archive/tracks_status.md</a></td>
+<td>Combined Track A / B / C status, framed against the superseded schema as the destination.</td>
+</tr>
+<tr>
+<td><a href="./_archive/proposed_dashboards.md">_archive/proposed_dashboards.md</a></td>
+<td>Earlier dashboard catalog (archived in a prior pass).</td>
+</tr>
+<tr>
+<td><a href="./_archive/allocation_track.md">_archive/allocation_track.md</a>, <a href="./_archive/genealogy_track.md">_archive/genealogy_track.md</a>, <a href="./_archive/qa_corrections_track.md">_archive/qa_corrections_track.md</a></td>
+<td>Per-track docs later consolidated; archived in a prior pass.</td>
+</tr>
+<tr>
+<td><a href="./_archive/cumulative_accounting_reference.md">_archive/cumulative_accounting_reference.md</a></td>
+<td>Plain-markdown copy of the <code>trpa-cumulative-accounting</code> skill; the skill is the source of truth.</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>_archive/</code> folder also keeps <code>.html</code> renders of the archived docs.</p>
+<hr />
+<h2 id="architecture-context-one-paragraph">Architecture context (one paragraph)</h2>
+<p>The two valid data sources are the TRPA Enterprise Geodatabase (published
+as REST services on <code>maps.trpa.org</code>) and the LT Info web services (for
+Corral-origin data). Corral (<code>sql24/Corral</code>) is the LT Info web-application
+backend; the repo's read connection is a backup snapshot (now refreshed to
+<code>Corral_2026</code> on <code>sql24</code>), so live reads go through the LT Info JSON web
+services at <code>https://www.laketahoeinfo.org/WebServices/*</code>. The
+<code>Cumulative_Accounting</code> REST service is live on <code>maps.trpa.org</code> with nine
+populated layers/tables (Parcel Development History, Tahoe APN Genealogy,
+Residential Unit Inventory, Allocations 1987 Regional Plan, Residential
+Allocations 2012 Regional Plan, Development Right Pool Balance Report,
+Development Right Transactions, Banked Development Rights, Transacted and
+Banked Development Rights). The LT Info transaction/banking trio (layers
+6/7/8) is refreshed nightly via the staging ETL. The analyst's
+<code>data/raw_data/</code> spreadsheets fill the gaps those systems don't hold
+(pre-2012 baseline, year built, TRPA/MOU project IDs, completion status)
+and get loaded via ETL. Shorezone (Mooring, Pier) is out of scope - handled
+by a separate system.</p>
+<hr />
+<h2 id="regenerate">Regenerate</h2>
+<p>Uses the ArcGIS Pro Python env (<code>arcgispro-py3</code>) and a <code>.env</code> at the repo
+root with <code>CORRAL_SERVER</code>, <code>CORRAL_DATABASE</code>, and <code>LTINFO_API_KEY</code>.</p>
+<pre><code>python erd/dump_corral_schema.py         # refresh Corral schema dump
+python erd/inventory_ltinfo_services.py  # refresh LT Info service catalog
+python erd/compare_raw_data_to_corral.py # refresh raw_data inventory
+python erd/build_erd.py                  # rebuild development_rights_erd.md
+python erd/build_erd_html.py             # rebuild development_rights_erd.html
+python erd/build_md_pages.py             # rebuild the .html renders of the docs
+</code></pre>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>

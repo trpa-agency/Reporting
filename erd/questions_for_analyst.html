@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>questions_for_analyst — TRPA Development-Rights ERD</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --border: #30363d;
+    --code-bg: #161b22;
+  }
+  html, body { background: var(--bg); color: var(--fg); font-family: -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+  header.docnav { background: var(--panel); padding: 10px 20px; border-bottom: 1px solid var(--border); font-size: 13px; position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+  header.docnav .brand { font-weight: 600; color: var(--fg); }
+  header.docnav a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+  header.docnav a.active { color: var(--fg); font-weight: 600; }
+  header.docnav a.viewer { color: var(--accent2); }
+  header.docnav a:hover { text-decoration: underline; }
+  main.content { max-width: 920px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1, h2, h3, h4 { color: var(--fg); margin-top: 1.6em; margin-bottom: 0.6em; line-height: 1.25; }
+  h1 { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 0.5em; }
+  h2 { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  p { margin: 0.8em 0; }
+  a { color: var(--accent); }
+  a:hover { text-decoration: underline; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 88%; color: #c9d1d9; }
+  pre { background: var(--code-bg); padding: 16px; border-radius: 6px; overflow-x: auto; border: 1px solid var(--border); }
+  pre code { background: none; padding: 0; font-size: 90%; line-height: 1.5; }
+  blockquote { border-left: 3px solid var(--accent); color: var(--muted); margin: 16px 0; padding: 4px 16px; background: rgba(88, 166, 255, 0.04); }
+  blockquote p { margin: 0.4em 0; }
+  table { border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; }
+  th, td { border: 1px solid var(--border); padding: 6px 13px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; }
+  tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+  .mermaid { background: #0b0f14; padding: 20px; border-radius: 6px; border: 1px solid var(--border); margin: 16px 0; overflow-x: auto; text-align: center; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<header class="docnav">
+  <span class="brand">TRPA ERD</span>
+  <a href="README.html">README</a>
+  <a href="inventory_tables_erd.html">Inventory Tables ERD</a>
+  <a href="raw_data_vs_corral.html">raw_data vs Corral</a>
+  <a href="validation_findings.html">Validation Findings</a>
+  <a href="xlsx_decomposition.html">XLSX Decomposition</a>
+  <a href="corral_tables.html">Corral Tables</a>
+  <a href="accela_index.html">Accela: Index</a>
+  <a href="accela_dbo.html">accela_dbo</a>
+  <a href="allocations_balances_layer.html">allocations_balances_layer</a>
+  <a href="canonical_row_level_schema.html">canonical_row_level_schema</a>
+  <a href="message_to_analyst_draft.html">message_to_analyst_draft</a>
+  <a href="path_to_normalized_rest.html">path_to_normalized_rest</a>
+  <a href="pool_balances_layer.html">pool_balances_layer</a>
+  <a href="pool_balances_metering_layer.html">pool_balances_metering_layer</a>
+  <a href="qa_corrections_layer.html">qa_corrections_layer</a>
+  <a href="questions_for_analyst.html" class="active">questions_for_analyst</a>
+  <a href="regional_plan_allocations_service.html">regional_plan_allocations_service</a>
+  <a href="reserved_not_constructed_layer.html">reserved_not_constructed_layer</a>
+  <a href="residential_additions_layer.html">residential_additions_layer</a>
+  <a href="residential_allocation_grid_service.html">residential_allocation_grid_service</a>
+  <a href="residential_projects_layer.html">residential_projects_layer</a>
+  <a href="system_of_record_roadmap.html">system_of_record_roadmap</a>
+  <a class="viewer" href="development_rights_erd.html">Interactive ERD →</a>
+</header>
+<main class="content">
+<h1 id="questions-for-the-analyst">Questions for the analyst</h1>
+<p>Open questions only the analyst can answer - data provenance, domain judgment,
+and which numbers are tracked in a system versus carried by hand. Collected as
+they surface during the system-of-record work. Mark a question answered (or
+~~strike it~~) once resolved, and fold the answer into the relevant spec.</p>
+<h2 id="1-is-the-2012-plan-2600-allocation-authorization-tracked-anywhere-queryable-answered">1. Is the 2012-Plan 2,600-allocation authorization tracked anywhere queryable? [ANSWERED]</h2>
+<p>Corral's <code>ResidentialAllocation</code> holds only <em>instantiated</em> allocations - 2,112
+rows in <code>Corral_2026</code>, all sitting in named jurisdiction or TRPA pools. The
+analyst's grid export has 2,600 rows; the extra 770 are "Unreleased" /
+"TBD"-pool rows, the un-released remainder of the 2,600 authorization. Those
+770 are not in <code>ResidentialAllocation</code>, and not in <code>CommodityPoolDisbursement</code>
+(every residential pool's instantiated count equals its disbursed amount).</p>
+<p>So the residential allocation grid is a union: a Corral query for the
+instantiated allocations, plus the unreleased remainder from somewhere else.
+<strong>Is the 2,600 total a queryable value, or the analyst's own reference number?</strong>
+This decides whether the "unreleased" rows come from a query or from a
+<code>RegionalPlanCapacity</code>-style reference table. See <code>probe_corral_2026.py</code> and
+<code>regional_plan_allocations_service.md</code>.</p>
+<p><strong>Answered (tested against <code>Corral_2026</code>).</strong> The 2,600 is the 2012-Plan
+residential authorization - a number from the regional plan document, not a
+Corral query. The grid is a <strong>union</strong>: the saved query, filtered to
+<code>IssuanceYear &gt; 2012</code>, gives the instantiated 2012-Plan allocations; the 770
+"TBD" rows are the unreleased remainder. Model: <code>(IssuanceYear &gt; 2012) + 770 =
+2,600</code>. Tested: <code>Corral_2026</code> returns 1,820 for <code>IssuanceYear &gt; 2012</code>, so
+<code>1,820 + 770 = 2,590</code> - within ~10 of the 2,600 authorization (the April grid
+export and the <code>Corral_2026</code> snapshot differ slightly; reconcile before the ETL
+goes live). The 770 "TBD" rows are blank placeholder padding, not records - in
+the architecture the unreleased count is a scalar reference value (the
+regional-plan figure), never phantom rows. See
+<code>residential_allocation_grid_service.md</code>.</p>
+<h2 id="2-where-does-cfa_tau_allocationscsv-come-from">2. Where does <code>CFA_TAU_allocations.csv</code> come from?</h2>
+<p>It feeds the allocation-tracking Commercial and Tourist tabs (fetched off a
+GitHub branch URL), but it is not a <code>config.py</code> constant and its origin is
+unrecorded. <strong>Who builds this file, and from what source - LT Info, Corral, or
+by hand?</strong></p>
+<h2 id="3-2025-transactions-and-allocations-detailsxlsx-corral-or-the-accela-permit-system">3. <code>2025 Transactions and Allocations Details.xlsx</code> - Corral or the Accela permit system?</h2>
+<p>The roadmap inventory lists its system of record as Corral's <code>TdrTransaction</code>
+family, but the <code>config.py</code> comment says "the analyst / TRPA permit system."
+Those are different systems. <strong>Which one is the real source?</strong> It changes the
+migration path for this artifact.</p>
+<h2 id="4-the-reconciled-by-the-analyst-files-mechanical-or-judgment">4. The "reconciled by the analyst" files - mechanical or judgment?</h2>
+<p><code>FINAL RES SUMMARY 2012 to 2025.xlsx</code> and the <code>Final * Tracking</code> files are
+Corral plus county-assessor data "reconciled by the analyst." <strong>Is that
+reconciliation mechanical record-matching, or does it involve judgment when the
+sources disagree?</strong> If it is judgment, there is a Type C component hiding in
+these files - like the QA-correction log - and they need a structured intake
+surface, not just a feed.</p>
+<h2 id="5-smaller-confirmations">5. Smaller confirmations</h2>
+<ul>
+<li><strong>xlsx vs CSV delivery:</strong> for <code>OriginalYrBuilt.xlsx</code> and the <code>Final2026_*.csv</code>
+  inputs, does the analyst deliver xlsx that someone converts to CSV, or are the
+  CSVs delivered directly?</li>
+<li><strong>QA-correction scope:</strong> is QA-correction tracking (<code>CA Changes breakdown.xlsx</code>
+  -&gt; a <code>QaCorrectionDetail</code> table) in scope for the <code>Cumulative_Accounting</code>
+  service, or handled separately for now?</li>
+</ul>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  if (typeof mermaid !== 'undefined') {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      themeVariables: { darkMode: true, background: '#0b0f14' },
+      er: { useMaxWidth: true },
+      maxTextSize: 500000,
+      securityLevel: 'loose'
+    });
+  }
+</script>
+</body>
+</html>
