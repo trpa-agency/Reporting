@@ -264,6 +264,36 @@ IMPERVIOUS_2019_URL = "https://maps.trpa.org/server/rest/services/Impervious_Sur
 # Staging GDB - scratch feature classes built for upload to the service.
 STAGING_GDB = r"C:\GIS\Scratch.gdb"
 
+# ── Enterprise GDB (SDE) sources for analyst CSV handoffs ────────────────────
+# Read by scripts/export_sde_for_analyst.py. Connection files carry the
+# credentials and the version; nothing secret lives here. The Vector
+# connection points at the version whose edits the analyst should receive.
+SDE_CONNECTION_DIR = r"F:\GIS\DB_CONNECT"
+SDE_TABULAR        = SDE_CONNECTION_DIR + r"\Tabular.sde"
+SDE_VECTOR         = SDE_CONNECTION_DIR + r"\Vector.sde"
+SDE_TAHOE_APN_GENEALOGY       = SDE_TABULAR + r"\SDE.Tahoe_APN_Genealogy"
+SDE_PARCEL_APN_NEWOLD         = SDE_TABULAR + r"\SDE.Parcel_APN_NewOld"
+# Every Tabular table whose name starts with this prefix is exported too
+# (allocations, banked, pool balances, QA corrections, transactions, etc.).
+SDE_DEVELOPMENT_RIGHT_PREFIX  = "Development_Right_"
+# The parcel history layer that holds the development units and feeds the
+# Cumulative_Accounting map service (2012 forward). SDE.Parcel_History_Attributed
+# was deleted from SDE on 2026-12-23.
+SDE_PARCEL_DEVELOPMENT_HISTORY = SDE_VECTOR + r"\SDE.Parcels\SDE.Parcel_Development_History"
+# Named version to read Parcel_Development_History from. "" reads sde.DEFAULT.
+# Set a version name (e.g. "SDE.Parcel_Development_History_2026-12-23") only
+# while edits sit in a version that is not yet reconciled and posted; the
+# 2026 rows loaded in that version were posted to DEFAULT on 2026-12-23.
+SDE_PARCEL_HISTORY_VERSION = ""
+# Dated snapshot folders (sde_export_YYYYMMDD) are written under this root.
+ANALYST_EXPORT_ROOT = (
+    r"C:\Users\mbindl\Documents\GitHub\Reporting"
+    r"\data\processed_data"
+)
+# Excel cannot open more than this many rows in one sheet (header included).
+# Tables above the limit are split into one CSV per YEAR.
+EXCEL_MAX_ROWS = 1_048_576
+
 # ── LT Info web services (for stage_ltinfo_allocations.py) ───────────────────
 # The token lives in .env as LTINFO_API_KEY - never write it into a file.
 # Base URL pattern: <base>/<endpoint>/JSON/<token>

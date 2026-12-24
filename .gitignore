@@ -21,6 +21,10 @@ desktop.ini
 data/qa_data/qa_all_flags.csv
 data/qa_data/qa_spatial_completeness_flags.csv
 
+# SDE snapshots for analyst handoff - large, regenerated on demand by
+# parcel_development_history_etl/scripts/export_sde_for_analyst.py
+data/processed_data/sde_export_*
+
 # Claude Code worktrees — ephemeral, should never be committed
 .claude/worktrees/
 
